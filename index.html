@@ -1308,10 +1308,49 @@ body.apl-trava{overflow:hidden;}
 .aula-info-card--destaque{background:var(--amber-light);border-color:transparent;border-left:3px solid var(--amber);}
 .aula-info-card-t{font-size:13px;font-weight:700;margin-bottom:3px;}
 .aula-info-card-txt{font-size:13px;line-height:1.5;color:var(--text2);}
-.aula-mapa-cab{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 4px 6px calc(var(--nivel,0) * 16px);cursor:pointer;font-size:13px;font-weight:700;}
-.aula-mapa-chev{flex-shrink:0;transition:transform .2s;}
-.aula-mapa-cab[aria-expanded="true"] .aula-mapa-chev{transform:rotate(90deg);}
-.aula-mapa-folha{padding:6px 4px 6px calc(var(--nivel,0) * 16px + 22px);font-size:13px;color:var(--text2);line-height:1.5;}
+/* b285: cartões que abrem o visualizador (mapa mental / infográfico) */
+.aula-vis-cartoes{display:flex;flex-direction:column;gap:8px;}
+.aula-vis-cartao{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;padding:12px 16px;border:1px solid var(--line-soft);border-radius:14px;background:var(--surface);text-align:left;font:inherit;color:var(--text);cursor:pointer;}
+.aula-vis-cartao:active{background:var(--paper-2);}
+.aula-vis-t{display:block;font-size:15px;font-weight:700;}
+.aula-vis-sub{display:block;margin-top:2px;font-size:12.5px;color:var(--text3);}
+.aula-vis-ir{flex:none;font-size:22px;line-height:1;color:var(--text3);}
+/* b285: visualizador. Fundo segue o tema (claro = branco, escuro = preto); celular em tela toda, PC em janela. */
+:root{--vis-bg:#FFFFFF;}
+html[data-theme="dark"]{--vis-bg:#000000;}
+.doc-overlay.vis-overlay{align-items:stretch;padding:0;background:rgba(0,0,0,.6);}
+.vis-painel{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;background:var(--vis-bg);color:var(--text);}
+.vis-cab{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line-soft);}
+.vis-cab-tx{flex:1;min-width:0;}
+.vis-rot{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);}
+.vis-titulo{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;}
+.vis-dica{padding:6px 16px;font-size:12px;color:var(--text3);}
+.vis-corpo{flex:1;min-height:0;display:flex;flex-direction:column;}
+.vis-rolagem{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;}
+.vis-rolagem .aula-info-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.vis-rolagem .aula-info-bloco-t{font-size:15px;}
+.vis-rolagem .aula-info-card-t{font-size:15px;}
+.vis-rolagem .aula-info-card-txt{font-size:14.5px;}
+.vis-vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;}
+.vis-vp.vis-arrasta{cursor:grabbing;}
+.vis-cena{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
+.vis-fios{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
+.vis-fio{fill:none;stroke:var(--text3);stroke-width:1.5;opacity:.55;}
+.vis-no{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;line-height:1.35;font-weight:600;text-align:left;color:var(--text);}
+button.vis-no{cursor:pointer;}
+.vis-no--p0{background:var(--text);border-color:var(--text);color:var(--vis-bg);font-size:15px;font-weight:700;}
+.vis-no--p1{border-left:4px solid var(--red);}
+.vis-no--folha{font-weight:500;color:var(--text2);}
+.vis-no-n{flex:none;min-width:26px;padding:1px 6px;border-radius:999px;background:var(--paper-2);font-size:12px;font-weight:700;text-align:center;color:var(--text2);}
+.vis-no--p0 .vis-no-n{background:rgba(127,127,127,.35);color:inherit;}
+.vis-barra{display:flex;justify-content:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line-soft);}
+.vis-btn{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font:inherit;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;}
+.vis-btn:active{background:var(--paper-2);}
+body:has(#aula-vis.open) .mascote,body:has(#aula-vis.open) .mascote-agua{visibility:hidden;}   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
+@media (min-width:768px){
+  .doc-overlay.vis-overlay{align-items:center;justify-content:center;padding:24px;}
+  .vis-painel{max-width:1120px;height:min(88vh,860px);border-radius:20px;overflow:hidden;}
+}
 .aula-fontes{margin:0;padding-left:18px;font-size:12px;color:var(--text3);line-height:1.6;}
 
 /* ═══ PADRÕES ═══ */
@@ -3564,6 +3603,17 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="sheet-handle"></div>
       <div class="apl-caps-cab"><div class="sheet-title" id="aula-caps-titulo">Capítulos</div><button type="button" class="apl-x" aria-label="Fechar capítulos" onclick="aplFecharCaps()">&times;</button></div>
       <div class="apl-caps-lista" id="aula-caps-lista"></div>
+    </div>
+  </div>
+
+  <!-- b285: visualizador do mapa mental e do infográfico das Aulas (X, Esc via OVERLAYS_ATIVOS, clique fora) -->
+  <div class="doc-overlay vis-overlay hidden" id="aula-vis" onclick="visFecharFundo(event)">
+    <div class="vis-painel" role="dialog" aria-modal="true" aria-labelledby="vis-titulo" onclick="event.stopPropagation()">
+      <div class="vis-cab">
+        <div class="vis-cab-tx"><div class="vis-rot" id="vis-rot"></div><div class="vis-titulo" id="vis-titulo"></div></div>
+        <button type="button" class="apl-x" data-foco-inicial aria-label="Fechar" onclick="fecharVisualizador()">&times;</button>
+      </div>
+      <div class="vis-corpo" id="vis-corpo"></div>
     </div>
   </div>
 
@@ -9363,7 +9413,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.397';
+const APP_VERSAO='v1.398';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12324,12 +12374,14 @@ function _detalheAula(t){
   if(item.audio){
     html+=`<div id="aula-audio-box" class="aula-audio-box"><button class="btn-primary" id="aula-audio-btn" style="width:100%" onclick="ouvirAula('${t}')">${_labelBotaoAudio(item.audio)}</button></div>`;
   }
+  let cartoesVis='';
   if(item.info){
-    html+='<div class="sec-title mt14">Infográfico</div>'+_infograficoHTML(item.info);
+    cartoesVis+=_cartaoVisHTML(t,'info',item.info);
   }
   if(item.mapa){
-    html+='<div class="sec-title mt14">Mapa mental</div><div class="aula-mapa">'+arvoreAulaHTML(item.mapa,0)+'</div>';
+    cartoesVis+=_cartaoVisHTML(t,'mapa',item.mapa);
   }
+  if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes">'+cartoesVis+'</div>';
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
     html+='<div class="sec-title mt14">Fontes</div><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
   }
@@ -12348,27 +12400,204 @@ function _infograficoHTML(info){
   }).join('');
   return '<div class="aula-infografico">'+blocos+'</div>';
 }
-// Árvore recolhível: raiz (nível 0) nasce aberta mostrando o 1º nível de filhos; cada
-// nível abaixo nasce fechado. Folha (sem filhos) não ganha seta nem é clicável.
-function arvoreAulaHTML(no,nivel){
-  const filhos=no.filhos||[];
-  if(!filhos.length)return `<div class="aula-mapa-folha" style="--nivel:${nivel}">${sanitize(no.titulo||'')}</div>`;
-  const aberto=nivel===0;
-  return `<div class="aula-mapa-no">
-    <div class="aula-mapa-cab" role="button" tabindex="0" aria-expanded="${aberto}" onclick="_toggleArvoreAula(this)" style="--nivel:${nivel}">
-      <svg class="aula-mapa-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      <span>${sanitize(no.titulo||'')}</span>
-    </div>
-    <div class="aula-mapa-filhos${aberto?'':' hidden'}">${filhos.map(f=>arvoreAulaHTML(f,nivel+1)).join('')}</div>
-  </div>`;
+// ── VISUALIZADOR DO MAPA MENTAL E DO INFOGRÁFICO (b285) ───────────────────────────
+// Um overlay só (#aula-vis, .doc-overlay) para os dois. Fecha por X, Esc (OVERLAYS_ATIVOS) e clique fora (PC).
+// Mapa: árvore horizontal desenhada (nós HTML + fios SVG), recolhível, zoom/arrasto por pointer events.
+// Limite: layout recalculado inteiro a cada toque (ok até algumas centenas de nós); acima disso, virtualizar.
+const VIS_W=210,VIS_GX=56,VIS_GY=10,VIS_PAD=24,VIS_KMIN=0.2,VIS_KMAX=2.5,VIS_LIMIAR=6;
+let _vis=null;
+function _cartaoVisHTML(t,tipo,dado){
+  const mapa=tipo==='mapa';
+  const sub=mapa?(_visContar(dado)+' tópicos · toque nos ramos, amplie e arraste'):((dado.blocos||[]).length+' blocos de leitura');
+  return `<button type="button" class="aula-vis-cartao" onclick="abrirVisualizador('${t}','${tipo}')"><span><span class="aula-vis-t">${mapa?'Abrir mapa mental':'Abrir infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
 }
-function _toggleArvoreAula(el){
-  const filhos=el.nextElementSibling;
-  if(!filhos)return;
-  const abrir=filhos.classList.contains('hidden');
-  filhos.classList.toggle('hidden',!abrir);
-  el.setAttribute('aria-expanded',abrir?'true':'false');
+function _visContar(no){return 1+(Array.isArray(no&&no.filhos)?no.filhos.reduce((a,f)=>a+_visContar(f),0):0);}
+function _visAltEstimada(titulo){return Math.max(40,16+Math.ceil(String(titulo).length/24)*19);}
+// Pura (testada no harness): nós visíveis + posição. aberto = Set de ids ('0','0.2'…); alt(r) = altura do nó.
+function _visCalcular(raiz,aberto,alt){
+  const nos=[];
+  const montar=(no,id,prof,pai)=>{
+    const fs=Array.isArray(no.filhos)?no.filhos:[];
+    const r={id,prof,pai,titulo:String(no.titulo||''),n:fs.length,filhos:[]};
+    nos.push(r);
+    if(r.n&&aberto.has(id))fs.forEach((f,i)=>r.filhos.push(montar(f,id+'.'+i,prof+1,r)));
+    return r;
+  };
+  const rr=montar(raiz||{},'0',0,null),cur={y:0};
+  const pos=r=>{
+    const ini=cur.y;r.h=alt(r);r.x=r.prof*(VIS_W+VIS_GX);
+    if(!r.filhos.length)r.y=cur.y;
+    else{r.filhos.forEach(pos);const a=r.filhos[0],b=r.filhos[r.filhos.length-1];r.y=Math.max(ini,(a.y+b.y+b.h)/2-r.h/2);}
+    cur.y=Math.max(cur.y,r.y+r.h)+(r.filhos.length?0:VIS_GY);
+  };
+  pos(rr);
+  let w=0,h=0;nos.forEach(r=>{w=Math.max(w,r.x+VIS_W);h=Math.max(h,r.y+r.h);});
+  return {raiz:rr,nos,w,h};
 }
+function _visClampK(k){return Math.min(VIS_KMAX,Math.max(VIS_KMIN,k));}
+// Zoom por fator ao redor do ponto (cx,cy) em coordenadas do viewport; o ponto fica parado.
+function _visZoomEm(e,f,cx,cy){
+  const nk=_visClampK(e.k*f),r=nk/e.k;
+  e.x=cx-(cx-e.x)*r;e.y=cy-(cy-e.y)*r;e.k=nk;
+}
+function _visAjustar(e,vw,vh,w,h){
+  const k=_visClampK(Math.min((vw-2*VIS_PAD)/Math.max(w,1),(vh-2*VIS_PAD)/Math.max(h,1),1));
+  e.k=k;e.x=(vw-w*k)/2;e.y=(vh-h*k)/2;
+}
+function _visAplicar(){
+  if(!_vis||!_vis.cena)return;
+  _vis.cena.style.transform='translate('+_vis.est.x+'px,'+_vis.est.y+'px) scale('+_vis.est.k+')';
+}
+function _visDim(){const v=_vis.vp;return {w:v.clientWidth||360,h:v.clientHeight||480};}
+function _visRenderMapa(){
+  const L=_vis.lay;
+  _vis.cena.innerHTML='<svg class="vis-fios" width="'+L.w+'" height="'+L.h+'" aria-hidden="true"></svg>'+
+    L.nos.map(r=>{
+      const cls='vis-no vis-no--p'+Math.min(r.prof,2)+(r.n?'':' vis-no--folha');
+      const tx=sanitize(r.titulo);
+      if(!r.n)return `<div class="${cls}" data-id="${r.id}" style="width:${VIS_W}px">${tx}</div>`;
+      const ab=_vis.aberto.has(r.id);
+      return `<button type="button" class="${cls}" data-id="${r.id}" aria-expanded="${ab}" style="width:${VIS_W}px"><span>${tx}</span><span class="vis-no-n" aria-hidden="true">${ab?'−':'+'+r.n}</span></button>`;
+    }).join('');
+}
+function _visPosicionarDOM(){
+  const cena=_vis.cena,alt={};
+  cena.querySelectorAll('[data-id]').forEach(n=>{alt[n.getAttribute('data-id')]=n.offsetHeight||0;});   // mede com a largura real (texto quebra)
+  const lay=_visCalcular(_vis.dado,_vis.aberto,r=>alt[r.id]||_visAltEstimada(r.titulo));
+  _vis.lay=lay;
+  const mapa={};lay.nos.forEach(r=>{mapa[r.id]=r;});
+  cena.querySelectorAll('[data-id]').forEach(n=>{const r=mapa[n.getAttribute('data-id')];if(r){n.style.left=r.x+'px';n.style.top=r.y+'px';}});
+  const svg=cena.querySelector('svg');
+  if(svg){
+    svg.setAttribute('width',lay.w);svg.setAttribute('height',lay.h);
+    svg.innerHTML=lay.nos.filter(r=>r.pai).map(r=>{
+      const p=r.pai,x1=p.x+VIS_W,y1=p.y+p.h/2,x2=r.x,y2=r.y+r.h/2,m=(x1+x2)/2;
+      return `<path class="vis-fio" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`;
+    }).join('');
+  }
+}
+function _visDesenhar(){
+  _vis.lay=_visCalcular(_vis.dado,_vis.aberto,r=>_visAltEstimada(r.titulo));   // 1ª passada (estimada) só para criar os nós; a 2ª mede de verdade
+  _visRenderMapa();_visPosicionarDOM();
+}
+function _visAjustarTela(){
+  if(!_vis||!_vis.lay)return;
+  const d=_visDim();_visAjustar(_vis.est,d.w,d.h,_vis.lay.w,_vis.lay.h);_vis.mexeu=false;_visAplicar();
+}
+function _visBotaoZoom(f){
+  if(!_vis||!_vis.vp)return;
+  const d=_visDim();_visZoomEm(_vis.est,f,d.w/2,d.h/2);_vis.mexeu=true;_visAplicar();
+}
+function _visAlternar(id){
+  const antes=_vis.lay.nos.find(r=>r.id===id);if(!antes)return;
+  const sx=antes.x*_vis.est.k+_vis.est.x,sy=antes.y*_vis.est.k+_vis.est.y;   // o nó tocado não pula na tela
+  if(_vis.aberto.has(id)){[..._vis.aberto].forEach(i=>{if(i===id||i.startsWith(id+'.'))_vis.aberto.delete(i);});}
+  else _vis.aberto.add(id);
+  _visDesenhar();
+  const dep=_vis.lay.nos.find(r=>r.id===id);
+  if(dep){_vis.est.x=sx-dep.x*_vis.est.k;_vis.est.y=sy-dep.y*_vis.est.k;}
+  _vis.mexeu=true;_visAplicar();
+  const b=_vis.cena.querySelector('[data-id="'+id+'"]');
+  if(b&&b.focus){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
+}
+// Foco por teclado num nó fora da tela: leva o nó para dentro (o navegador rolaria o overflow:hidden).
+function _visVerNo(id){
+  const r=_vis&&_vis.lay.nos.find(n=>n.id===id);if(!r)return;
+  const e=_vis.est,d=_visDim(),k=e.k;
+  const l=r.x*k+e.x,t=r.y*k+e.y,rg=l+VIS_W*k,b=t+r.h*k;
+  if(l<VIS_PAD)e.x+=VIS_PAD-l;else if(rg>d.w-VIS_PAD)e.x-=rg-(d.w-VIS_PAD);
+  if(t<VIS_PAD)e.y+=VIS_PAD-t;else if(b>d.h-VIS_PAD)e.y-=b-(d.h-VIS_PAD);
+  _vis.mexeu=true;_visAplicar();
+}
+function _visLigar(vp){
+  const ptrs=new Map();let ult=null;
+  const pos=e=>{const r=vp.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  const gesto=()=>{const [a,b]=[...ptrs.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};};
+  vp.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    ptrs.set(e.pointerId,pos(e));_vis.arrastou=false;
+    ult=ptrs.size===2?gesto():null;
+  });
+  vp.addEventListener('pointermove',e=>{
+    if(!ptrs.has(e.pointerId))return;
+    const p=pos(e),a=ptrs.get(e.pointerId),est=_vis.est;
+    if(ptrs.size>=2){
+      ptrs.set(e.pointerId,p);const g=gesto();
+      if(ult){_visZoomEm(est,g.d/ult.d,g.cx,g.cy);est.x+=g.cx-ult.cx;est.y+=g.cy-ult.cy;}
+      ult=g;_vis.arrastou=_vis.mexeu=true;_visAplicar();return;
+    }
+    const dx=p.x-a.x,dy=p.y-a.y;
+    if(!_vis.arrastou){
+      if(Math.hypot(dx,dy)<VIS_LIMIAR)return;   // abaixo do limiar ainda é toque no nó
+      _vis.arrastou=true;try{vp.setPointerCapture(e.pointerId);}catch(_){}
+      vp.classList.add('vis-arrasta');
+    }
+    ptrs.set(e.pointerId,p);est.x+=dx;est.y+=dy;_vis.mexeu=true;_visAplicar();
+  });
+  const soltar=e=>{
+    ptrs.delete(e.pointerId);ult=ptrs.size===2?gesto():null;
+    if(!ptrs.size)vp.classList.remove('vis-arrasta');
+  };
+  vp.addEventListener('pointerup',soltar);vp.addEventListener('pointercancel',soltar);
+  vp.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const p=pos(e),f=Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?0.01:0.0015));
+    _visZoomEm(_vis.est,f,p.x,p.y);_vis.mexeu=true;_visAplicar();
+  },{passive:false});
+  vp.addEventListener('click',e=>{
+    if(_vis.arrastou&&e.detail!==0)return;   // clique de teclado (detail 0) nunca é fim de arrasto
+    const b=e.target.closest&&e.target.closest('button[data-id]');
+    if(b)_visAlternar(b.getAttribute('data-id'));
+  });
+  vp.addEventListener('focusin',e=>{const b=e.target.closest&&e.target.closest('[data-id]');if(b)_visVerNo(b.getAttribute('data-id'));});
+  vp.addEventListener('scroll',()=>{vp.scrollLeft=0;vp.scrollTop=0;});
+  vp.addEventListener('keydown',e=>{
+    if(e.target!==vp)return;
+    const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];
+    if(m){e.preventDefault();_vis.est.x+=m[0];_vis.est.y+=m[1];_vis.mexeu=true;_visAplicar();}
+    else if(e.key==='+'||e.key==='='){e.preventDefault();_visBotaoZoom(1.25);}
+    else if(e.key==='-'){e.preventDefault();_visBotaoZoom(0.8);}
+    else if(e.key==='0'){e.preventDefault();_visAjustarTela();}
+  });
+}
+function abrirVisualizador(t,tipo){
+  const item=aulasDados()[t]||{},ov=document.getElementById('aula-vis'),corpo=document.getElementById('vis-corpo');
+  const dado=tipo==='mapa'?item.mapa:item.info;
+  if(!ov||!corpo||!dado)return;
+  if(_vis)_visLimpar();
+  document.getElementById('vis-rot').textContent=nomeTopico(t);
+  document.getElementById('vis-titulo').textContent=tipo==='mapa'?'Mapa mental':'Infográfico';
+  _vis={t,tipo,dado,est:{x:0,y:0,k:1},aberto:new Set(),arrastou:false,mexeu:false};
+  if(tipo==='mapa'){
+    const marca=(no,id,prof)=>{if(prof<1&&Array.isArray(no.filhos)&&no.filhos.length){_vis.aberto.add(id);no.filhos.forEach((f,i)=>marca(f,id+'.'+i,prof+1));}};
+    marca(dado,'0',0);
+    corpo.innerHTML='<div class="vis-dica">Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.</div>'+
+      '<div class="vis-vp" id="vis-vp" tabindex="0" role="group" aria-label="Mapa mental. Setas movem, mais e menos ampliam, zero ajusta à tela."><div class="vis-cena" id="vis-cena"></div></div>'+
+      '<div class="vis-barra" role="group" aria-label="Zoom"><button type="button" class="vis-btn" aria-label="Diminuir" onclick="_visBotaoZoom(0.8)">&minus;</button><button type="button" class="vis-btn" aria-label="Ampliar" onclick="_visBotaoZoom(1.25)">+</button><button type="button" class="vis-btn" onclick="_visAjustarTela()">Ajustar à tela</button></div>';
+    _vis.vp=document.getElementById('vis-vp');_vis.cena=document.getElementById('vis-cena');
+    _visLigar(_vis.vp);
+  }else{
+    corpo.innerHTML='<div class="vis-rolagem" tabindex="0" role="region" aria-label="Infográfico">'+_infograficoHTML(dado)+'</div>';
+  }
+  ov.classList.remove('hidden');ov.classList.add('open');
+  if(tipo==='mapa'){
+    _visDesenhar();_visAjustarTela();
+    _vis.onResize=()=>{if(_vis&&!_vis.mexeu)_visAjustarTela();};
+    window.addEventListener('resize',_vis.onResize);
+  }
+}
+function _visLimpar(){
+  if(_vis&&_vis.onResize)window.removeEventListener('resize',_vis.onResize);
+  _vis=null;
+  const c=document.getElementById('vis-corpo');if(c)c.innerHTML='';
+}
+function fecharVisualizador(){
+  const ov=document.getElementById('aula-vis');
+  if(!ov)return;
+  ov.classList.add('hidden');ov.classList.remove('open');
+  _visLimpar();
+}
+function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
 // ── Áudio: download em partes do RTDB, cache no IndexedDB por 'topico:av' ──────────
 function _base64ParaBytes(b64){
   const bin=atob(b64);
@@ -16241,6 +16470,7 @@ const OVERLAYS_ATIVOS=[
   {id:'conf-overlay',classe:'show',fechar:()=>_confFechar(null)},
   {id:'rep-overlay',classe:'show',fechar:()=>fecharReporte()},
   {id:'pix-overlay',classe:'show',fechar:()=>fecharPagamento()},
+  {id:'aula-vis',classe:'open',fechar:()=>fecharVisualizador()},
   {id:'aula-caps-overlay',classe:'open',fechar:el=>aplFecharCaps({target:el,currentTarget:el})},
   {id:'apl',classe:'apl--cheio',fechar:()=>aplCheio(false)},
   {id:'mais-overlay',classe:'open',fechar:el=>fecharMais({target:el,currentTarget:el})},
