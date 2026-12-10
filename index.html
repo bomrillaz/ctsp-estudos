@@ -1290,6 +1290,17 @@ body.apl-trava{overflow:hidden;}
 .apl-parte-p:empty{display:none;}
 .apl-parte-btn{min-width:160px;min-height:48px;margin-top:6px;padding:10px 26px;border:none;border-radius:999px;background:var(--red-solid);color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
 .apl-parte-btn:active{background:var(--red-dark);}
+/* b288: rede do tópico. .rede-topico é a coluna de pontes (primário = btn-primary, resto = btn-weak); no player escuro, cartão de fim da aula. */
+.rede-topico{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+.rede-topico .btn-primary,.rede-topico .btn-weak{width:100%}
+.rede-topico--resumo{align-items:stretch;margin:-4px 0 12px}
+.apl-fim{grid-area:letra;align-self:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 18px;border-radius:18px;background:var(--apl-vidro);border:1px solid rgba(255,255,255,.14);text-align:center;}
+.apl-fim[hidden]{display:none}
+.apl-fim .rede-topico{width:100%;max-width:360px}
+.apl-fim .btn-weak{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+.apl--fim .apl-letra{display:none;}
+.apl--sem-texto .apl-fim{grid-area:sec;}
+.apl--fim.apl--sem-texto .apl-sec{display:none;}
 @media (min-width:768px){
   .apl{padding:20px;grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"capa letra" "barra letra" "ctl letra" "sec letra";grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start;}
   .apl--sem-texto{grid-template-columns:minmax(0,420px);grid-template-areas:"capa" "barra" "ctl" "sec";}
@@ -9413,7 +9424,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.398';
+const APP_VERSAO='v1.399';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11338,6 +11349,7 @@ function mostrarFimSessao(){
   g('fim-acoes').innerHTML=cfg.extras.map((x,i)=>
     `<button class="${x.primaria?'btn-primary':'btn-weak btn-neutral'}" onclick="fimIr(_fimSessaoFns[${i}])">${x.b}</button>`
   ).join('')+`
+    ${(()=>{const tu=topicoUnicoDaFila();return tu&&temAulaOuvir(tu)?`<button class="btn-weak btn-neutral" onclick="fimIr(()=>abrirAulaDoTopico('${tu}'))">Ouvir a aula deste tópico</button>`:'';})()}
     <button class="btn-weak btn-neutral" onclick="fimIr(irResumosHub)">Resumos →</button>
     <button class="btn-weak btn-neutral" onclick="fimIr(irCardsHub)">Flashcards →</button>
     <button class="btn-weak btn-neutral" onclick="fecharFim()">Voltar ao início</button>`;
@@ -12047,14 +12059,42 @@ function _estudoResumos(){
     </div>`;
 }
 
-// Ponte resumo → questão: o elo que o Bloco A tornou possível.
+// REDE DO TÓPICO (b288): fonte única das pontes entre telas do MESMO tópico (aula, questões, cards, resumo).
+// Resumo, tela da aula, player e fim do quiz chamam estas funções; nenhum call site monta botão próprio.
+// Base: testagem logo depois do estudo (Dunlosky et al. 2013; Roediger & Karpicke 2006), por isso a aula termina oferecendo prática.
+function temAulaOuvir(t){const a=aulasDados()[t];return !!(t&&TOPICOS[t]&&a&&a.audio);}
+function _semSessaoViva(fn){if(sessaoQuizViva()){trocarSessaoAtiva(fn);return false;}return true;}
+function abrirAulaDoTopico(t){if(!_semSessaoViva(()=>abrirAulaDoTopico(t)))return;navTo('aulas');abrirAula(t);}
+function praticarTopicoDaAula(t){aplCheio(false);abrirIntro('topico',t);}   // abrirIntro já guarda sessão viva
+function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;aplCheio(false);revisarCardsDoTopico(t);}
+// quais: 'p' praticar (primário) · 'c' cards · 'a' ouvir a aula. Só entra o que existe para o tópico.
+function acoesRedeTopicoHTML(t,quais){
+  if(!t||!TOPICOS[t])return '';
+  const b=[];
+  if(quais.includes('p')){
+    const n=Object.values(allQuestoes).filter(q=>q.topico===t).length;
+    if(n)b.push(`<button type="button" class="btn-primary" onclick="praticarTopicoDaAula('${t}')">Praticar este tópico: ${n} ${n===1?'questão':'questões'}</button>`);
+  }
+  if(quais.includes('c')){
+    const n=materialDoTopico(t).cards.length;
+    if(n)b.push(`<button type="button" class="btn-weak btn-neutral" onclick="cardsDoTopicoDaAula('${t}')">Cards deste tópico: ${n}</button>`);
+  }
+  if(quais.includes('a')&&temAulaOuvir(t))b.push(`<button type="button" class="btn-weak btn-neutral" onclick="abrirAulaDoTopico('${t}')">Ouvir a aula deste tópico</button>`);
+  return b.length?`<div class="rede-topico">${b.join('')}</div>`:'';
+}
+// Tópico único da fila do quiz (null se a sessão mistura tópicos): decide se o fim oferece "Ouvir a aula".
+function topicoUnicoDaFila(){
+  const s=new Set((quizQueue||[]).map(q=>q&&q.topico).filter(Boolean));
+  return s.size===1?[...s][0]:null;
+}
+// Ponte resumo → questão (Bloco A) e resumo → aula (b288).
 function blocoPraticarTopico(t){
   if(!t||!TOPICOS[t])return '';
   const n=Object.values(allQuestoes).filter(q=>q.topico===t).length;
-  if(!n)return '';
-  return `<div style="text-align:center;margin:-4px 0 12px">
-    <button class="btn-weak" onclick="abrirIntro('topico','${t}')">Praticar ${sanitize(nomeTopico(t))}: ${n} ${n===1?'questão':'questões'}</button>
-  </div>`;
+  const praticar=n?`<button class="btn-weak" onclick="abrirIntro('topico','${t}')">Praticar ${sanitize(nomeTopico(t))}: ${n} ${n===1?'questão':'questões'}</button>`:'';
+  const aula=temAulaOuvir(t)?`<button class="btn-weak btn-neutral" onclick="abrirAulaDoTopico('${t}')">Ouvir a aula deste tópico</button>`:'';
+  if(!praticar&&!aula)return '';
+  return `<div class="rede-topico rede-topico--resumo">${praticar}${aula}</div>`;
 }
 
 function maisResumos(){doseExtra.resumos+=dose('resumos');renderResumos();}
@@ -12382,6 +12422,8 @@ function _detalheAula(t){
     cartoesVis+=_cartaoVisHTML(t,'mapa',item.mapa);
   }
   if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes">'+cartoesVis+'</div>';
+  const rede=acoesRedeTopicoHTML(t,'pc');
+  if(rede)html+='<div class="sec-title mt14">Depois da aula</div>'+rede;
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
     html+='<div class="sec-title mt14">Fontes</div><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
   }
@@ -12788,6 +12830,7 @@ function _playerAulaHTML(t){
     </div>
     <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
+    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pc')}</div>
     <div class="apl-parte" id="apl-parte" hidden>
       <div class="apl-parte-k" id="apl-parte-k"></div>
       <div class="apl-parte-p" id="apl-parte-p"></div>
@@ -12804,6 +12847,7 @@ function _aplIniciar(t){
   _pa={t,a,meta:null,falas:[],caps:[],iFala:-2,iCap:-1,rolarEm:0,oculto,viz:[],marcasDur:0,tocando:null,seg:-1,durBarra:-1,partes:[],cartao:-1,ultT:0,kBarra:-2,ptDur:0};
   ['timeupdate','loadedmetadata','durationchange','seeked','ratechange'].forEach(ev=>a.addEventListener(ev,_aplAtualizar));
   ['play','pause','ended'].forEach(ev=>a.addEventListener(ev,_aplEstado));
+  ['ended','play','seeked'].forEach(ev=>a.addEventListener(ev,_aplFim));
   const L=document.getElementById('apl-letra');
   ['wheel','touchmove'].forEach(ev=>L.addEventListener(ev,()=>{if(_pa)_pa.rolarEm=Date.now();},{passive:true}));
   _aplicarVelAula(_aulaVelSalva());
@@ -13003,6 +13047,17 @@ function _aplCartaoAbrir(k){
   // não rouba o foco de quem está em outro lugar da página; dentro do player (ou sem foco) vai para o botão
   const f=document.activeElement;
   if(r&&(!f||f===document.body||r.contains(f)))try{b.focus({preventScroll:true});}catch(e){b.focus();}
+}
+// b288: no fim da aula o cartão "Fim da aula" oferece praticar/cards (some ao tocar de novo ou arrastar a barra). Sem foco roubado.
+function _aplFim(){
+  const p=_pa,el=document.getElementById('apl-fim'),r=document.getElementById('apl');
+  if(!p||!el||!r)return;
+  const on=!!p.a.ended&&!!el.querySelector('button');
+  if(el.hidden!==on)return;
+  el.hidden=!on;
+  r.classList.toggle('apl--fim',on);
+  const live=document.getElementById('apl-parte-live');
+  if(live)live.textContent=on?'Fim da aula. Pratique este tópico ou revise os cards.':'';
 }
 function _aplCartaoFechar(){
   const p=_pa,el=document.getElementById('apl-parte'),r=document.getElementById('apl');
