@@ -25,11 +25,11 @@
 <!-- contagem-varia: "620" abaixo (e nas demais meta tags, no hero, em "Como foi feito" e no
      modal "sobre") é snapshot, não sincronizado com o banco real -- o número cresce com o tempo,
      defasagem não é bug. Ver vault decisoes/contadores-de-questoes-nao-sincronizados-variacao-esperada. -->
-<meta name="description" content="A Prontidão prepara você para o CTSP: 620 questões autorais, simulado real, flashcards com revisão espaçada e diagnóstico das áreas fracas."/>
+<meta name="description" content="A Prontidão prepara você para o CTSP: 620 questões autorais, simulado real, flashcards com revisão espaçada, resumos, aulas em áudio por tópico e diagnóstico das áreas fracas."/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Prontidão · Bomrillaz"/>
 <meta property="og:title" content="Prontidão: sua preparação, medida por área e por tópico"/>
-<meta property="og:description" content="620 questões autorais, simulado no formato real (60Q · 14/8/14/12/12), flashcards com revisão espaçada e um sistema que identifica seu ponto fraco e diz o que estudar."/>
+<meta property="og:description" content="620 questões autorais, simulado no formato real (60Q · 14/8/14/12/12), flashcards com revisão espaçada, resumos, aulas em áudio por tópico e um sistema que identifica seu ponto fraco e diz o que estudar."/>
 <meta property="og:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/og-image.png"/>
 <meta property="og:url" content="https://bomrillaz.github.io/ctsp-estudos/"/>
 <meta property="og:locale" content="pt_BR"/>
@@ -2402,7 +2402,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="lp-hero-in">
       <div class="lp-eyebrow">Preparação para o CTSP · CBMRS</div>
       <h1 class="lp-h1">O tempo que você tem<br><em>não dá</em> para estudar tudo.</h1>
-      <p class="lp-sub">Dá para estudar o certo. A Prontidão mede o que você já domina, guarda o que você ainda esquece e devolve, todo dia, só o que falta, na proporção em que o edital cobra.</p>
+      <p class="lp-sub">Dá para estudar o certo. A Prontidão mede o que você já domina, guarda o que você ainda esquece e devolve, todo dia, só o que falta, na proporção em que o edital cobra. Ouça a aula e pratique as questões do mesmo tópico na sequência.</p>
       <div class="lp-hero-cta">
         <button type="button" class="lp-btn-cta" onclick="verLogin('register')">Começar com 7 dias grátis</button>
         <button type="button" class="lp-btn-linha" onclick="verLogin('login')">Já tenho conta</button>
@@ -2503,6 +2503,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p>Você abre e já tem a sessão montada. A decisão de o que estudar sai das suas costas.</p>
         </div>
       </div>
+      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. Ouvir é uma porta de entrada; o que fixa é responder.</p>
     </div>
   </section>
 
@@ -2562,7 +2563,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <ol class="lp-passos">
         <li>
           <span class="lp-passo-n">1</span>
-          <div><h3>Você responde</h3><p>Questões, flashcards e resumos das cinco áreas temáticas do edital. Cada erro vira informação, não frustração.</p></div>
+          <div><h3>Você responde</h3><p>Questões, flashcards, resumos e aulas das cinco áreas temáticas do edital. Cada erro vira informação, não frustração.</p></div>
         </li>
         <li>
           <span class="lp-passo-n">2</span>
@@ -2825,6 +2826,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
+        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. Cada aula termina com um atalho para as questões do mesmo tópico.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
       </div>
@@ -3580,11 +3582,13 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Cards
       <span class="nav-badge hidden" id="badge-cards">0</span>
     </div>
-    <div class="nav-item" id="nav-resumos" onclick="navTo('resumos')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Resumos
-      <span class="nav-badge hidden" id="badge-resumos">0</span>
+    <div class="nav-item" id="nav-aulas" onclick="navTo('aulas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>Aulas
     </div>
     <!-- Destinos "Mais" direto no rail do desktop (no mobile continuam no bottom sheet) -->
+    <div class="nav-item nav-desk" id="nav-desk-resumos" onclick="navMais('resumos')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Resumos
+    </div>
     <div class="nav-item nav-desk" id="nav-desk-simulado" onclick="navMais('simulado')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Simulado
     </div>
@@ -3596,9 +3600,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     </div>
     <div class="nav-item nav-desk" id="nav-desk-progresso" onclick="navMais('progresso')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Meu progresso
-    </div>
-    <div class="nav-item nav-desk hidden" id="nav-desk-aulas" onclick="navMais('aulas')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>Aulas
     </div>
     <div class="nav-item nav-desk" id="nav-desk-atualizacoes" onclick="navMais('atualizacoes')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Atualizações
@@ -3633,6 +3634,10 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="sheet-panel" id="mais-panel" role="dialog" aria-modal="true" aria-labelledby="mais-titulo" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <div class="sheet-title" id="mais-titulo">Mais</div>
+      <button class="sheet-item" id="sheet-resumos" onclick="navMais('resumos')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <div><div class="sheet-item-t">Resumos</div><div class="sheet-item-sub">O conteúdo do edital por tópico</div></div>
+      </button>
       <button class="sheet-item" id="sheet-simulado" onclick="navMais('simulado')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <div><div class="sheet-item-t">Simulado</div><div class="sheet-item-sub">60 questões na proporção do edital</div></div>
@@ -3648,10 +3653,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <button class="sheet-item" id="sheet-progresso" onclick="navMais('progresso')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
         <div><div class="sheet-item-t">Meu progresso</div><div class="sheet-item-sub">Domínio, cobertura, evolução e projeção</div></div>
-      </button>
-      <button class="sheet-item hidden" id="sheet-aulas" onclick="navMais('aulas')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-        <div><div class="sheet-item-t">Aulas</div><div class="sheet-item-sub">Áudio, infográfico e mapa mental</div></div>
       </button>
       <button class="sheet-item" id="sheet-atualizacoes" onclick="navMais('atualizacoes')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -9083,14 +9084,6 @@ async function initApp(){
       nav.appendChild(a);
     }
   }
-  // PJ18/Bloco B: os itens de menu nascem `hidden` no HTML — só aparecem quando o
-  // conteúdo já carregou (AULAS populado) E existe pelo menos 1 tópico com algo
-  // publicado. Deliberadamente NÃO entram no array de seletores do tour casco logo
-  // abaixo (`#nav-desk-simulado`/...): item hidden viraria passo com rect 0x0.
-  if(aulasTopicos().length){
-    const ndA=document.getElementById('nav-desk-aulas');if(ndA)ndA.classList.remove('hidden');
-    const shA=document.getElementById('sheet-aulas');if(shA)shA.classList.remove('hidden');
-  }
   // A1 (b155): teto de segurança do skeleton. Os dois .dash-body já nascem `.carregando`
   // no HTML (índices 2183/2496) — sem uma saída garantida, um travamento/erro não pego no
   // load inicial deixaria os dois presos assim pra sempre (CTAs desabilitados, sem número
@@ -9424,7 +9417,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.401';
+const APP_VERSAO='v1.402';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -9696,11 +9689,11 @@ function _navToInner(s,skipStagger){
 // ── Barra: marca o item ativo, desliza a pílula e realça o item no painel "Mais" ──
 // Telas de uso esporádico (simulado/consulta/padroes/admin) acendem o botão "Mais".
 function _marcarNav(s){
-  const alvo=['inicio','quiz','cards','resumos'].includes(s)?s:'mais';
+  const alvo=['inicio','quiz','cards','aulas'].includes(s)?s:'mais';
   document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
   const nav=document.getElementById('nav-'+alvo);
   if(nav)nav.classList.add('active');
-  const idx=['inicio','quiz','cards','resumos','mais'].indexOf(alvo);
+  const idx=['inicio','quiz','cards','aulas','mais'].indexOf(alvo);
   const ind=document.getElementById('nav-indicator');
   if(ind&&idx>=0)ind.style.transform='translateX('+(idx*100)+'%)';
   document.querySelectorAll('.sheet-item').forEach(el=>el.classList.toggle('active',el.id==='sheet-'+s));
@@ -10535,13 +10528,6 @@ function updateBadges(){
   const bc=document.getElementById('badge-cards');
   if(due>0){bc.classList.remove('hidden');bc.textContent=due;}else bc.classList.add('hidden');
 
-  // Resumos — falta da dose do dia
-  const acervoR=resumosPendentes().length;
-  const restaR=Math.max(0,dose('resumos')-(hj.rs||0));
-  const dueR=Math.min(acervoR,restaR);
-  const br=document.getElementById('badge-resumos');
-  if(dueR>0){br.classList.remove('hidden');br.textContent=dueR;}else br.classList.add('hidden');
-
   // Quiz — falta da dose do dia. Meta vem de metaDiaria (mesma fonte do anel do painel
   // e da CTA do hub do Quiz), não de dose('questoes'), pra não abrir uma segunda meta.
   const acervoQ=Object.values(allQuestoes).filter(q=>classeQuestao(q)!=='dominado').length;
@@ -11349,6 +11335,7 @@ function mostrarFimSessao(){
   g('fim-acoes').innerHTML=cfg.extras.map((x,i)=>
     `<button class="${x.primaria?'btn-primary':'btn-weak btn-neutral'}" onclick="fimIr(_fimSessaoFns[${i}])">${x.b}</button>`
   ).join('')+`
+    ${(()=>{const tu=topicoUnicoDaFila();return tu&&materialDoTopico(tu).resumos.length?`<button class="btn-weak btn-neutral" onclick="fimIr(()=>revisarTopico('${tu}'))">Resumo deste tópico</button>`:'';})()}
     ${(()=>{const tu=topicoUnicoDaFila();return tu&&temAulaOuvir(tu)?`<button class="btn-weak btn-neutral" onclick="fimIr(()=>abrirAulaDoTopico('${tu}'))">Ouvir a aula deste tópico</button>`:'';})()}
     <button class="btn-weak btn-neutral" onclick="fimIr(irResumosHub)">Resumos →</button>
     <button class="btn-weak btn-neutral" onclick="fimIr(irCardsHub)">Flashcards →</button>
@@ -12066,8 +12053,9 @@ function temAulaOuvir(t){const a=aulasDados()[t];return !!(t&&TOPICOS[t]&&a&&a.a
 function _semSessaoViva(fn){if(sessaoQuizViva()){trocarSessaoAtiva(fn);return false;}return true;}
 function abrirAulaDoTopico(t){if(!_semSessaoViva(()=>abrirAulaDoTopico(t)))return;navTo('aulas');abrirAula(t);}
 function praticarTopicoDaAula(t){aplCheio(false);abrirIntro('topico',t);}   // abrirIntro já guarda sessão viva
+function resumoDoTopicoDaAula(t){if(!_semSessaoViva(()=>resumoDoTopicoDaAula(t)))return;aplCheio(false);revisarTopico(t);}
 function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;aplCheio(false);revisarCardsDoTopico(t);}
-// quais: 'p' praticar (primário) · 'c' cards · 'a' ouvir a aula. Só entra o que existe para o tópico.
+// quais: 'p' praticar (primário) · 'c' cards · 'r' resumo · 'a' ouvir a aula. Só entra o que existe para o tópico.
 function acoesRedeTopicoHTML(t,quais){
   if(!t||!TOPICOS[t])return '';
   const b=[];
@@ -12079,6 +12067,7 @@ function acoesRedeTopicoHTML(t,quais){
     const n=materialDoTopico(t).cards.length;
     if(n)b.push(`<button type="button" class="btn-weak btn-neutral" onclick="cardsDoTopicoDaAula('${t}')">Cards deste tópico: ${n}</button>`);
   }
+  if(quais.includes('r')&&materialDoTopico(t).resumos.length)b.push(`<button type="button" class="btn-weak btn-neutral" onclick="resumoDoTopicoDaAula('${t}')">Resumo deste tópico</button>`);
   if(quais.includes('a')&&temAulaOuvir(t))b.push(`<button type="button" class="btn-weak btn-neutral" onclick="abrirAulaDoTopico('${t}')">Ouvir a aula deste tópico</button>`);
   return b.length?`<div class="rede-topico">${b.join('')}</div>`:'';
 }
@@ -12366,7 +12355,7 @@ function voltarHubAulas(){
 function renderAulaLista(){
   if(typeof AULAS==='undefined'||AULAS===null)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Não foi possível carregar as aulas.<br><button class="fim-inline-link" onclick="location.reload()">Tentar de novo</button></div>';
   const topicos=aulasTopicos();
-  if(!topicos.length)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Nenhuma aula publicada ainda.</div>';
+  if(!topicos.length)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">As aulas são publicadas tópico a tópico, e ainda não há nenhuma pronta.<br>Enquanto isso, estude pelos resumos (em Mais), pelos cards e pelas questões.</div>';
   const porArea={};
   topicos.forEach(t=>{const a=TOPICOS[t].a;(porArea[a]=porArea[a]||[]).push(t);});
   let html='';
@@ -12422,7 +12411,7 @@ function _detalheAula(t){
     cartoesVis+=_cartaoVisHTML(t,'mapa',item.mapa);
   }
   if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes">'+cartoesVis+'</div>';
-  const rede=acoesRedeTopicoHTML(t,'pc');
+  const rede=acoesRedeTopicoHTML(t,'pcr');
   if(rede)html+='<div class="sec-title mt14">Depois da aula</div>'+rede;
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
     html+='<div class="sec-title mt14">Fontes</div><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
@@ -12830,7 +12819,7 @@ function _playerAulaHTML(t){
     </div>
     <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
-    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pc')}</div>
+    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}</div>
     <div class="apl-parte" id="apl-parte" hidden>
       <div class="apl-parte-k" id="apl-parte-k"></div>
       <div class="apl-parte-p" id="apl-parte-p"></div>
@@ -15068,18 +15057,17 @@ const TOUR_PASSOS=[
   // ── Flashcards e Resumos: 1 passo cada, com a tela ja aberta atras ──
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
-  {tela:'resumos',casco:true,sel:'#nav-resumos',titulo:'Resumos',
-   texto:'O conteúdo do edital destrinchado por tópico, também organizado por área. Bom para revisar antes de encarar questão de um assunto novo.'},
+  {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula.'},
   // ── Volta ao painel para os ultimos passos do casco ──
-  // Mobile: os 5 destinos moram no bottom sheet "Mais".
+  // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
-   texto:'Aqui dentro ficam o Simulado completo, a Consulta (glossário e normas), os Padrões das provas, o Meu progresso e as Atualizações.'},
-  // Desktop (>=1024px): os mesmos 5 destinos ja ficam soltos no rail lateral. PE16:
-  // Atualizações nasce SEMPRE visível (diferente de Aulas, gate por aulasTopicos().length),
-  // então entra direto no passo — sem risco de alvo com rect 0x0 (achado do b156).
-  {tela:'inicio',casco:true,sel:['#nav-desk-simulado','#nav-desk-consulta','#nav-desk-padroes','#nav-desk-progresso','#nav-desk-atualizacoes'],
-   titulo:'Simulado, Consulta, Padrões, Meu progresso e Atualizações',
-   texto:'Simulado completo na proporção do edital, glossário e normas na Consulta, estatística das provas em Padrões, seu domínio por área em Meu progresso, e o que mudou no conteúdo em Atualizações.'},
+   texto:'Aqui dentro ficam os Resumos, o Simulado completo, a Consulta (glossário e normas), os Padrões das provas, o Meu progresso e as Atualizações.'},
+  // Desktop (>=1024px): os mesmos 6 destinos ja ficam soltos no rail lateral. Todos nascem
+  // visíveis (b290: Aulas virou aba fixa da barra, sem gate), sem risco de alvo com rect 0x0.
+  {tela:'inicio',casco:true,sel:['#nav-desk-resumos','#nav-desk-simulado','#nav-desk-consulta','#nav-desk-padroes','#nav-desk-progresso','#nav-desk-atualizacoes'],
+   titulo:'Resumos, Simulado, Consulta, Padrões, Meu progresso e Atualizações',
+   texto:'Resumos do edital por tópico, simulado completo na proporção do edital, glossário e normas na Consulta, estatística das provas em Padrões, seu domínio por área em Meu progresso, e o que mudou no conteúdo em Atualizações.'},
   {tela:'inicio',casco:true,sel:'.btn-header-menu',titulo:'Menu',
    texto:'Tema claro/escuro, configurações e sua conta. É por aqui também que você abre este tutorial de novo e instala o app na tela de início, quando quiser.'},
   // b123: passo novo, no fim. #install-banner só existe/aparece em parte dos casos
@@ -15768,6 +15756,7 @@ const DOCS={
     <ul>
       <li><b>620 questões autorais</b>, redigidas do zero para esta plataforma e conferidas contra a norma vigente: legislação, manuais e o programa do Edital 004/ABM-DENS/2025 e seu aditamento.</li>
       <li><b>113 resumos e 280 flashcards</b> autorais, escritos a partir das mesmas fontes.</li>
+      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
       <li>Nada foi copiado de outro material. As provas públicas de 2017, 2018, 2024 e 2025 foram analisadas para mapear o que a banca cobra e como cobra. Esse padrão orienta a redação, mas nenhuma questão de terceiro entra no banco.</li>
     </ul>
     <h3>A regra que vale quando as fontes brigam</h3>
@@ -15781,6 +15770,8 @@ const DOCS={
     ${_docRodape()}`},
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
+    <h3>Tem aula em áudio?</h3>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>Como funciona o teste grátis?</h3>
@@ -15808,7 +15799,7 @@ const DOCS={
     <p>Estes Termos regem o uso da plataforma de estudos <b>${EMPRESA.produto}</b>, da marca ${EMPRESA.marca}, operada por ${EMPRESA.responsavel}${EMPRESA.cnpj?' (CNPJ '+EMPRESA.cnpj+')':''}. Ao criar uma conta, você declara que leu e aceita o que está aqui.</p>
 
     <h3>1. O que a plataforma é</h3>
-    <p>Um serviço de estudo por assinatura, com banco de questões comentadas, flashcards, resumos, simulados e acompanhamento de desempenho, voltado a candidatos ao CTSP do CBMRS.</p>
+    <p>Um serviço de estudo por assinatura, com banco de questões comentadas, flashcards, resumos, aulas em áudio com infográfico e mapa mental, simulados e acompanhamento de desempenho, voltado a candidatos ao CTSP do CBMRS.</p>
     <p><b>A plataforma não é material oficial do CBMRS nem da banca examinadora, não é endossada por eles e não possui vínculo institucional.</b> Nenhum resultado é prometido: a assinatura dá acesso à ferramenta, não a aprovação no concurso.</p>
 
     <h3>2. Conta e acesso</h3>
