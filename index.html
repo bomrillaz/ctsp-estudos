@@ -3850,7 +3850,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="modal-fechar-bar"><button class="modal-fechar" type="button" aria-label="Fechar" onclick="fecharModalNotif()">✕</button></div>
     <div class="modal-title" id="notif-title">Avisos</div>
     <div class="modal-sub">Comunicados da Prontidão</div>
-    <div id="notif-lista"><p style="color:var(--text2);font-size:13px;">Nenhum aviso ainda.</p></div>
+    <div id="notif-lista"><p style="color:var(--text2);font-size:13px;">Nada de novo por aqui. Quando houver aviso, ele aparece neste sino.</p></div>
   </div>
 </div>
 <!-- TUTORIAL GUIADO - ultimo .modal-overlay do documento. A classe .modal-overlay
@@ -4805,7 +4805,7 @@ function questoesDueHoje(){
 const REVISAO_LOTE=12;
 function iniciarRevisaoDue(){
   const due=questoesDueHoje();
-  if(!due.length){showToast('Nenhuma revisão vencida. Tudo em dia!');return;}
+  if(!due.length){showToast('Nenhuma revisão para hoje. Você está em dia.');return;}
   trocarSessaoAtiva(()=>{
     quizQueue=interleavePorTopico(due.slice(0,REVISAO_LOTE));
     quizArea='REVISAO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
@@ -5122,9 +5122,9 @@ function irResumosHub(){navTo('resumos');}
 function irCardsHub(){navTo('cards');}
 
 function irTreinoDoDia(){
-  if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('Banco ainda carregando, tente em instantes.');return;}
+  if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('As questões ainda estão carregando. Aguarde alguns segundos e toque de novo.');return;}
   const fila=montarTreinoDoDia(TREINO_TAM);
-  if(!fila.length){showToast('Sem questões disponíveis agora.');return;}
+  if(!fila.length){showToast('Não há questões disponíveis para este filtro agora. Troque o tópico ou volte mais tarde.');return;}
   quizQueue=fila;quizArea='TREINO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Treino do dia';
@@ -5134,9 +5134,9 @@ function irTreinoDoDia(){
 // padrão (fila pronta, quizArea, telas), fila vem de montarSessaoDoDia (b171/D1: questões +
 // dose de cards intercalados). Treino do dia continua existindo como caminho secundário.
 function iniciarSessaoDoDia(){
-  if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('Banco ainda carregando, tente em instantes.');return;}
+  if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('As questões ainda estão carregando. Aguarde alguns segundos e toque de novo.');return;}
   const fila=montarSessaoDoDia();
-  if(!fila.length){showToast('Sem questões disponíveis agora.');return;}
+  if(!fila.length){showToast('Não há questões disponíveis para este filtro agora. Troque o tópico ou volte mais tarde.');return;}
   quizQueue=fila;quizArea='SESSAO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Sessão do dia';
@@ -9417,7 +9417,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.403';
+const APP_VERSAO='v1.404';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10881,7 +10881,7 @@ function iniciarEstudoRapido(){
 
 function iniciarModoErro(){
   const erradas=Object.values(allQuestoes).filter(q=>questaoNoCaderno(q.id));
-  if(!erradas.length){showToast('Sem erros para revisar!');return;}
+  if(!erradas.length){showToast('Você não tem erros pendentes. Bom sinal.');return;}
   // S35: prioriza as mais erradas (count desc), depois mais recentes; intercala tópicos
   const hist=userStats.erroHistorico||{};
   erradas.sort((a,b)=>{
@@ -10917,7 +10917,7 @@ function iniciarDiagnostico(){
   for(let i=0;i<porArea;i++){
     Object.keys(AI).forEach(area=>{ if(buckets[area][i])fila.push(buckets[area][i]); });
   }
-  if(!fila.length){showToast('Banco de questões ainda não carregou. Tente recarregar.');return;}
+  if(!fila.length){showToast('As questões não carregaram. Verifique a conexão e reabra o app.');return;}
   quizQueue=fila;quizArea='DIAGNOSTICO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Nivelamento';
@@ -13304,7 +13304,7 @@ function renderAtualizacoes(){
   const content=document.getElementById('atualizacoes-content');
   if(!content)return;
   const lista=(typeof ATUALIZACOES!=='undefined'&&Array.isArray(ATUALIZACOES))?ATUALIZACOES:[];
-  if(!lista.length){content.innerHTML='<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Nenhuma atualização publicada ainda.</div>';return;}
+  if(!lista.length){content.innerHTML='<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Ainda não há atualizações. As mudanças do app serão listadas aqui.</div>';return;}
   // Acordeão por área, mesmo componente de Quiz/Aulas (.quiz-area-row + toggleAreaTopicos).
   // Dentro da área mantém a ordem do banco (mais recente primeiro).
   const porArea={};
@@ -13662,7 +13662,7 @@ function toggleSimRevisao(){
 // entrada do Modo Erro (nudge da Home e "Revisar mais erros" do Quiz), que continuam
 // abrindo o caderno global de propósito.
 function refazerErrosDoSimulado(){
-  if(!simRevisao.length){showToast('Sem erros para revisar!');return;}
+  if(!simRevisao.length){showToast('Você não tem erros pendentes. Bom sinal.');return;}
   const erradas=simRevisao.map(it=>it.q);
   trocarSessaoAtiva(()=>{
     quizQueue=interleavePorTopico(erradas);quizArea='ERRO';quizModoErro=true;quizIdx=0;quizSessao={c:0,t:0};
@@ -14305,7 +14305,7 @@ function abrirModalNotif(){
     ?notifCache.map(n=>'<div class="notif-item"><div class="notif-item-titulo">'+sanitize(n.titulo)+
       '</div><div class="notif-item-corpo">'+sanitize(n.corpo)+
       '</div><div class="notif-item-data">'+fmtData(n.ts)+'</div></div>').join('')
-    :'<p style="color:var(--text2);font-size:13px;">Nenhum aviso ainda.</p>';
+    :'<p style="color:var(--text2);font-size:13px;">Nada de novo por aqui. Quando houver aviso, ele aparece neste sino.</p>';
   document.getElementById('modal-notif').classList.remove('hidden');
   const maisNova=notifCache.reduce((m,n)=>Math.max(m,n.ts||0),0);
   if(currentUser&&maisNova>_notifLidaAte()){
@@ -14846,9 +14846,9 @@ function renderObjetivoSemana(){
 }
 
 function iniciarEstudoTopico(t){
-  if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('Banco ainda carregando, tente em instantes.');return;}
+  if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('As questões ainda estão carregando. Aguarde alguns segundos e toque de novo.');return;}
   let fila=Object.values(allQuestoes).filter(q=>q.topico===t).sort((x,y)=>questaoDue(x.id)-questaoDue(y.id));
-  if(!fila.length){showToast('Sem questões para este tópico.');return;}
+  if(!fila.length){showToast('Este tópico ainda não tem questões. Escolha outro por enquanto.');return;}
   trocarSessaoAtiva(()=>{
     _introLimparBotao();
     fila=shuffle(fila.slice(0,12));
@@ -15568,7 +15568,7 @@ async function reiniciarEstudos(){
     showToast('Tudo zerado! Bons estudos! 🚒');
   }catch(e){
     console.error('reiniciarEstudos:',e);
-    showToast('Falha ao reiniciar. Tente de novo.');
+    showToast('Não foi possível reiniciar agora. Tente de novo em instantes.');
   }
 }
 
@@ -16237,7 +16237,7 @@ async function avisarPagamento(plano){
     showToast('Avisado! Assim que eu confirmar, seu acesso é renovado.');
   }catch(e){
     console.error('aviso de pagamento:',e);
-    showToast('Falha ao avisar. Chame no WhatsApp.');
+    showToast('Não consegui registrar seu aviso. Me chame no WhatsApp e eu confirmo o pagamento por lá.');
     if(btn)btn.disabled=false;
   }
 }
@@ -16293,7 +16293,7 @@ async function enviarReporte(){
     diag:_diagReporte(),
     criadoEm:Date.now(),status:'aberto'};
   try{await db.ref('reportes').push(rep);fecharReporte();showToast('Reporte enviado, obrigado!');}
-  catch(e){console.error('reporte erro:',e);showToast('Falha ao enviar. Tente novamente.');if(btn)btn.disabled=false;}
+  catch(e){console.error('reporte erro:',e);showToast('Não foi possível enviar agora. Tente de novo em instantes.');if(btn)btn.disabled=false;}
 }
 async function loadReportes(){
   if(!isAdmin())return;
