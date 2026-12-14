@@ -1281,6 +1281,21 @@ body.apl-trava{overflow:hidden;}
 .apl--cheio .apl-fechar{display:inline-flex;}
 .apl--cheio .apl-exp,.apl--cheio .apl-fechar{top:calc(10px + env(safe-area-inset-top));}
 .apl-caps-cab{display:flex;align-items:center;justify-content:space-between;}
+.pb-box{padding-top:44px;}
+.pb-x{position:absolute;top:6px;right:6px;}
+.pb-k{font-size:var(--fs-mini);font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ember-txt,var(--ember));}
+.pb-ctx{font-size:var(--fs-mini);color:var(--text2);margin:2px 0 12px;}
+.pb-enun{font-size:15px;font-weight:600;line-height:1.5;color:var(--text);margin-bottom:12px;}
+.pb-opts{display:flex;flex-direction:column;gap:8px;}
+.pb-opts .quiz-opt{width:100%;cursor:pointer;}
+.pb-opts .quiz-opt:disabled{cursor:default;}
+.pb-fb{margin-top:12px;padding:12px 14px;border-radius:12px;border-left:4px solid var(--border);background:var(--surface2,var(--surface));font-size:13.5px;line-height:1.5;color:var(--text);}
+.pb-fb-t{font-weight:800;}
+.pb-fb-c{margin-top:4px;}
+.pb-fb-x{margin-top:6px;color:var(--text2);}
+.pb-nota{margin-top:12px;font-size:var(--fs-mini);color:var(--text2);}
+.pb-acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;}
+.pb-acoes [hidden]{display:none;}
 .apl-x{width:44px;height:44px;border:none;border-radius:50%;background:none;font-size:22px;line-height:1;color:var(--text2);cursor:pointer;}
 .apl-caps-lista{position:relative;max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain;}
 .apl-cap{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 12px;border:none;border-radius:14px;background:transparent;text-align:left;font:inherit;color:var(--text);cursor:pointer;}
@@ -1399,7 +1414,7 @@ button.vis-no{cursor:pointer;}
 .vis-barra{display:flex;justify-content:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line-soft);}
 .vis-btn{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font:inherit;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;}
 .vis-btn:active{background:var(--paper-2);}
-body:has(#aula-vis.open) .mascote,body:has(#aula-vis.open) .mascote-agua{visibility:hidden;}   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
+body:has(#aula-vis.open) .mascote,body:has(#aula-vis.open) .mascote-agua,body:has(#pb-overlay.pb-aberto) .mascote,body:has(#pb-overlay.pb-aberto) .mascote-agua{visibility:hidden;}   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
 @media (min-width:768px){
   .doc-overlay.vis-overlay{align-items:center;justify-content:center;padding:24px;}
   .vis-painel{max-width:1120px;height:min(88vh,860px);border-radius:20px;overflow:hidden;}
@@ -2870,7 +2885,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
-        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Cada aula termina com um atalho para as questões do mesmo tópico.</p></div>
+        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso, uma questão do mesmo tópico que você pode responder ou pular. Cada aula termina com um atalho para as questões do tópico.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
       </div>
@@ -3659,6 +3674,27 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="sheet-handle"></div>
       <div class="apl-caps-cab"><div class="sheet-title" id="aula-caps-titulo">Capítulos</div><button type="button" class="apl-x" aria-label="Fechar capítulos" onclick="aplFecharCaps()">&times;</button></div>
       <div class="apl-caps-lista" id="aula-caps-lista"></div>
+    </div>
+  </div>
+
+  <!-- b294: pergunta de bolso (fim de capítulo da Aula). X, Esc (OVERLAYS_ATIVOS) e clique fora = pular (ou continuar, se já respondeu) -->
+  <div class="modal-overlay hidden" id="pb-overlay" role="dialog" aria-modal="true" aria-labelledby="pb-k" onclick="fecharPergunta(event)">
+    <div class="modal-box pb-box" onclick="event.stopPropagation()">
+      <button type="button" class="apl-x pb-x" aria-label="Fechar e continuar a aula" onclick="fecharPergunta()">&times;</button>
+      <div class="pb-k" id="pb-k">Pergunta de bolso</div>
+      <div class="pb-ctx" id="pb-ctx"></div>
+      <div class="pb-enun" id="pb-enun"></div>
+      <div class="pb-opts" id="pb-opts"></div>
+      <div class="pb-fb" id="pb-fb" role="status" aria-live="polite" hidden>
+        <div class="pb-fb-t" id="pb-fb-t"></div>
+        <div class="pb-fb-c" id="pb-fb-c"></div>
+        <div class="pb-fb-x" id="pb-fb-x"></div>
+      </div>
+      <div class="pb-nota" id="pb-nota">Pular não conta como erro.</div>
+      <div class="pb-acoes">
+        <button type="button" class="btn-weak btn-neutral" id="pb-pular" onclick="fecharPergunta()">Pular</button>
+        <button type="button" class="btn-primary" id="pb-cont" onclick="fecharPergunta()" hidden>Continuar a aula</button>
+      </div>
     </div>
   </div>
 
@@ -9533,7 +9569,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.411';
+const APP_VERSAO='v1.412';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11199,6 +11235,57 @@ function carimbarAcerto(optEl){
   optEl.appendChild(c);
 }
 
+// b294 pergunta de bolso: fonte ÚNICA do registro de uma resposta de questão (contagem, Caderno de Erros, atividade do dia,
+// BKT + FSRS + itemStats, saveProg). responderQuiz e a pergunta de bolso das Aulas chamam esta; o estado de SESSÃO do Quiz
+// (placar, fila, reexposição) fica em responderQuiz. jaReexposta: 2ª resposta da mesma questão na mesma sessão (só o FSRS conta).
+function registrarRespostaQuestao(q,acertou,jaReexposta,areaPadrao){
+  if(!jaReexposta){
+    if(acertou)userStats.correct=(userStats.correct||0)+1;
+    else userStats.wrong=(userStats.wrong||0)+1;
+    const area=q.area||areaPadrao;
+    if(!userStats.byArea)userStats.byArea={};
+    if(!userStats.byArea[area])userStats.byArea[area]={correct:0,wrong:0};
+    if(acertou)userStats.byArea[area].correct++;
+    else userStats.byArea[area].wrong++;
+    registrarFormato(q,acertou); // BLOCO 35: diagnóstico por formato de enunciado
+  }
+
+  // F2 (b156-bloco3) + b157: captura ANTES de "Marcar visto" e antes de quizReexpostas ser mutado
+  // abaixo — a re-exposição intra-sessão (o reaprendizado do Treino) não prova retenção espaçada
+  // (Rawson & Dunlosky 2022), então nem tira a questão do Caderno de Erros nem alimenta BKT/itemStats.
+
+  // Marcar visto — o `_E` PERMANECE gravado para sempre que a questão erra: é fato
+  // ("errou em algum momento"), não estado. Quem sai do Caderno é carimbo, não remoção
+  // (b159 — a remoção não sobrevivia ao merge por união, ver questaoNoCaderno acima).
+  const seenKey=q.id+(acertou?'_C':'_E');
+  if(!userStats.seenIds)userStats.seenIds=[];
+  if(!userStats.seenIds.includes(seenKey))userStats.seenIds.push(seenKey);
+
+  // Histórico de erros por questão
+  if(!acertou){
+    if(!userStats.erroHistorico)userStats.erroHistorico={};
+    const h=userStats.erroHistorico[q.id]||{count:0,last:0};
+    // b160: jaReexposta = mesmo evento de erro voltando na re-exposição intra-sessão do
+    // Treino — não conta 2x, senão infla iniciarModoErro (ordena por count desc) e o
+    // "Nª vez que erra" do feedback mostra errado. `last` continua atualizando sempre — é
+    // carimbo de recência real, e errar de novo é erro de fato.
+    userStats.erroHistorico[q.id]={count:h.count+(jaReexposta?0:1),last:Date.now()};
+  } else if(!jaReexposta){
+    // Acertou fora de re-exposição intra-sessão: carimba a saída do Caderno de Erros.
+    // Acerto EM re-exposição intra-sessão não prova retenção espaçada (Rawson & Dunlosky
+    // 2022, decisão do b157) — não carimba.
+    if(!userStats.erroCorrigidoEm)userStats.erroCorrigidoEm={};
+    userStats.erroCorrigidoEm[q.id]=Date.now();
+  }
+
+  if(!jaReexposta)registrarAtividade(acertou); // PD7: o reforço não conta na meta do dia
+
+  // Fase 5: o agendamento da questão é só FSRS agora (SM-2 duplicado aposentado).
+  // registrarRespostaAdaptativa grava BKT + FSRS + itemStats numa passada só.
+  registrarRespostaAdaptativa(q,acertou,jaReexposta);
+
+  saveProg();
+}
 async function responderQuiz(idx){
   if(quizAnswered)return;
   const q=quizQueue[quizIdx];
@@ -11240,57 +11327,11 @@ async function responderQuiz(idx){
   else{quizSessao.t++;if(acertou)quizSessao.c++;}
   // b261/PD7: a resposta do reforço (re-exposição) NÃO conta na taxa de acerto (correct/wrong, byArea, fmt) nem na atividade do dia
   // (history n/c/w -> metas, anéis, streak): só a 1ª tentativa. O que agenda (FSRS) continua recebendo as duas, abaixo. Não retroativo.
-  if(!jaReexposta){
-    if(acertou)userStats.correct=(userStats.correct||0)+1;
-    else userStats.wrong=(userStats.wrong||0)+1;
-    const area=q.area||quizArea;
-    if(!userStats.byArea)userStats.byArea={};
-    if(!userStats.byArea[area])userStats.byArea[area]={correct:0,wrong:0};
-    if(acertou)userStats.byArea[area].correct++;
-    else userStats.byArea[area].wrong++;
-    registrarFormato(q,acertou); // BLOCO 35: diagnóstico por formato de enunciado
-  }
-
-  // F2 (b156-bloco3) + b157: captura ANTES de "Marcar visto" e antes de quizReexpostas ser mutado
-  // abaixo — a re-exposição intra-sessão (o reaprendizado do Treino) não prova retenção espaçada
-  // (Rawson & Dunlosky 2022), então nem tira a questão do Caderno de Erros nem alimenta BKT/itemStats.
-
-  // Marcar visto — o `_E` PERMANECE gravado para sempre que a questão erra: é fato
-  // ("errou em algum momento"), não estado. Quem sai do Caderno é carimbo, não remoção
-  // (b159 — a remoção não sobrevivia ao merge por união, ver questaoNoCaderno acima).
-  const seenKey=q.id+(acertou?'_C':'_E');
-  if(!userStats.seenIds)userStats.seenIds=[];
-  if(!userStats.seenIds.includes(seenKey))userStats.seenIds.push(seenKey);
-
-  // Histórico de erros por questão
-  if(!acertou){
-    if(!userStats.erroHistorico)userStats.erroHistorico={};
-    const h=userStats.erroHistorico[q.id]||{count:0,last:0};
-    // b160: jaReexposta = mesmo evento de erro voltando na re-exposição intra-sessão do
-    // Treino — não conta 2x, senão infla iniciarModoErro (ordena por count desc) e o
-    // "Nª vez que erra" do feedback mostra errado. `last` continua atualizando sempre — é
-    // carimbo de recência real, e errar de novo é erro de fato.
-    userStats.erroHistorico[q.id]={count:h.count+(jaReexposta?0:1),last:Date.now()};
-    // Reaprendizado NA sessão: a questão errada volta UMA vez perto do fim (re-exposição
-    // enquanto está fresca), antes de o FSRS espaçá-la para +1 dia. b171/C1: estendido de
-    // TREINO pra todo modo que reexpõe (reexpoeErro) — só o DIAGNOSTICO fica de fora, porque
-    // re-expor enviesaria a medição de domínio que ele existe pra fazer.
-    if(reexpoeErro(quizArea)&&!quizReexpostas.has(q.id)){quizReexpostas.add(q.id);quizQueue.push(q);}
-  } else if(!jaReexposta){
-    // Acertou fora de re-exposição intra-sessão: carimba a saída do Caderno de Erros.
-    // Acerto EM re-exposição intra-sessão não prova retenção espaçada (Rawson & Dunlosky
-    // 2022, decisão do b157) — não carimba.
-    if(!userStats.erroCorrigidoEm)userStats.erroCorrigidoEm={};
-    userStats.erroCorrigidoEm[q.id]=Date.now();
-  }
-
-  if(!jaReexposta)registrarAtividade(acertou); // PD7: o reforço não conta na meta do dia
-
-  // Fase 5: o agendamento da questão é só FSRS agora (SM-2 duplicado aposentado).
-  // registrarRespostaAdaptativa grava BKT + FSRS + itemStats numa passada só.
-  registrarRespostaAdaptativa(q,acertou,jaReexposta);
-
-  saveProg();
+  registrarRespostaQuestao(q,acertou,jaReexposta,quizArea);
+  // Reaprendizado NA sessão: a questão errada volta UMA vez perto do fim (re-exposição enquanto está fresca), antes de o FSRS
+  // espaçá-la para +1 dia. b171/C1: vale para todo modo que reexpõe (reexpoeErro); só o DIAGNOSTICO fica de fora, porque re-expor
+  // enviesaria a medição de domínio. É estado do Quiz: fica aqui, fora do registro compartilhado (b294).
+  if(!acertou&&reexpoeErro(quizArea)&&!quizReexpostas.has(q.id)){quizReexpostas.add(q.id);quizQueue.push(q);}
   }   // fim do !exemplo
 
   // Feedback
@@ -13142,9 +13183,10 @@ function _playerAulaHTML(t){
 function _aplIniciar(t){
   const a=document.getElementById('apl-audio');
   let oculto=false;try{oculto=localStorage.getItem('aulaTexto')==='0';}catch(e){}
-  _pa={t,a,meta:null,falas:[],caps:[],iFala:-2,iCap:-1,rolarEm:0,oculto,viz:[],marcasDur:0,tocando:null,seg:-1,durBarra:-1,partes:[],cartao:-1,ultT:0,kBarra:-2,ptDur:0};
+  _pa={t,a,meta:null,falas:[],caps:[],iFala:-2,iCap:-1,rolarEm:0,oculto,viz:[],marcasDur:0,tocando:null,seg:-1,durBarra:-1,partes:[],cartao:-1,ultT:0,kBarra:-2,ptDur:0,pbT:null,capLim:[]};
   ['timeupdate','loadedmetadata','durationchange','seeked','ratechange'].forEach(ev=>a.addEventListener(ev,_aplAtualizar));
   ['play','pause','ended'].forEach(ev=>a.addEventListener(ev,_aplEstado));
+  a.addEventListener('ended',_pbFimAula);
   ['ended','play','seeked'].forEach(ev=>a.addEventListener(ev,_aplFim));
   const L=document.getElementById('apl-letra');
   ['wheel','touchmove'].forEach(ev=>L.addEventListener(ev,()=>{if(_pa)_pa.rolarEm=Date.now();},{passive:true}));
@@ -13158,7 +13200,7 @@ function _aplDur(p){const d=p.a.duration;return isFinite(d)&&d>0?d:(p.meta?p.met
 function _aplAplicarMeta(m){
   const p=_pa;
   if(!p||!m)return;
-  p.meta=m;p.falas=m.falas;p.caps=m.caps;p.partes=m.partes||[];p.iFala=-2;p.iCap=-1;p.marcasDur=0;p.viz=[];p.kBarra=-2;p.ptDur=0;p.ultT=p.a.currentTime||0;
+  p.meta=m;p.falas=m.falas;p.caps=m.caps;p.partes=m.partes||[];p.iFala=-2;p.iCap=-1;p.marcasDur=0;p.viz=[];p.kBarra=-2;p.ptDur=0;p.ultT=p.a.currentTime||0;p.pbT=p.ultT;p.capLim=_pbLimites(m);
   _aplCartaoFechar();
   let h='',voz='';
   m.falas.forEach((f,i)=>{
@@ -13253,6 +13295,7 @@ function _aplAtualizar(e){
   if(!p||(e&&e.target&&e.target!==p.a))return;
   const t=p.a.currentTime||0,dur=_aplDur(p);
   // b281: o fim de parte é verificado ANTES da janela: se abrir o cartão, J/barra/marcas abaixo já saem com a parte que acabou (sem reentrar em _aplAtualizar).
+  _pbVerificar(t);
   _aplParteVerificar(t);
   // Barra e tempos só mudam por segundo (step=1): evita ~12 escritas de DOM/s e anúncio repetido do aria-valuetext.
   const seg=Math.floor(t);
@@ -13365,6 +13408,106 @@ function _aplCartaoFechar(){
   if(live)live.textContent='';
   if(r)r.classList.remove('apl--parte');
 }
+// b294 PERGUNTA DE BOLSO: no fim de cada capítulo da Aula, 1 questão REAL do banco, do mesmo tópico (recuperação, não releitura:
+// ver BASE_cientifica_b293, g≈0,50 em Yang et al. 2021; sem promessa de efeito sobre a prova). A resposta passa por
+// registrarRespostaQuestao (a MESMA do Quiz: FSRS, BKT, itemStats, Caderno de Erros). Pular (X, Esc, fora) NÃO registra nada:
+// não responder não é errar. Fim do capítulo = início do capítulo seguinte (meta.capitulos); o áudio pausa na última fala do
+// capítulo (sem corte) e retoma com play(), sem seek, para o cartão de fim de PARTE seguir abrindo no seu cruzamento.
+// O último capítulo fecha no `ended`. Sem questão no tópico, sem nivelamento feito ou sem dados carregados: nada aparece.
+var _pb=null;               // {q,g,resp,tocava,t}
+var _pbVistas=new Set();    // ids já mostrados nesta sessão do app (não repete, respondida ou pulada)
+function _pbLimites(m){
+  const caps=m.caps||[],falas=m.falas||[],r=[];
+  for(let i=0;i+1<caps.length;i++){
+    const ini=caps[i].t0,fim=caps[i+1].t0;
+    let u=-1;
+    for(const f of falas)if(f.t0>=ini-0.01&&f.t0<fim&&f.t1<=fim+0.5&&f.t1>u)u=f.t1;
+    r.push(Math.max(ini+0.5,Math.min(fim-0.1,u>0?u:fim-0.3)));
+  }
+  return r;
+}
+function _pbEscolher(t){
+  const todas=Object.values(allQuestoes||{}).filter(q=>q&&q.topico===t&&Array.isArray(q.ops)&&q.ops.length>1&&!_pbVistas.has(q.id));
+  if(!todas.length)return null;
+  todas.sort((a,b)=>questaoDue(a.id)-questaoDue(b.id));   // nunca vista (0) e vencida primeiro; sem vencida, a que vence antes
+  return todas[0];
+}
+function _pbPodeAbrir(){
+  return !!(_pa&&!_pb&&_pa.cartao<0&&currentUser&&dataLoaded&&userStats&&userStats.diagFeito);
+}
+function _pbVerificar(t){
+  const p=_pa;
+  if(!p)return;
+  if(_pb){if(!p.a.paused)p.a.pause();return;}   // play pelo fone/tela de bloqueio com a pergunta aberta
+  const ant=p.pbT;p.pbT=t;
+  if(!p.capLim.length||ant==null||p.a.paused||p.a.seeking||t<ant||t-ant>4)return;   // seek/salto não é fim de capítulo
+  for(let i=0;i<p.capLim.length;i++){
+    if(ant<p.capLim[i]&&t>=p.capLim[i]){_pbAbrir(i);return;}
+  }
+}
+function _pbFimAula(){
+  const p=_pa;
+  if(!p||!p.caps.length||p.pbT==null||_aplDur(p)-p.pbT>4)return;   // arrastou até o fim: não ouviu o capítulo
+  _pbAbrir(p.caps.length-1);
+}
+function _pbAbrir(i){
+  const p=_pa;
+  if(!_pbPodeAbrir())return;
+  const q=_pbEscolher(p.t);
+  if(!q)return;
+  _pbVistas.add(q.id);
+  const ordem=ordemEmbaralhada(q);
+  _pb={q,g:ordem.indexOf(q.g),resp:null,tocava:!p.a.paused&&!p.a.ended,t:p.t};
+  p.a.pause();
+  // Fim de capítulo e fim de PARTE na mesma amostra: _aplParteVerificar não vê o cruzamento (áudio já pausado). Guarda a parte para abrir o cartão ao fechar.
+  _pb.parte=-1;
+  const tAgora=p.a.currentTime||0;
+  for(let k=0;k<p.partes.length-1;k++){
+    const lim=p.partes[k+1]-APL_FIM_PARTE;
+    if(p.ultT<lim&&tAgora>=lim){_pb.parte=k;break;}
+  }
+  document.getElementById('pb-ctx').textContent='Fim do capítulo '+(i+1)+' de '+p.caps.length+': '+p.caps[i].titulo;
+  document.getElementById('pb-enun').textContent=q.e||'';
+  const L=['A','B','C','D','E'];
+  document.getElementById('pb-opts').innerHTML=ordem.map((o,k)=>`<button type="button" class="quiz-opt" onclick="responderPergunta(${k})"><span class="quiz-opt-letter">${L[k]||''}</span><span class="quiz-opt-text">${sanitize(q.ops[o])}</span></button>`).join('');
+  document.getElementById('pb-fb').hidden=true;
+  document.getElementById('pb-nota').hidden=false;
+  document.getElementById('pb-pular').hidden=false;
+  document.getElementById('pb-cont').hidden=true;
+  const ov=document.getElementById('pb-overlay');
+  ov.classList.add('pb-aberto');ov.classList.remove('hidden');
+}
+function responderPergunta(k){
+  const b=_pb;
+  if(!b||b.resp!==null)return;
+  b.resp=k;
+  const acertou=k===b.g,q=b.q;
+  registrarRespostaQuestao(q,acertou,quizReexpostas.has(q.id),q.area||(TOPICOS[q.topico]||{}).a);   // mesmo critério do Quiz: 2ª resposta na sessão só alimenta o FSRS
+  vibrarFeedback(acertou);
+  const ops=[...document.querySelectorAll('#pb-opts .quiz-opt')];
+  ops.forEach((o,i)=>{o.disabled=true;if(i===b.g)o.classList.add('correta');if(i===k&&!acertou)o.classList.add('errada');});
+  const fb=document.getElementById('pb-fb');
+  fb.style.borderLeftColor=acertou?'var(--green)':'var(--red)';
+  document.getElementById('pb-fb-t').textContent=acertou?'Correto':'Incorreto';
+  document.getElementById('pb-fb-c').textContent=acertou?'':'Resposta correta: '+(q.ops[q.g]||'');
+  document.getElementById('pb-fb-x').textContent=q.exp||'';
+  fb.hidden=false;
+  document.getElementById('pb-nota').hidden=true;
+  document.getElementById('pb-pular').hidden=true;
+  const c=document.getElementById('pb-cont');c.hidden=false;
+  try{c.focus({preventScroll:true});}catch(e){c.focus();}
+}
+function fecharPergunta(e){
+  if(e&&e.target!==e.currentTarget)return;
+  const b=_pb;
+  if(!b)return;
+  _pb=null;
+  const ov=document.getElementById('pb-overlay');
+  ov.classList.remove('pb-aberto');ov.classList.add('hidden');
+  const p=_pa;
+  if(p&&p.t===b.t&&b.tocava&&b.parte>=0&&p.cartao<0){p.ultT=p.a.currentTime||0;_aplCartaoAbrir(b.parte);return;}   // o fim da parte coincidiu com o do capítulo: o cartão "Continuar" tem de aparecer
+  if(p&&p.t===b.t&&b.tocava&&p.a.paused&&!p.a.ended&&p.cartao<0){const r=p.a.play();if(r&&r.catch)r.catch(()=>{});}
+}
 function aplContinuar(){
   const p=_pa;
   if(!p||p.cartao<0)return;
@@ -13410,6 +13553,7 @@ function _aplEstado(){
 function aplAlternar(){
   const p=_pa;
   if(!p)return;
+  if(_pb)return;   // b294: com a pergunta de bolso na tela o áudio fica parado até responder ou pular
   if(p.cartao>=0){aplContinuar();return;}   // tocar com o cartão de fim de parte aberto = Continuar
   if(p.a.paused){const r=p.a.play();if(r&&r.catch)r.catch(()=>{});}
   else p.a.pause();
@@ -13419,6 +13563,7 @@ function _aplIr(t){
   if(!p||!isFinite(t))return;
   const d=_aplDur(p);
   p.ultT=Math.max(0,d?Math.min(t,d):t);   // b280: o destino de um seek nunca conta como cruzamento de parte
+  p.pbT=p.ultT;                             // b294: nem como fim de capítulo
   p.a.currentTime=p.ultT;
   _aplAtualizar();
 }
@@ -16080,7 +16225,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>Como funciona o teste grátis?</h3>
@@ -16826,6 +16971,7 @@ const OVERLAYS_ATIVOS=[
   {id:'conf-overlay',classe:'show',fechar:()=>_confFechar(null)},
   {id:'rep-overlay',classe:'show',fechar:()=>fecharReporte()},
   {id:'pix-overlay',classe:'show',fechar:()=>fecharPagamento()},
+  {id:'pb-overlay',classe:'pb-aberto',fechar:()=>fecharPergunta()},
   {id:'aula-vis',classe:'open',fechar:()=>fecharVisualizador()},
   {id:'aula-caps-overlay',classe:'open',fechar:el=>aplFecharCaps({target:el,currentTarget:el})},
   {id:'apl',classe:'apl--cheio',fechar:()=>aplCheio(false)},
