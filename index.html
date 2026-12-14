@@ -9569,7 +9569,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.412';
+const APP_VERSAO='v1.413';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13426,8 +13426,21 @@ function _pbLimites(m){
   }
   return r;
 }
+// b295 PORTAS-BOLSO: a pergunta não oferece (1) questão que ainda vai aparecer na fila pausada da Sessão do dia ou do
+// Treino à espera da aula (K3 põe a 1ª do tópico fraco logo depois) nem (2) questão já respondida hoje (FSRS `last`,
+// sem campo novo). Só LÊ a fila e o vínculo, nunca escreve. Teto: o Quiz por tópico ainda pode repetir a respondida
+// hoje (mesma classe, fora deste escopo); generalizar seria decidir "respondida hoje" em registrarRespostaQuestao.
+function _pbBloqueadas(){
+  const s=new Set(),add=q=>{if(q&&q.id)s.add(q.id);};
+  if(_treinoAula&&Array.isArray(_treinoAula.fila))_treinoAula.fila.forEach(add);
+  if(Array.isArray(quizQueue))for(let i=Math.max(0,quizIdx|0);i<quizQueue.length;i++)add(quizQueue[i]);
+  const f=(userStats&&userStats.questoesFSRS)||{},hoje=diaLocal();
+  for(const id in f){const l=f[id]&&f[id].last;if(l&&diaLocal(new Date(l))===hoje)s.add(id);}
+  return s;
+}
 function _pbEscolher(t){
-  const todas=Object.values(allQuestoes||{}).filter(q=>q&&q.topico===t&&Array.isArray(q.ops)&&q.ops.length>1&&!_pbVistas.has(q.id));
+  const bloq=_pbBloqueadas();
+  const todas=Object.values(allQuestoes||{}).filter(q=>q&&q.topico===t&&Array.isArray(q.ops)&&q.ops.length>1&&!_pbVistas.has(q.id)&&!bloq.has(q.id));
   if(!todas.length)return null;
   todas.sort((a,b)=>questaoDue(a.id)-questaoDue(b.id));   // nunca vista (0) e vencida primeiro; sem vencida, a que vence antes
   return todas[0];
