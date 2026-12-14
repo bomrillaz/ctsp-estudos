@@ -63,7 +63,10 @@
   --green:#16713C;--green-light:#E9F4EC;
   --amber:#8A5410;--amber-light:#FAF1E3;
   --blue:#1F5C8B;--blue-light:#E9F1F7;
-  --at1:#E03A1B;--at2:#E8820E;--at3:#1E7BC2;--at4:#C2375E;--at5:#5C9233;
+  /* b293 K6 (P1, b289 frente D): --atN = preenchimento (barra, icone, borda; >=3:1). --atN-txt = texto (>=4,5:1 sobre o chip). Texto de area NUNCA usa --atN. AT1 deixou de ser vermelho: o vermelho e so marca/primario/alerta. --atN-dk = valor fixo para fundo sempre escuro (player, splash, vitrine). */
+  --at1:#0061B0;--at2:#C77F1D;--at3:#0F9488;--at4:#9C79F7;--at5:#506202;
+  --at1-txt:#005AA8;--at2-txt:#884B00;--at3-txt:#00655B;--at4-txt:#6045BB;--at5-txt:#506202;
+  --at1-dk:#4999F0;--at2-dk:#DF8A23;--at3-dk:#21D0BF;--at4-dk:#F7AEFF;--at5-dk:#ECC44A;
   --agua:#1FA2E8;
   --shadow:0 1px 2px rgba(16,27,61,.05),0 4px 14px rgba(16,27,61,.06);
   --shadow-md:0 2px 4px rgba(16,27,61,.06),0 10px 28px rgba(16,27,61,.10);
@@ -91,7 +94,8 @@ html[data-theme="dark"]{
   --amber:#E8A04C;--amber-light:#33260F;
   --blue:#5EA5DA;--blue-light:#13273D;
   --ember-text:#F0883C;
-  --at1:#FF6B4A;--at2:#F0993B;--at3:#5FAAE0;--at4:#E8718F;--at5:#93C45F;
+  --at1:#4999F0;--at2:#DF8A23;--at3:#21D0BF;--at4:#F7AEFF;--at5:#ECC44A;
+  --at1-txt:#57A4FC;--at2-txt:#DF8A23;--at3-txt:#21D0BF;--at4-txt:#F7AEFF;--at5-txt:#ECC44A;
   --agua:#7AD0FF;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.32);
   --shadow-md:0 2px 4px rgba(0,0,0,.34),0 10px 28px rgba(0,0,0,.42);
@@ -1368,7 +1372,7 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 .vis-cena{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;--td:0ms;}
 .vis-fios{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
 .vis-fio{position:absolute;left:0;top:0;width:100px;height:100px;overflow:visible;transform-origin:0 0;opacity:.55;pointer-events:none;}
-.vis-fio path{fill:none;stroke:var(--text3);stroke-width:1.5;vector-effect:non-scaling-stroke;}
+.vis-fio path{fill:none;stroke:var(--ar,var(--text3));stroke-width:1.5;vector-effect:non-scaling-stroke;}
 .vis-no.vis-oculto,.vis-fio.vis-oculto{visibility:hidden;pointer-events:none;--vd:var(--dur-base);}
 .vis-no.vis-oculto{opacity:0;}
 .vis-fio.vis-oculto{opacity:0;}
@@ -1379,7 +1383,9 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 .vis-no{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;line-height:1.35;font-weight:600;text-align:left;color:var(--text);}
 button.vis-no{cursor:pointer;}
 .vis-no--p0{background:var(--text);border-color:var(--text);color:var(--vis-bg);font-size:15px;font-weight:700;}
-.vis-no--p1{border-left:4px solid var(--red);}
+.vis-no--p1{border-left:4px solid var(--ar,var(--red));}
+.vis-no--p2{border-left:2px solid var(--ar,var(--border));}
+.vis-no--p1 .vis-no-n,.vis-no--p2 .vis-no-n{background:color-mix(in srgb,var(--ar,var(--text2)) 15%,transparent);color:var(--ar-txt,var(--text2));}
 .vis-no--folha{font-weight:500;color:var(--text2);}
 .vis-no-n{flex:none;min-width:26px;padding:1px 6px;border-radius:999px;background:var(--paper-2);font-size:12px;font-weight:700;text-align:center;color:var(--text2);}
 .vis-no--p0 .vis-no-n{background:rgba(127,127,127,.35);color:inherit;}
@@ -2075,6 +2081,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
    .planos-* já usam herda sozinho; só os poucos hardcoded (.link-inline, .lp-btn-linha)
    precisam de override explícito, abaixo. */
 .pm1-vitrine-escura{
+  --at1:var(--at1-dk);--at2:var(--at2-dk);--at3:var(--at3-dk);--at4:var(--at4-dk);--at5:var(--at5-dk);
+  --at1-txt:#57A4FC;--at2-txt:var(--at2-dk);--at3-txt:var(--at3-dk);--at4-txt:var(--at4-dk);--at5-txt:var(--at5-dk);
   --paper:#0B1430;--paper-2:#131B36;--surface:#17204A;--bg:#0B1430;
   --text:#F3F0E8;--text2:#B7BED2;--text3:#8890AC;
   --border:#2A3560;--line-soft:#222C52;
@@ -5381,11 +5389,11 @@ async function importarProgresso(ev){
 // AREA INFO
 // ═══════════════════════════════
 const AI={
-  AT1:{nome:"Segurança Contra Incêndios",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5V11c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5.5L12 2z"/></svg>',color:"var(--at1)",bg:"color-mix(in srgb,var(--at1) 16%,transparent)",n:14},
-  AT2:{nome:"Combate a Incêndios",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.5 3.5 5 5.2 5 9a5 5 0 0 1-10 0c0-2 .9-3.4 1.8-4.7.4 1.2 1.2 2 2.2 2.5C10.6 6.7 11 4.4 12 2z"/></svg>',color:"var(--at2)",bg:"color-mix(in srgb,var(--at2) 15%,transparent)",n:8},
-  AT3:{nome:"Buscas e Salvamentos",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="5.6" y1="5.6" x2="9.2" y2="9.2"/><line x1="14.8" y1="14.8" x2="18.4" y2="18.4"/><line x1="14.8" y1="9.2" x2="18.4" y2="5.6"/><line x1="5.6" y1="18.4" x2="9.2" y2="14.8"/></svg>',color:"var(--at3)",bg:"color-mix(in srgb,var(--at3) 14%,transparent)",n:14},
-  AT4:{nome:"Direito Institucional",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M4 7h16"/><path d="M7 7l-3 6a3 3 0 0 0 6 0L7 7z"/><path d="M17 7l-3 6a3 3 0 0 0 6 0l-3-6z"/></svg>',color:"var(--at4)",bg:"color-mix(in srgb,var(--at4) 14%,transparent)",n:12},
-  AT5:{nome:"Normas Administrativas",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M9 11h6M9 15h6"/></svg>',color:"var(--at5)",bg:"color-mix(in srgb,var(--at5) 15%,transparent)",n:12}
+  AT1:{nome:"Segurança Contra Incêndios",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 3.5V11c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5.5L12 2z"/></svg>',color:"var(--at1)",txt:"var(--at1-txt)",bg:"color-mix(in srgb,var(--at1) 16%,transparent)",n:14},
+  AT2:{nome:"Combate a Incêndios",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1.5 3.5 5 5.2 5 9a5 5 0 0 1-10 0c0-2 .9-3.4 1.8-4.7.4 1.2 1.2 2 2.2 2.5C10.6 6.7 11 4.4 12 2z"/></svg>',color:"var(--at2)",txt:"var(--at2-txt)",bg:"color-mix(in srgb,var(--at2) 15%,transparent)",n:8},
+  AT3:{nome:"Buscas e Salvamentos",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="5.6" y1="5.6" x2="9.2" y2="9.2"/><line x1="14.8" y1="14.8" x2="18.4" y2="18.4"/><line x1="14.8" y1="9.2" x2="18.4" y2="5.6"/><line x1="5.6" y1="18.4" x2="9.2" y2="14.8"/></svg>',color:"var(--at3)",txt:"var(--at3-txt)",bg:"color-mix(in srgb,var(--at3) 14%,transparent)",n:14},
+  AT4:{nome:"Direito Institucional",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M4 7h16"/><path d="M7 7l-3 6a3 3 0 0 0 6 0L7 7z"/><path d="M17 7l-3 6a3 3 0 0 0 6 0l-3-6z"/></svg>',color:"var(--at4)",txt:"var(--at4-txt)",bg:"color-mix(in srgb,var(--at4) 14%,transparent)",n:12},
+  AT5:{nome:"Normas Administrativas",icon:'<svg class="ai-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M9 11h6M9 15h6"/></svg>',color:"var(--at5)",txt:"var(--at5-txt)",bg:"color-mix(in srgb,var(--at5) 15%,transparent)",n:12}
 };
 // F1.1 — taxonomia de tópicos (base inerte p/ Fase 2; sem lógica adaptativa)
 // [v1.53→b220] Bancos TOPICOS/QI/FCI/RESUMOS_BANCO viveram em data.js; desde o PS1 (b220)
@@ -5425,7 +5433,7 @@ exemplo:"a1_13"},
 dica:"Não é um formato: é o enunciado pedindo a alternativa ERRADA. A pegadinha costuma ser sutil: 'ÚTEIS' vs 'CORRIDOS', 'VEDADO' vs 'FACULTADO'.",
 estrategia:"Marque a palavra INCORRETA/EXCETO antes de ler as alternativas. Depois leia cada uma assumindo que está certa: a que destoar da norma é a resposta.",
 exemplo:"a1_07"},
-{tipo:"V/F Sequencial",pct:4,medida:"raro",nota:"4 de 109 questões, amostra pequena demais para cravar percentual",corT:"var(--at3)",
+{tipo:"V/F Sequencial",pct:4,medida:"raro",nota:"4 de 109 questões, amostra pequena demais para cravar percentual",corT:"var(--at3-txt)",
 dica:"Marcar ( ) V ou F e escolher a sequência. Apareceu pouco nas duas últimas provas, mas vale reconhecer o formato.",
 estrategia:"Comece pelos itens de que você tem certeza: um V ou F certo já derruba várias sequências de uma vez.",
 exemplo:null},
@@ -8638,7 +8646,7 @@ function _cenaPorTempo(secao,c){
   function rgbStr(a){return'rgb('+a[0]+','+a[1]+','+a[2]+')';}
   // --atN vem do tema (como a vitrine já fazia); --agua é o token novo (claro/escuro em :root)
   function atualizarCores(){
-    var cs=getComputedStyle(document.documentElement);
+    var cs=getComputedStyle(document.getElementById('landing-view')||document.documentElement);
     AGUA=rgbDe(cs.getPropertyValue('--agua'));AGUA_STR=rgbStr(AGUA);
     ORDEM.forEach(function(k,i){barras[i].cor=rgbDe(cs.getPropertyValue('--at'+k.slice(2)));});
   }
@@ -9446,7 +9454,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.408';
+const APP_VERSAO='v1.409';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10752,7 +10760,7 @@ function renderAreaList(){
     if(!n)return;
     const tops=Object.keys(TOPICOS).filter(t=>TOPICOS[t].a===k&&contQ[t])
       .sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
-    const icBox=`background:${a.bg};color:${a.color}`;
+    const icBox=`background:${a.bg};color:${a.txt}`;
     const topicosHTML=tops.map(t=>{
       const nt=contQ[t]||0;
       return itemFolhaHTML({icBox,icon:a.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:`${nt} quest${nt!==1?'ões':'ão'}`,onclick:`abrirIntro('topico','${t}')`,seta:true});
@@ -11556,7 +11564,7 @@ function cardMioloHTML(fc){
         <div class="card-face card-front">
           <div class="card-face-inner">
             <div class="card-label">Frente · Pergunta</div>
-            <div class="card-area-tag" style="background:${aInfo.bg||'var(--paper-2)'};color:${aInfo.color||'var(--text2)'}">${aInfo.icon||''} ${area}</div>
+            <div class="card-area-tag" style="background:${aInfo.bg||'var(--paper-2)'};color:${aInfo.txt||'var(--text2)'}">${aInfo.icon||''} ${area}</div>
             <div class="card-text">${sanitize(fc.f)}</div>
             <div class="card-hint">Toque para ver a resposta</div>
           </div>
@@ -11608,7 +11616,7 @@ function renderCardLista(){
   let html='';
   areas.forEach(a=>{
     const aInfo=AI[a]||{};
-    const icBox=`background:${aInfo.bg};color:${aInfo.color}`;
+    const icBox=`background:${aInfo.bg};color:${aInfo.txt}`;
     const doArea=todos.filter(fc=>(fc.a||fc.area)===a);
     const nPend=doArea.filter(pendente).length;
     const tops=[...new Set(doArea.map(fc=>topicoDe(fc)))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
@@ -12051,7 +12059,7 @@ function _estudoResumos(){
     <button onclick="voltarHubResumos()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">← Resumos</button>
     <div class="resumo-card">
       <div class="resumo-card-top">
-        <span class="resumo-area-tag" style="background:${aInfo.bg};color:${aInfo.color}">${aInfo.icon} ${r.area}</span>
+        <span class="resumo-area-tag" style="background:${aInfo.bg};color:${aInfo.txt}">${aInfo.icon} ${r.area}</span>
         <span class="q-badge ${ehNovoR?'badge-nova':'badge-rev'}">${ehNovoR?'NOVO':'REVISÃO'}</span>
         ${resumoIncidenciaTag(r.topico,true)}
       </div>
@@ -12160,7 +12168,7 @@ function renderResumoLista(){
   let html='';
   areas.forEach(a=>{
     const aInfo=AI[a]||{};
-    const icBox=`background:${aInfo.bg};color:${aInfo.color}`;
+    const icBox=`background:${aInfo.bg};color:${aInfo.txt}`;
     const doArea=RESUMOS_BANCO.filter(r=>r.area===a);
     const nPend=doArea.filter(vencido).length;
     const tops=[...new Set(doArea.map(r=>topicoDe(r)))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
@@ -12209,7 +12217,7 @@ function mostrarResumoDirecto(id,emSeq){
   document.getElementById('resumos-content').innerHTML=`${navSeq}
     <div class="resumo-card">
       <div class="resumo-card-top">
-        <span class="resumo-area-tag" style="background:${aInfo.bg};color:${aInfo.color}">${aInfo.icon} ${r.area}</span>
+        <span class="resumo-area-tag" style="background:${aInfo.bg};color:${aInfo.txt}">${aInfo.icon} ${r.area}</span>
         ${resumoIncidenciaTag(r.topico)}
       </div>
       ${resumoIncidenciaNota(r.topico)}
@@ -12393,7 +12401,7 @@ function renderAulaLista(){
   let html='';
   Object.keys(porArea).sort().forEach(a=>{
     const aInfo=AI[a]||{};
-    const icBox=`background:${aInfo.bg};color:${aInfo.color}`;
+    const icBox=`background:${aInfo.bg};color:${aInfo.txt}`;
     const tops=porArea[a].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
     const itens=tops.map(t=>{
       const item=aulasDados()[t];
@@ -12539,6 +12547,7 @@ function _visMontar(){
   c.querySelectorAll('[data-id]').forEach(n=>{por[n.getAttribute('data-id')]=n;});
   c.querySelectorAll('[data-fio]').forEach(n=>{porFio[n.getAttribute('data-fio')]=n;});
   _vis.alt={};
+  { const ar=(TOPICOS[_vis.t]||{}).a; if(/^AT[1-5]$/.test(ar||'')){const n=ar.toLowerCase();c.style.setProperty('--ar','var(--'+n+')');c.style.setProperty('--ar-txt','var(--'+n+'-txt)');} }
   _vis.lista=lista.map(m=>{
     const el=por[m.id]||null;
     if(el)_vis.alt[m.id]=el.offsetHeight||0;   // única leitura de layout; sem escrita no meio
@@ -13011,7 +13020,7 @@ const _APL_IC={
 // a posição visual vem do grid-template-areas.
 function _playerAulaHTML(t){
   const area=TOPICOS[t]&&TOPICOS[t].a;
-  const acc=/^AT[1-5]$/.test(area||'')?`var(--${area.toLowerCase()})`:'var(--ember)';
+  const acc=/^AT[1-5]$/.test(area||'')?`var(--${area.toLowerCase()}-dk)`:'var(--ember)';
   return `<div class="apl" id="apl" style="--apl-acc:${acc}">
     <button type="button" class="apl-fechar" id="apl-fechar" aria-label="Fechar tela cheia" onclick="aplCheio(false)">${_APL_IC.baixo}</button>
     <button type="button" class="apl-exp" id="apl-exp" aria-label="Abrir em tela cheia" aria-haspopup="dialog" onclick="aplCheio(true)">${_APL_IC.expandir}</button>
@@ -13525,7 +13534,7 @@ function renderAtualizacoes(){
     const ultima=itens.map(e=>e.data).sort().pop();
     return `<div class="pg-area-row quiz-area-row" data-area="${sanitize(a)}">
       <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-        <div class="area-row-icon" style="background:${aInfo.bg||'var(--paper-2)'};color:${aInfo.color||'var(--text2)'}">${aInfo.icon||''}</div>
+        <div class="area-row-icon" style="background:${aInfo.bg||'var(--paper-2)'};color:${aInfo.txt||'var(--text2)'}">${aInfo.icon||''}</div>
         <div class="area-row-info">
           <div class="area-row-name">${AI[a]?sanitize(a)+' · '+sanitize(aInfo.nome||''):'Geral'}</div>
           <div class="area-row-meta">${itens.length} atualiza${itens.length!==1?'ções':'ção'} · última em ${_dataBR(ultima)}</div>
@@ -14877,7 +14886,7 @@ function renderVereditos(){
     const domCorV=domPct!==null?domCor(domPct):'var(--text3)';
     const vtxt=(vereditos[k]||[]).join(' · ');
     return '<button type="button" class="pg-veredito-row'+(sel?' sel':'')+'" id="pg-tab-'+k+'" role="tab" aria-selected="'+sel+'" aria-controls="pg-area-detalhe" data-area="'+k+'" onclick="selecionarAreaPg(\''+k+'\')">'
-      +'<span class="pg-veredito-ic" style="color:'+a.color+'">'+a.icon+'</span>'
+      +'<span class="pg-veredito-ic" style="color:'+a.txt+'">'+a.icon+'</span>'
       +'<span class="pg-veredito-main">'
         +'<span class="pg-veredito-nome">'+k+'</span>'
         +(temEv
@@ -14971,7 +14980,7 @@ function renderAreaDetalhe(k){
   }
   el.innerHTML='<div class="pg-area-detalhe-card">'
     +'<div class="pg-area-detalhe-head">'
-      +'<span class="pg-area-detalhe-ic" style="color:'+a.color+'">'+a.icon+'</span>'
+      +'<span class="pg-area-detalhe-ic" style="color:'+a.txt+'">'+a.icon+'</span>'
       +'<span class="pg-area-detalhe-nome">'+sanitize(a.nome)+'</span>'
     +'</div>'
     +'<div class="pg-area-detalhe-stats">'
@@ -15004,7 +15013,7 @@ function renderAgora(){
   const a=AI[p.area]||{};
   el.innerHTML='<div class="pg-mod-h">E agora?</div>'
     +'<div class="pg-agora-body">'
-      +'<div class="pg-agora-txt">Seu ponto mais frágil agora é <b style="color:'+a.color+'">'+sanitize(p.nome)+'</b> ('+sanitize(a.nome||'')+' · '+pct+'% de domínio).</div>'
+      +'<div class="pg-agora-txt">Seu ponto mais frágil agora é <b style="color:'+a.txt+'">'+sanitize(p.nome)+'</b> ('+sanitize(a.nome||'')+' · '+pct+'% de domínio).</div>'
       +btnId('btn-primary','abrirTopico',p.t,'Praticar '+sanitize(p.nome)+' →','style="width:100%;margin-top:10px;"')
     +'</div>';
 }
@@ -15153,7 +15162,7 @@ function mostrarSplash(){
   // progresso; achado fora do mapa do plano, corrigido junto por ser a mesma classe de bug.
   const dom=calcDominio();
   const perfil=perfilTopicos();
-  const cores={AT1:'var(--at1)',AT2:'var(--at2)',AT3:'var(--at3)',AT4:'var(--at4)',AT5:'var(--at5)'};
+  const cores={AT1:'var(--at1-dk)',AT2:'var(--at2-dk)',AT3:'var(--at3-dk)',AT4:'var(--at4-dk)',AT5:'var(--at5-dk)'};
   const areasEl=document.getElementById('splash-areas');
   if(areasEl){
     areasEl.innerHTML=Object.entries(AI).map(([k,a])=>{
