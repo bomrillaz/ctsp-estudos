@@ -1336,6 +1336,12 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 .vis-rot{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);}
 .vis-titulo{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;}
 .vis-dica{padding:6px 16px;font-size:12px;color:var(--text3);}
+.vis-topo{padding:8px 16px 0;}
+.vis-topo .vis-seg{margin-bottom:4px;}
+.vis-topo .vis-dica{padding:6px 0 4px;}
+.vis-aval{padding:10px 16px;border-top:1px solid var(--line-soft);}
+.vis-aval:empty{display:none;}
+.vis-aval-q{margin-bottom:8px;font-size:14px;font-weight:700;text-align:center;color:var(--text);}
 .vis-corpo{flex:1;min-height:0;display:flex;flex-direction:column;}
 .vis-rolagem{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;}
 .vis-rolagem .aula-info-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
@@ -2526,7 +2532,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p>Você abre e já tem a sessão montada. A decisão de o que estudar sai das suas costas.</p>
         </div>
       </div>
-      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. O infográfico também vira cartões para você testar a memória. Ouvir é uma porta de entrada; o que fixa é responder.</p>
+      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
     </div>
   </section>
 
@@ -2849,7 +2855,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
-        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões para você testar a memória. Cada aula termina com um atalho para as questões do mesmo tópico.</p></div>
+        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Cada aula termina com um atalho para as questões do mesmo tópico.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
       </div>
@@ -9440,7 +9446,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.407';
+const APP_VERSAO='v1.408';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12615,6 +12621,7 @@ function _visAlternar(id){
   const dep=_vis.lay.nos.find(r=>r.id===id);
   if(dep){_vis.est.x=sx-dep.x*_vis.est.k;_vis.est.y=sy-dep.y*_vis.est.k;}
   if(abriu&&dep){const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo(id),_visPiso());}
+  if(abriu)_mapaAoAbrir(id);
   _vis.mexeu=true;_visAplicar(true);   // peças e câmera com a mesma duração e curva: o nó tocado fica parado na tela
   const b=_vis.cena.querySelector('[data-id="'+id+'"]');
   if(b&&b.focus){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
@@ -12690,9 +12697,12 @@ function abrirVisualizador(t,tipo){
   if(tipo==='mapa'){
     const marca=(no,id,prof)=>{if(prof<1&&Array.isArray(no.filhos)&&no.filhos.length){_vis.aberto.add(id);no.filhos.forEach((f,i)=>marca(f,id+'.'+i,prof+1));}};
     marca(dado,'0',0);
-    corpo.innerHTML='<div class="vis-dica">Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.</div>'+
+    _vis.modo='explorar';_vis.ramos=_mapaRamos(dado);_vis.fila=[];_vis.avaliados=new Set();_vis.ok=0;
+    corpo.innerHTML='<div class="vis-topo" id="vis-topo"></div>'+
       '<div class="vis-vp" id="vis-vp" tabindex="0" role="group" aria-label="Mapa mental. Setas movem, mais e menos ampliam, zero ajusta à tela."><div class="vis-cena" id="vis-cena"></div></div>'+
-      '<div class="vis-barra" role="group" aria-label="Zoom"><button type="button" class="vis-btn" aria-label="Diminuir" onclick="_visBotaoZoom(0.8)">&minus;</button><button type="button" class="vis-btn" aria-label="Ampliar" onclick="_visBotaoZoom(1.25)">+</button><button type="button" class="vis-btn" onclick="_visAjustarTela()">Ajustar à tela</button></div>';
+      '<div class="vis-barra" role="group" aria-label="Zoom"><button type="button" class="vis-btn" aria-label="Diminuir" onclick="_visBotaoZoom(0.8)">&minus;</button><button type="button" class="vis-btn" aria-label="Ampliar" onclick="_visBotaoZoom(1.25)">+</button><button type="button" class="vis-btn" onclick="_visAjustarTela()">Ajustar à tela</button></div>'+
+      '<div class="vis-aval" id="vis-aval" aria-live="polite"></div>';
+    _mapaTopo();
     _vis.vp=document.getElementById('vis-vp');_vis.cena=document.getElementById('vis-cena');
     _visLigar(_vis.vp);
   }else{
@@ -12717,6 +12727,53 @@ function fecharVisualizador(){
   _visLimpar();
 }
 function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
+// ── b293 K4: "COMPLETE O MAPA" ─────────────────────────────────────────────────────
+// Modo Completar do mapa: usa a árvore que já existe (sem campo novo nos JSON). O mapa abre com a raiz e os ramos
+// de 1º nível; o aluno tenta lembrar o que há dentro de cada ramo, toca para revelar e diz "Lembrei"/"Não lembrei".
+// Conta como o cartão do infográfico: autoavaliado, a PRIMEIRA "Lembrei" do tópico por sessão toca o BKT
+// (_infoRegistrarLembrei, mesma trava _infoTocados), não cria domínio e não grava campo novo.
+function _mapaRamos(dado){
+  return (Array.isArray(dado&&dado.filhos)?dado.filhos:[]).map((f,i)=>({f,id:'0.'+i})).filter(r=>Array.isArray(r.f&&r.f.filhos)&&r.f.filhos.length).map(r=>r.id);
+}
+function _mapaTopo(){
+  const el=document.getElementById('vis-topo');if(!el||!_vis)return;
+  const comp=_vis.modo==='completar';
+  const seg=_vis.ramos.length?'<div class="vis-seg" role="group" aria-label="Modo do mapa"><button type="button" aria-pressed="'+(!comp)+'" onclick="_mapaModo(\'explorar\')">Explorar</button><button type="button" aria-pressed="'+comp+'" onclick="_mapaModo(\'completar\')">Completar</button></div>':'';
+  el.innerHTML=seg+'<div class="vis-dica">'+(comp?'Complete o mapa: para cada ramo, tente lembrar o que há dentro antes de tocar para revelar. Depois diga se lembrou.':'Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.')+'</div>';
+}
+function _mapaAval(){
+  const el=document.getElementById('vis-aval');if(!el||!_vis)return;
+  if(_vis.modo!=='completar'){el.innerHTML='';return;}
+  const n=_vis.ramos.length,fez=_vis.avaliados.size;
+  let h;
+  if(_vis.fila.length){
+    const no=_vis.lista.find(m=>m.id===_vis.fila[0]);
+    h='<div class="vis-aval-q">Você lembrou o que havia em «'+sanitize(no?no.titulo:'')+'»?</div><div class="vis-cacoes"><button type="button" class="vis-btn" onclick="_mapaAvaliar(false)">Não lembrei</button><button type="button" class="vis-btn vis-btn--pri" onclick="_mapaAvaliar(true)">Lembrei</button></div>';
+  }else if(fez>=n){
+    h='<div class="vis-aval-q">'+_vis.ok+' de '+n+' ramos lembrados</div><div class="vis-cacoes"><button type="button" class="vis-btn" onclick="_mapaModo(\'explorar\')">Voltar a explorar</button><button type="button" class="vis-btn vis-btn--pri" onclick="_mapaModo(\'completar\')">Refazer</button></div>';
+  }else h='<div class="vis-aval-q">Ramos avaliados: '+fez+' de '+n+'</div>';
+  el.innerHTML=h;
+}
+function _mapaModo(modo){
+  if(!_vis||_vis.tipo!=='mapa'||!_vis.lista)return;
+  _vis.modo=modo;_vis.fila=[];_vis.avaliados=new Set();_vis.ok=0;_vis.tocou=false;
+  _vis.aberto=new Set(['0']);   // volta ao estado de abertura: raiz e ramos de 1º nível
+  _visAplicarLayout();_visAjustarTela(true);
+  _mapaTopo();_mapaAval();
+  _mapaFoco('#vis-topo [aria-pressed="true"]');   // o botão do modo foi redesenhado: devolve o foco (teclado)
+}
+function _mapaFoco(sel){const b=document.querySelector&&document.querySelector(sel);if(b&&b.focus)b.focus();}
+function _mapaAoAbrir(id){
+  if(_vis.modo!=='completar'||!_vis.ramos.includes(id)||_vis.avaliados.has(id)||_vis.fila.includes(id))return;
+  _vis.fila.push(id);_mapaAval();
+}
+function _mapaAvaliar(lembrou){
+  if(!_vis||_vis.modo!=='completar'||!_vis.fila.length)return;
+  _vis.avaliados.add(_vis.fila.shift());
+  if(lembrou){_vis.ok++;_infoRegistrarLembrei();}
+  _mapaAval();
+  _mapaFoco('#vis-aval .vis-btn--pri');
+}
 // ── b293 K4: CARTÃO QUE VIRA do infográfico ───────────────────────────────────────
 // Cada card do infográfico (titulo = frente, texto = verso), autoavaliado como o flashcard.
 // Motor: "Lembrei" adia o decaimento do BKT do tópico (bktTocarRecuperacao, mesma força do card
@@ -15214,7 +15271,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. O infográfico também vira cartões para você testar a memória.'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra.'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -15912,7 +15969,7 @@ const DOCS={
     <ul>
       <li><b>620 questões autorais</b>, redigidas do zero para esta plataforma e conferidas contra a norma vigente: legislação, manuais e o programa do Edital 004/ABM-DENS/2025 e seu aditamento.</li>
       <li><b>113 resumos e 280 flashcards</b> autorais, escritos a partir das mesmas fontes.</li>
-      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. O infográfico também vira cartões para você testar a memória. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
+      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
       <li>Nada foi copiado de outro material. As provas públicas de 2017, 2018, 2024 e 2025 foram analisadas para mapear o que a banca cobra e como cobra. Esse padrão orienta a redação, mas nenhuma questão de terceiro entra no banco.</li>
     </ul>
     <h3>A regra que vale quando as fontes brigam</h3>
@@ -15927,7 +15984,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões para você testar a memória. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>Como funciona o teste grátis?</h3>
