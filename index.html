@@ -1342,6 +1342,21 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 .vis-rolagem .aula-info-bloco-t{font-size:15px;}
 .vis-rolagem .aula-info-card-t{font-size:15px;}
 .vis-rolagem .aula-info-card-txt{font-size:14.5px;}
+/* b293 K4: cartão que vira (revisão por recuperação do infográfico) */
+.vis-seg{display:flex;gap:4px;padding:4px;margin-bottom:14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--paper-2);}
+.vis-seg button{flex:1;min-height:44px;border:none;border-radius:9px;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--text2);cursor:pointer;}
+.vis-seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.vis-ccard{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto;}
+.vis-cprog{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);}
+.vis-cface{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:200px;padding:20px;border:1px solid var(--line-soft);border-radius:16px;background:var(--surface);text-align:left;font:inherit;color:var(--text);cursor:pointer;width:100%;}
+.vis-cface-b{font-size:12px;font-weight:700;color:var(--text3);}
+.vis-cface-t{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}
+.vis-cface-v{font-size:16px;line-height:1.55;color:var(--text2);overflow-wrap:anywhere;border-top:1px solid var(--line-soft);padding-top:10px;}
+.vis-cdica{font-size:13px;color:var(--text3);text-align:center;}
+.vis-cacoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.vis-btn.vis-btn--pri{background:var(--red-solid);border-color:var(--red-solid);color:#fff;}
+.vis-cfim{text-align:center;padding:24px 8px;}
+.vis-cfim-t{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:6px;}
 .vis-vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;}
 .vis-vp.vis-arrasta{cursor:grabbing;}
 .vis-cena{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
@@ -9417,7 +9432,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.404';
+const APP_VERSAO='v1.405';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12611,7 +12626,7 @@ function abrirVisualizador(t,tipo){
     _vis.vp=document.getElementById('vis-vp');_vis.cena=document.getElementById('vis-cena');
     _visLigar(_vis.vp);
   }else{
-    corpo.innerHTML='<div class="vis-rolagem" tabindex="0" role="region" aria-label="Infográfico">'+_infograficoHTML(dado)+'</div>';
+    _infoModo('ler');
   }
   ov.classList.remove('hidden');ov.classList.add('open');
   if(tipo==='mapa'){
@@ -12632,6 +12647,72 @@ function fecharVisualizador(){
   _visLimpar();
 }
 function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
+// ── b293 K4: CARTÃO QUE VIRA do infográfico ───────────────────────────────────────
+// Cada card do infográfico (titulo = frente, texto = verso), autoavaliado como o flashcard.
+// Motor: "Lembrei" adia o decaimento do BKT do tópico (bktTocarRecuperacao, mesma força do card
+// Médio/Fácil) e NÃO cria domínio (só a questão cria; tópico sem BKT não ganha entrada).
+// Só a PRIMEIRA "Lembrei" de cada rodada toca o BKT: repetir por card zeraria o decaimento
+// com 20 toques no mesmo instante. Não conta na meta de flashcards do dia e não grava campo novo:
+// só mexe em userStats.bkt[t].last, que o set() do usuário comum já grava.
+function _infoDeck(info){
+  const d=[];
+  ((info&&info.blocos)||[]).forEach(b=>(b.cards||[]).forEach(c=>{
+    if(c&&c.titulo&&c.texto)d.push({b:b.titulo||'',t:c.titulo,v:c.texto});
+  }));
+  return d;
+}
+function _infoRegistrarLembrei(){
+  if(!_vis||_vis.tocou)return false;
+  _vis.tocou=true;
+  if(typeof bktTocarRecuperacao!=='function'||typeof userStats==='undefined')return false;
+  bktTocarRecuperacao(_vis.t,BKT_RECUP_CARD);
+  saveProg(); // saveProg já segura o envio até dataLoaded (guarda interna)
+  return true;
+}
+function _infoModo(modo){
+  const corpo=document.getElementById('vis-corpo');
+  if(!_vis||!corpo)return;
+  _vis.modo=modo;
+  const seg='<div class="vis-seg" role="group" aria-label="Modo do infográfico"><button type="button" aria-pressed="'+(modo==='ler')+'" onclick="_infoModo(\'ler\')">Ler</button><button type="button" aria-pressed="'+(modo==='cartoes')+'" onclick="_infoModo(\'cartoes\')">Cartões</button></div>';
+  if(modo==='ler'){
+    corpo.innerHTML='<div class="vis-rolagem" tabindex="0" role="region" aria-label="Infográfico">'+seg+_infograficoHTML(_vis.dado)+'</div>';
+    return;
+  }
+  _vis.deck=_infoDeck(_vis.dado);_vis.i=0;_vis.ok=0;_vis.virou=false;_vis.tocou=false;
+  _infoCartao(seg);
+}
+function _infoCartao(seg){
+  const corpo=document.getElementById('vis-corpo');
+  if(!_vis||!corpo)return;
+  if(seg===undefined){const s=corpo.querySelector&&corpo.querySelector('.vis-seg');seg=s?s.outerHTML:'';}
+  const d=_vis.deck,n=d.length;
+  let h;
+  if(!n){
+    h='<div class="vis-cdica">Este infográfico não tem cartões para revisar.</div>';
+  }else if(_vis.i>=n){
+    h='<div class="vis-cfim"><div class="vis-cfim-t">'+_vis.ok+' de '+n+' lembrados</div><div class="vis-cdica">Os que escaparam voltam melhor numa próxima rodada.</div></div>'+
+      '<div class="vis-cacoes"><button type="button" class="vis-btn" onclick="_infoModo(\'ler\')">Voltar a ler</button><button type="button" class="vis-btn vis-btn--pri" onclick="_infoModo(\'cartoes\')">Revisar de novo</button></div>';
+  }else{
+    const c=d[_vis.i];
+    h='<div class="vis-ccard"><div class="vis-cprog">Cartão '+(_vis.i+1)+' de '+n+'</div>'+
+      '<button type="button" class="vis-cface" id="vis-cface" onclick="_infoVirar()"><span class="vis-cface-b">'+sanitize(c.b)+'</span><span class="vis-cface-t">'+sanitize(c.t)+'</span>'+
+      (_vis.virou?'<span class="vis-cface-v">'+sanitize(c.v)+'</span>':'')+'</button>'+
+      (_vis.virou
+        ?'<div class="vis-cacoes"><button type="button" class="vis-btn" onclick="_infoAvaliar(false)">Não lembrei</button><button type="button" class="vis-btn vis-btn--pri" onclick="_infoAvaliar(true)">Lembrei</button></div>'
+        :'<div class="vis-cdica">Tente lembrar antes de virar.</div><div class="vis-cacoes"><button type="button" class="vis-btn vis-btn--pri" style="grid-column:1/-1" onclick="_infoVirar()">Virar</button></div>')+
+      '</div>';
+  }
+  corpo.innerHTML='<div class="vis-rolagem">'+seg+h+'</div>';
+  // o botão focado some a cada passo: devolve o foco à ação principal (teclado e leitor de tela)
+  const foco=corpo.querySelector&&corpo.querySelector('.vis-btn--pri');
+  if(foco&&foco.focus)foco.focus();
+}
+function _infoVirar(){if(!_vis||_vis.modo!=='cartoes'||_vis.virou)return;_vis.virou=true;_infoCartao();}
+function _infoAvaliar(lembrou){
+  if(!_vis||_vis.modo!=='cartoes'||!_vis.virou)return;
+  if(lembrou){_vis.ok++;_infoRegistrarLembrei();}
+  _vis.i++;_vis.virou=false;_infoCartao();
+}
 // ── Áudio: download em partes do RTDB, cache no IndexedDB por 'topico:av' ──────────
 function _base64ParaBytes(b64){
   const bin=atob(b64);
