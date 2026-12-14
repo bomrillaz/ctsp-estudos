@@ -1359,10 +1359,18 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 .vis-cfim-t{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:6px;}
 .vis-vp{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;}
 .vis-vp.vis-arrasta{cursor:grabbing;}
-.vis-cena{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;}
+.vis-cena{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;--td:0ms;}
 .vis-fios{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
-.vis-fio{fill:none;stroke:var(--text3);stroke-width:1.5;opacity:.55;}
-.vis-no{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;line-height:1.35;font-weight:600;text-align:left;color:var(--text);}
+.vis-fio{position:absolute;left:0;top:0;width:100px;height:100px;overflow:visible;transform-origin:0 0;opacity:.55;pointer-events:none;}
+.vis-fio path{fill:none;stroke:var(--text3);stroke-width:1.5;vector-effect:non-scaling-stroke;}
+.vis-no.vis-oculto,.vis-fio.vis-oculto{visibility:hidden;pointer-events:none;--vd:var(--dur-base);}
+.vis-no.vis-oculto{opacity:0;}
+.vis-fio.vis-oculto{opacity:0;}
+/* b293 K5: peças e câmera 300ms (--dur-base), suave. As peças só animam depois da montagem (.vis-anima). */
+.vis-cena.vis-cam{transition:transform var(--dur-base) var(--ease-out);}
+.vis-anima .vis-no,.vis-anima .vis-fio{transition:transform var(--dur-base) var(--ease-out) var(--td,0ms),opacity var(--dur-base) var(--ease-out) var(--td,0ms),visibility 0s linear var(--vd,0ms);}
+@media (prefers-reduced-motion:reduce){.vis-cena.vis-cam,.vis-anima .vis-no,.vis-anima .vis-fio{transition:none;}}
+.vis-no{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;line-height:1.35;font-weight:600;text-align:left;color:var(--text);}
 button.vis-no{cursor:pointer;}
 .vis-no--p0{background:var(--text);border-color:var(--text);color:var(--vis-bg);font-size:15px;font-weight:700;}
 .vis-no--p1{border-left:4px solid var(--red);}
@@ -9432,7 +9440,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.406';
+const APP_VERSAO='v1.407';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12452,8 +12460,11 @@ function _infograficoHTML(info){
 // ── VISUALIZADOR DO MAPA MENTAL E DO INFOGRÁFICO (b285) ───────────────────────────
 // Um overlay só (#aula-vis, .doc-overlay) para os dois. Fecha por X, Esc (OVERLAYS_ATIVOS) e clique fora (PC).
 // Mapa: árvore horizontal desenhada (nós HTML + fios SVG), recolhível, zoom/arrasto por pointer events.
-// Limite: layout recalculado inteiro a cada toque (ok até algumas centenas de nós); acima disso, virtualizar.
-const VIS_W=210,VIS_GX=56,VIS_GY=10,VIS_PAD=24,VIS_KMIN=0.2,VIS_KMAX=2.5,VIS_LIMIAR=6;
+// b293 K5 (M1 a M3): os nós são desenhados UMA vez (innerHTML na abertura, altura medida 1x: a largura é fixa);
+// cada toque só recalcula posições e escreve transform/visibilidade do que mudou. Nó fechado fica sob o ancestral
+// visível, invisível e inert. Movimento suave (sem mola), câmera e peças em var(--dur-base)=300ms; sem movimento em
+// prefers-reduced-motion (CSS e _visReduzido). Limite: layout recalculado inteiro a cada toque (ok até algumas centenas de nós).
+const VIS_W=210,VIS_GX=56,VIS_GY=10,VIS_PAD=24,VIS_KMIN=0.2,VIS_KMAX=2.5,VIS_LIMIAR=6,VIS_PISO_CEL=0.7,VIS_ESCALONA=30,VIS_ESCALONA_MAX=240;
 let _vis=null;
 function _cartaoVisHTML(t,tipo,dado){
   const mapa=tipo==='mapa';
@@ -12493,59 +12504,118 @@ function _visAjustar(e,vw,vh,w,h){
   const k=_visClampK(Math.min((vw-2*VIS_PAD)/Math.max(w,1),(vh-2*VIS_PAD)/Math.max(h,1),1));
   e.k=k;e.x=(vw-w*k)/2;e.y=(vh-h*k)/2;
 }
-function _visAplicar(){
+function _visReduzido(){return !!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+// anim=true: a câmera desliza (classe vis-cam, 300ms). Gesto (arrasto, pinça, roda) chama sem argumento: instantâneo.
+function _visAplicar(anim){
   if(!_vis||!_vis.cena)return;
+  _vis.cena.classList[anim&&!_visReduzido()?'add':'remove']('vis-cam');
   _vis.cena.style.transform='translate('+_vis.est.x+'px,'+_vis.est.y+'px) scale('+_vis.est.k+')';
 }
 function _visDim(){const v=_vis.vp;return {w:v.clientWidth||360,h:v.clientHeight||480};}
-function _visRenderMapa(){
-  const L=_vis.lay;
-  _vis.cena.innerHTML='<svg class="vis-fios" width="'+L.w+'" height="'+L.h+'" aria-hidden="true"></svg>'+
-    L.nos.map(r=>{
-      const cls='vis-no vis-no--p'+Math.min(r.prof,2)+(r.n?'':' vis-no--folha');
-      const tx=sanitize(r.titulo);
-      if(!r.n)return `<div class="${cls}" data-id="${r.id}" style="width:${VIS_W}px">${tx}</div>`;
-      const ab=_vis.aberto.has(r.id);
-      return `<button type="button" class="${cls}" data-id="${r.id}" aria-expanded="${ab}" style="width:${VIS_W}px"><span>${tx}</span><span class="vis-no-n" aria-hidden="true">${ab?'−':'+'+r.n}</span></button>`;
-    }).join('');
+// Pura: lista plana da árvore completa (ids '0','0.2'…).
+function _visListar(no,id,prof,pai,out){
+  const fs=Array.isArray(no&&no.filhos)?no.filhos:[];
+  out.push({id,prof,pai,titulo:String((no&&no.titulo)||''),n:fs.length});
+  fs.forEach((f,i)=>_visListar(f,id+'.'+i,prof+1,id,out));
+  return out;
 }
-function _visPosicionarDOM(){
-  const cena=_vis.cena,alt={};
-  cena.querySelectorAll('[data-id]').forEach(n=>{alt[n.getAttribute('data-id')]=n.offsetHeight||0;});   // mede com a largura real (texto quebra)
-  const lay=_visCalcular(_vis.dado,_vis.aberto,r=>alt[r.id]||_visAltEstimada(r.titulo));
+// Desenha TODOS os nós e fios uma única vez e mede as alturas (largura fixa: não mudam ao abrir/fechar).
+function _visMontar(){
+  const c=_vis.cena,lista=_visListar(_vis.dado,'0',0,null,[]);
+  const fios=lista.filter(m=>m.pai!==null).map(m=>`<svg class="vis-fio" data-fio="${m.id}" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C50 0 50 100 100 100"/></svg>`).join('');
+  const nos=lista.map(m=>{
+    const cls='vis-no vis-no--p'+Math.min(m.prof,2)+(m.n?'':' vis-no--folha'),tx=sanitize(m.titulo),z='width:'+VIS_W+'px;z-index:'+(60-Math.min(m.prof,50));
+    if(!m.n)return `<div class="${cls}" data-id="${m.id}" style="${z}">${tx}</div>`;
+    return `<button type="button" class="${cls}" data-id="${m.id}" aria-expanded="false" style="${z}"><span>${tx}</span><span class="vis-no-n" aria-hidden="true">+${m.n}</span></button>`;
+  }).join('');
+  c.innerHTML=fios+nos;
+  const por={},porFio={};
+  c.querySelectorAll('[data-id]').forEach(n=>{por[n.getAttribute('data-id')]=n;});
+  c.querySelectorAll('[data-fio]').forEach(n=>{porFio[n.getAttribute('data-fio')]=n;});
+  _vis.alt={};
+  _vis.lista=lista.map(m=>{
+    const el=por[m.id]||null;
+    if(el)_vis.alt[m.id]=el.offsetHeight||0;   // única leitura de layout; sem escrita no meio
+    return {id:m.id,pai:m.pai,n:m.n,titulo:m.titulo,el,fio:porFio[m.id]||null,badge:el&&el.querySelector?el.querySelector('.vis-no-n'):null,v:null,ab:null,x:null,y:null,fk:''};
+  });
+}
+// Recalcula posições e escreve só o que mudou (transform, classe e inert). O CSS anima.
+function _visAplicarLayout(){
+  const lay=_visCalcular(_vis.dado,_vis.aberto,r=>_vis.alt[r.id]||_visAltEstimada(r.titulo));
   _vis.lay=lay;
-  const mapa={};lay.nos.forEach(r=>{mapa[r.id]=r;});
-  cena.querySelectorAll('[data-id]').forEach(n=>{const r=mapa[n.getAttribute('data-id')];if(r){n.style.left=r.x+'px';n.style.top=r.y+'px';}});
-  const svg=cena.querySelector('svg');
-  if(svg){
-    svg.setAttribute('width',lay.w);svg.setAttribute('height',lay.h);
-    svg.innerHTML=lay.nos.filter(r=>r.pai).map(r=>{
-      const p=r.pai,x1=p.x+VIS_W,y1=p.y+p.h/2,x2=r.x,y2=r.y+r.h/2,m=(x1+x2)/2;
-      return `<path class="vis-fio" d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`;
-    }).join('');
-  }
+  const vis={};lay.nos.forEach(r=>{vis[r.id]=r;});
+  const ancora=id=>{let k=id;while(k&&!vis[k]){const i=k.lastIndexOf('.');k=i<0?'':k.slice(0,i);}return vis[k]||lay.raiz;};
+  const cont={};
+  _vis.lista.forEach(m=>{
+    const r=vis[m.id],v=!!r,a=r||ancora(m.id),ab=m.n>0&&_vis.aberto.has(m.id),vMudou=m.v!==v;
+    let td='0ms';
+    if(v&&m.v===false){const k=cont[m.pai]=(cont[m.pai]||0)+1;td=Math.min((k-1)*VIS_ESCALONA,VIS_ESCALONA_MAX)+'ms';}   // filhos saem do pai em leque
+    const el=m.el;
+    if(el){
+      if(vMudou||m.x!==a.x||m.y!==a.y){
+        el.style.transform='translate('+a.x+'px,'+a.y+'px)';el.style.setProperty('--td',td);
+        if(vMudou){el.classList[v?'remove':'add']('vis-oculto');if(v)el.removeAttribute('inert');else el.setAttribute('inert','');}
+      }
+      if(m.badge&&m.ab!==ab){m.badge.textContent=ab?'−':'+'+m.n;el.setAttribute('aria-expanded',String(ab));}
+    }
+    if(m.fio){
+      // fio = svg 100x100 com a curva; estica por transform (translate + scale), nunca por 'd'
+      const p=v?r.pai:ancora(m.pai),x1=p.x+VIS_W,y1=p.y+p.h/2;
+      const sx=v?(r.x-x1)/100:0.001,sy=v?((r.y+r.h/2-y1)||0.01)/100:0.001,fk=x1+'|'+y1+'|'+sx+'|'+sy+'|'+v;
+      if(fk!==m.fk){
+        m.fio.style.transform='translate('+x1+'px,'+y1+'px) scale('+sx+','+sy+')';m.fio.style.setProperty('--td',td);
+        if(vMudou)m.fio.classList[v?'remove':'add']('vis-oculto');
+        m.fk=fk;
+      }
+    }
+    m.v=v;m.x=a.x;m.y=a.y;m.ab=ab;
+  });
 }
+// M1: monta, mede, posiciona só a raiz sem animar e então abre o alvo (ramos saem da raiz em leque; câmera ajusta).
 function _visDesenhar(){
-  _vis.lay=_visCalcular(_vis.dado,_vis.aberto,r=>_visAltEstimada(r.titulo));   // 1ª passada (estimada) só para criar os nós; a 2ª mede de verdade
-  _visRenderMapa();_visPosicionarDOM();
+  const alvo=_vis.aberto;_vis.aberto=new Set();
+  _visMontar();_visAplicarLayout();_visAjustarTela(false);
+  if(!_visReduzido()){void _vis.cena.offsetHeight;_vis.cena.classList.add('vis-anima');}
+  _vis.aberto=alvo;_visAplicarLayout();_visAjustarTela(true);
 }
-function _visAjustarTela(){
+function _visAjustarTela(anim){
   if(!_vis||!_vis.lay)return;
-  const d=_visDim();_visAjustar(_vis.est,d.w,d.h,_vis.lay.w,_vis.lay.h);_vis.mexeu=false;_visAplicar();
+  const d=_visDim();_visAjustar(_vis.est,d.w,d.h,_vis.lay.w,_vis.lay.h);_vis.mexeu=false;_visAplicar(anim===true);
 }
 function _visBotaoZoom(f){
   if(!_vis||!_vis.vp)return;
-  const d=_visDim();_visZoomEm(_vis.est,f,d.w/2,d.h/2);_vis.mexeu=true;_visAplicar();
+  const d=_visDim();_visZoomEm(_vis.est,f,d.w/2,d.h/2);_vis.mexeu=true;_visAplicar(true);
+}
+// Piso de zoom da câmera AUTOMÁTICA (M3): 0,7 no celular (texto de 14px não vira 8px); o zoom manual segue 0,2 a 2,5.
+function _visPiso(){const w=(typeof window!=='undefined'&&window.innerWidth)||_visDim().w;return w<768?VIS_PISO_CEL:VIS_KMIN;}
+// M3 pura: só mexe se o ramo b ({x,y,w,h} no mundo) não cabe na tela. Afasta até caber (sem passar do piso, nunca aproxima)
+// e depois desliza o mínimo; se ainda não couber, alinha o início do ramo.
+function _visEnquadrar(e,vw,vh,b,piso){
+  const kfit=Math.min((vw-2*VIS_PAD)/Math.max(b.w,1),(vh-2*VIS_PAD)/Math.max(b.h,1));
+  if(e.k>kfit){
+    const nk=Math.max(kfit,Math.min(e.k,piso),VIS_KMIN),ax=b.x*e.k+e.x,ay=b.y*e.k+e.y;
+    e.k=nk;e.x=ax-b.x*nk;e.y=ay-b.y*nk;
+  }
+  const eixo=(pos,tam,vt)=>{const l=pos,s=tam*e.k;if(s>vt-2*VIS_PAD||l<VIS_PAD)return VIS_PAD-l;if(l+s>vt-VIS_PAD)return -(l+s-(vt-VIS_PAD));return 0;};
+  e.x+=eixo(b.x*e.k+e.x,b.w,vw);e.y+=eixo(b.y*e.k+e.y,b.h,vh);
+  return e;
+}
+function _visCaixaRamo(id){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  _vis.lay.nos.forEach(r=>{if(r.id===id||r.id.startsWith(id+'.')){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+VIS_W);y1=Math.max(y1,r.y+r.h);}});
+  return {x:x0,y:y0,w:x1-x0,h:y1-y0};
 }
 function _visAlternar(id){
   const antes=_vis.lay.nos.find(r=>r.id===id);if(!antes)return;
   const sx=antes.x*_vis.est.k+_vis.est.x,sy=antes.y*_vis.est.k+_vis.est.y;   // o nó tocado não pula na tela
-  if(_vis.aberto.has(id)){[..._vis.aberto].forEach(i=>{if(i===id||i.startsWith(id+'.'))_vis.aberto.delete(i);});}
+  const abriu=!_vis.aberto.has(id);
+  if(!abriu){[..._vis.aberto].forEach(i=>{if(i===id||i.startsWith(id+'.'))_vis.aberto.delete(i);});}
   else _vis.aberto.add(id);
-  _visDesenhar();
+  _visAplicarLayout();
   const dep=_vis.lay.nos.find(r=>r.id===id);
   if(dep){_vis.est.x=sx-dep.x*_vis.est.k;_vis.est.y=sy-dep.y*_vis.est.k;}
-  _vis.mexeu=true;_visAplicar();
+  if(abriu&&dep){const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo(id),_visPiso());}
+  _vis.mexeu=true;_visAplicar(true);   // peças e câmera com a mesma duração e curva: o nó tocado fica parado na tela
   const b=_vis.cena.querySelector('[data-id="'+id+'"]');
   if(b&&b.focus){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
 }
@@ -12556,7 +12626,7 @@ function _visVerNo(id){
   const l=r.x*k+e.x,t=r.y*k+e.y,rg=l+VIS_W*k,b=t+r.h*k;
   if(l<VIS_PAD)e.x+=VIS_PAD-l;else if(rg>d.w-VIS_PAD)e.x-=rg-(d.w-VIS_PAD);
   if(t<VIS_PAD)e.y+=VIS_PAD-t;else if(b>d.h-VIS_PAD)e.y-=b-(d.h-VIS_PAD);
-  _vis.mexeu=true;_visAplicar();
+  _vis.mexeu=true;_visAplicar(true);
 }
 function _visLigar(vp){
   const ptrs=new Map();let ult=null;
@@ -12630,7 +12700,7 @@ function abrirVisualizador(t,tipo){
   }
   ov.classList.remove('hidden');ov.classList.add('open');
   if(tipo==='mapa'){
-    _visDesenhar();_visAjustarTela();
+    _visDesenhar();
     _vis.onResize=()=>{if(_vis&&!_vis.mexeu)_visAjustarTela();};
     window.addEventListener('resize',_vis.onResize);
   }
