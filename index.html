@@ -5121,7 +5121,7 @@ function abrirIntro(tipo,arg,arg2){
     titulo='Sessão do dia';
     sub='Questões e flashcards intercalados, na medida do seu dia.';
     itens=[['Questões e cards juntos','revisão vencida + ponto fraco + assunto novo, intercalado com seus flashcards'],
-           ['Resumo só se você errar','ninguém precisa ler para começar'],
+           ['Resumo só se você errar','ninguém precisa ler para começar; se o seu ponto mais fraco tem aula, ela é oferecida uma vez e dá para pular'],
            ['Errou?','o reforço vem na hora e a questão volta uma vez perto do fim'],
            ['Ao terminar','seu dia fica registrado como concluído']];
     btn='Começar a sessão'; acao=iniciarSessaoDoDia;
@@ -5136,7 +5136,7 @@ function abrirIntro(tipo,arg,arg2){
     titulo='Treino do dia';
     sub='Mais uma rodada, pra quem já fechou o dia e quer continuar.';
     itens=[['Até '+TREINO_TAM+' questões','revisão vencida + seus pontos fracos'],
-           ['Só questões','resumo e flashcard aparecem quando você erra'],
+           ['Só questões','resumo e flashcard aparecem quando você erra; se o seu ponto mais fraco tem aula, o treino abre por ela'],
            ['Errou?','o reforço vem na hora e a questão volta uma vez perto do fim'],
            ['Sem meta fixa','pode sair quando quiser, sem compromisso']];
     btn='Começar o treino'; acao=irTreinoDoDia;
@@ -5169,10 +5169,81 @@ function irTreinoDoDia(){
   if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('As questões ainda estão carregando. Aguarde alguns segundos e toque de novo.');return;}
   const fila=montarTreinoDoDia(TREINO_TAM);
   if(!fila.length){showToast('Não há questões disponíveis para este filtro agora. Troque o tópico ou volte mais tarde.');return;}
+  // b294/K3: tópico fraco (BKT) com Aula publicada → o treino abre pela aula e, ao sair dela, segue pras questões.
+  // Sem aula pro tópico fraco, nada muda. A fila continua intercalada; só a 1ª questão passa a ser do tópico da aula.
+  const t=topicoAulaDoTreino(fila);
+  if(t){
+    const i=fila.findIndex(q=>q&&q.topico===t);
+    if(i>0)fila.unshift(fila.splice(i,1)[0]);
+    navTo('aulas');          // navTo zera _treinoAula; por isso o vínculo é gravado DEPOIS
+    _treinoAula={t,fila};
+    abrirAula(t);
+    return;
+  }
+  _iniciarFilaTreino(fila);
+}
+function _iniciarFilaTreino(fila){
   quizQueue=fila;quizArea='TREINO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Treino do dia';
   navTo('quiz');renderQuizQ();
+}
+// b294/K3: Treino aguardando a aula do tópico fraco ({t,fila}). Zerado por qualquer navTo (sair da aula por outro
+// caminho cancela o vínculo); só voltarHubAulas e o botão do treino consomem. Em memória: a aula aberta já segura
+// o reload do SW (usuarioOcupado: aulasModo==='detalhe'), então não há o que persistir.
+var _treinoAula=null; // var: navTo pode rodar antes desta linha no load (let daria TDZ)
+function topicoAulaDoTreino(fila){
+  const noTreino=new Set((fila||[]).filter(q=>q&&!ehCardDeSessao(q)).map(q=>q.topico));
+  const p=topicosFracos(99).find(x=>noTreino.has(x.t)&&temAulaOuvir(x.t));
+  return p?p.t:null;
+}
+function seguirTreinoAposAula(){
+  const p=_treinoAula;_treinoAula=null;
+  if(!p)return;
+  if(typeof aplCheio==='function')aplCheio(false);
+  _encerrarAudioAula();
+  if(p.sessao){ // Sessão do dia pausada na ida à aula: retoma a MESMA fila, no mesmo item
+    if(sessaoQuizViva()){navTo('quiz');retomarSessaoQuiz();}else navTo('quiz');
+    return;
+  }
+  _iniciarFilaTreino(p.fila);
+}
+// Textos do vínculo aula→questões (Treino e Sessão), fonte única da tela de aula e da rede do tópico.
+function _textosAulaPendente(p){
+  return p.sessao
+    ?{voltar:'← Voltar às questões da sessão',aviso:'Sessão do dia: este é o seu ponto mais fraco. Ouça a aula e volte para as questões, na mesma posição.',btn:'Voltar às questões da sessão'}
+    :{voltar:'← Ir para as questões do treino',aviso:'Treino do dia: este é o seu ponto mais fraco. Ouça a aula e siga para as questões.',btn:'Ir para as '+p.fila.length+' questões do treino'};
+}
+// b294/K3-sessão: a Sessão do dia oferece a aula do tópico fraco UMA vez, quando chega à primeira questão dele que
+// não é revisão vencida. Não reordena a fila (as vencidas seguem primeiro). Ir à aula PAUSA a sessão (mesmo caminho
+// de sair pela navegação: fila, índice e contagem ficam em memória) e sessaoQuizViva() mantém o reload adiado.
+// Aula é só exposição: nada aqui toca BKT/FSRS nem RTDB.
+var _aulaSessao=null; // {fila,t,dueIds,ofertada}
+function armarAulaDaSessao(fila){
+  const t=topicoAulaDoTreino(fila);
+  _aulaSessao=t?{fila,t,dueIds:new Set(questoesDueHoje().map(q=>q.id)),ofertada:false}:null;
+}
+function _aulaSessaoDevida(q){
+  const a=_aulaSessao;
+  return !!(a&&!a.ofertada&&a.fila===quizQueue&&q&&q.topico===a.t&&!a.dueIds.has(q.id));
+}
+function ofertarAulaDaSessao(){
+  const a=_aulaSessao;if(!a)return;
+  a.ofertada=true;
+  confirmarAcao({
+    titulo:'Aula antes das questões?',
+    texto:'Seu ponto mais fraco agora é '+nomeTopico(a.t)+' e ele tem aula. Ouça agora ou siga direto para as questões.',
+    acoes:[
+      {rotulo:'Ouvir a aula',primaria:true,fn:()=>irAulaDaSessao(a.t)},
+      {rotulo:'Pular, ir às questões',fn:()=>{}} // fechar/Esc/fora = o mesmo: a questão já está na tela
+    ]
+  });
+}
+function irAulaDaSessao(t){
+  _ocultarRunnerQuiz(); // pausa, não descarta
+  navTo('aulas');       // navTo zera o vínculo; por isso ele é gravado DEPOIS
+  _treinoAula={t,sessao:true};
+  abrirAula(t);
 }
 // b172: porta principal do painel — substitui irTreinoDoDia como caminho de ouro. Mesmo
 // padrão (fila pronta, quizArea, telas), fila vem de montarSessaoDoDia (b171/D1: questões +
@@ -5182,6 +5253,7 @@ function iniciarSessaoDoDia(){
   const fila=montarSessaoDoDia();
   if(!fila.length){showToast('Não há questões disponíveis para este filtro agora. Troque o tópico ou volte mais tarde.');return;}
   quizQueue=fila;quizArea='SESSAO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
+  armarAulaDaSessao(fila);
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Sessão do dia';
   navTo('quiz');renderQuizQ();
@@ -9461,7 +9533,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.410';
+const APP_VERSAO='v1.411';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -9676,6 +9748,7 @@ function navTo(s){
   _navToInner(s,false);
 }
 function _navToInner(s,skipStagger){
+  _treinoAula=null; // b294/K3: ver irTreinoDoDia
   // Qualquer navegação por MENU encerra o vínculo com a questão do reforço. O reforço e
   // o retorno usam _ativarTelaLocal (não navTo), então este clear não os atrapalha.
   origemReforco=null;
@@ -11069,6 +11142,7 @@ function renderQuizQ(){
     return;
   }
   document.querySelector('#quiz-running-view .quiz-body').classList.remove('hidden');
+  if(_aulaSessaoDevida(q))ofertarAulaDaSessao(); // b294: modal por cima; a questão já está desenhada embaixo
   // b171/D4: limpa o container ao trocar de tela — cardMioloHTML usa ids fixos
   // (card-flip-el, card-btns); deixar o innerHTML antigo aí colidiria com os mesmos ids
   // que renderCard() cria em #cards-body na aba Flashcards, e getElementById pegaria o
@@ -12103,7 +12177,9 @@ function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))r
 function acoesRedeTopicoHTML(t,quais){
   if(!t||!TOPICOS[t])return '';
   const b=[];
-  if(quais.includes('p')){
+  if(quais.includes('p')&&_treinoAula&&_treinoAula.t===t){
+    b.push(`<button type="button" class="btn-primary" onclick="seguirTreinoAposAula()">${_textosAulaPendente(_treinoAula).btn}</button>`);
+  } else if(quais.includes('p')){
     const n=Object.values(allQuestoes).filter(q=>q.topico===t).length;
     if(n)b.push(`<button type="button" class="btn-primary" onclick="praticarTopicoDaAula('${t}')">Praticar este tópico: ${n} ${n===1?'questão':'questões'}</button>`);
   }
@@ -12388,11 +12464,13 @@ async function _marcarAulasBaixadas(){
   }
 }
 function abrirAula(t){
+  if(_treinoAula&&_treinoAula.t!==t)_treinoAula=null; // b294/K3: abrir OUTRA aula solta o vínculo
   _encerrarAudioAula();
   aulasModo='detalhe';aulaAtual=t;
   renderAulas();irAoTopoDoConteudo();
 }
 function voltarHubAulas(){
+  if(_treinoAula&&_treinoAula.t===aulaAtual){seguirTreinoAposAula();return;} // b294/K3: sair da aula do treino/sessão pede as questões
   _encerrarAudioAula();
   aulasModo='hub';aulaAtual=null;
   renderAulas();irAoTopoDoConteudo();
@@ -12438,7 +12516,9 @@ function _detalheAula(t){
   const aInfo=AI[area]||{};
   const content=document.getElementById('aulas-content');
   if(!content)return;
-  let html=`<button onclick="voltarHubAulas()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">← Aulas</button>
+  const trAula=_treinoAula&&_treinoAula.t===t?_treinoAula:null;
+  let html=`<button onclick="voltarHubAulas()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">${trAula?_textosAulaPendente(trAula).voltar:'← Aulas'}</button>
+    ${trAula?`<div class="rede-topico"><div class="tela-h-sub" style="margin-bottom:8px">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="btn-primary" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
     ${aulasOrigemHTML(!!item.audio)}
     <div class="tela-header" style="padding:14px 0 10px">
       <h2 class="tela-h-title">${sanitize(nomeTopico(t))}</h2>
@@ -15257,7 +15337,7 @@ const TOUR_PASSOS=[
   {tela:'inicio',casco:true,sel:'.btn-notif',titulo:'Avisos',
    texto:'Recados e novidades da plataforma chegam aqui. Quando tiver algo novo, aparece um número no sino.'},
   {tela:'inicio',sel:'.adapt-btn.rec',titulo:'Sessão do dia',
-   texto:'O caminho recomendado. O app monta a fila sozinho, intercalando questões e flashcards: primeiro o que está vencido para revisar, depois seus pontos fracos e, por fim, assunto novo na proporção do edital. Na dúvida do que estudar, é por aqui.'},
+   texto:'O caminho recomendado. O app monta a fila sozinho, intercalando questões e flashcards: primeiro o que está vencido para revisar, depois seus pontos fracos e, por fim, assunto novo na proporção do edital. Se o seu ponto mais fraco tem aula, ela é oferecida uma vez antes das questões dele (dá para pular). Na dúvida do que estudar, é por aqui.'},
   // Dois blocos SEPARADOS de proposito: cada um nasce vazio por conta propria
   // ("Seu foco" nasce .hidden, "Foco da semana" nasce sem HTML) e um titulo que
   // anunciasse os dois mentiria quando so um aparecesse.
@@ -16000,7 +16080,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>Como funciona o teste grátis?</h3>
