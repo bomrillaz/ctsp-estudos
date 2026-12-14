@@ -9417,7 +9417,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.402';
+const APP_VERSAO='v1.403';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12308,7 +12308,10 @@ function ouvirResumo(id){
 let aulasModo='hub',aulaAtual=null,_aulaAudioBaixando=null,_aulaAudioUrl=null;
 // PLANO_aulas_ui.md §3.5: rótulo fixo no topo dos dois modos (hub e detalhe) — fonte
 // única para não duplicar o texto entre _hubAulas e _detalheAula.
-const AULAS_ORIGEM_HTML='<div class="aulas-origem">O áudio foi gerado por IA a partir das normas, e o infográfico e o mapa foram escritos a partir dele. Tudo foi revisado contra as normas, mas serve para aprofundar e não substitui o texto oficial: em qualquer divergência, vale a norma.</div>';
+const AULAS_ORIGEM_TXT_AUDIO='A narração das aulas usa vozes sintéticas (IA), inspiradas nos autores da plataforma, e foi gerada a partir das normas. O infográfico e o mapa foram escritos a partir dela. Tudo foi revisado contra as normas, mas serve para aprofundar e não substitui o texto oficial: em qualquer divergência, vale a norma.';
+const AULAS_ORIGEM_TXT_VISUAL='O infográfico e o mapa foram revisados contra as normas, mas servem para aprofundar e não substituem o texto oficial: em qualquer divergência, vale a norma.';
+// Fonte única do aviso: o trecho sobre voz sintética só aparece quando há áudio (hub: alguma aula com áudio; detalhe: a aula tem).
+function aulasOrigemHTML(temAudio){return '<div class="aulas-origem">'+(temAudio?AULAS_ORIGEM_TXT_AUDIO:AULAS_ORIGEM_TXT_VISUAL)+'</div>';}
 function aulasDados(){return (typeof AULAS!=='undefined'&&AULAS)?AULAS:{};}
 // PJ18: só entra na lista quem tem tópico VÁLIDO (existe em TOPICOS, filtro contra
 // lixo/typo no bloco publicado) e pelo menos um formato (áudio, infográfico ou mapa).
@@ -12320,7 +12323,7 @@ function renderAulas(){
 function _hubAulas(){
   const content=document.getElementById('aulas-content');
   if(!content)return;
-  content.innerHTML=AULAS_ORIGEM_HTML+renderAulaLista();
+  content.innerHTML=aulasOrigemHTML(aulasTopicos().some(t=>aulasDados()[t].audio))+renderAulaLista();
   _marcarAulasBaixadas();
 }
 // IndexedDB é assíncrono e navTo/renderAulas são SÍNCRONOS (§3.2 do plano) — o hub
@@ -12392,7 +12395,7 @@ function _detalheAula(t){
   const content=document.getElementById('aulas-content');
   if(!content)return;
   let html=`<button onclick="voltarHubAulas()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">← Aulas</button>
-    ${AULAS_ORIGEM_HTML}
+    ${aulasOrigemHTML(!!item.audio)}
     <div class="tela-header" style="padding:14px 0 10px">
       <h2 class="tela-h-title">${sanitize(nomeTopico(t))}</h2>
       <div class="tela-h-sub">${area?sanitize(area+' · '+(aInfo.nome||'')):''}</div>
@@ -15723,7 +15726,7 @@ const EMPRESA={
   email:'jvictor.projetos.ti@gmail.com',
   whatsapp:'(54) 99124-6171',
   cidade:'Rio Grande do Sul',
-  vigencia:'11 de outubro de 2026'
+  vigencia:'14 de dezembro de 2026'
 };
 // B99 — monta o link direto do WhatsApp com mensagem já escrita. Deriva os dígitos de
 // EMPRESA.whatsapp para haver UMA fonte de verdade: trocar o número lá em cima muda
@@ -15829,6 +15832,7 @@ const DOCS={
       <li>Textos de leis, manuais e demais normas são de acesso público e aparecem citados como referência de estudo, com indicação da fonte.</li>
       <li>É proibido copiar, imprimir em escala, redistribuir, revender ou usar o conteúdo para montar outro curso ou material.</li>
       <li>O acesso concedido é uma licença de uso pessoal, não uma transferência de direitos.</li>
+      <li>A narração das aulas em áudio é feita com <b>vozes sintéticas (IA)</b>, inspiradas nos autores da plataforma, e não é gravação de pessoa real. O infográfico e o mapa mental são revisados contra as normas.</li>
     </ul>
 
     <h3>6. Exatidão do conteúdo</h3>
