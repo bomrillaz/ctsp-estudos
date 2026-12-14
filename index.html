@@ -2518,7 +2518,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p>Você abre e já tem a sessão montada. A decisão de o que estudar sai das suas costas.</p>
         </div>
       </div>
-      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. Ouvir é uma porta de entrada; o que fixa é responder.</p>
+      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. O infográfico também vira cartões para você testar a memória. Ouvir é uma porta de entrada; o que fixa é responder.</p>
     </div>
   </section>
 
@@ -2841,7 +2841,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
-        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. Cada aula termina com um atalho para as questões do mesmo tópico.</p></div>
+        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões para você testar a memória. Cada aula termina com um atalho para as questões do mesmo tópico.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
       </div>
@@ -9432,7 +9432,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.405';
+const APP_VERSAO='v1.406';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12651,8 +12651,8 @@ function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
 // Cada card do infográfico (titulo = frente, texto = verso), autoavaliado como o flashcard.
 // Motor: "Lembrei" adia o decaimento do BKT do tópico (bktTocarRecuperacao, mesma força do card
 // Médio/Fácil) e NÃO cria domínio (só a questão cria; tópico sem BKT não ganha entrada).
-// Só a PRIMEIRA "Lembrei" de cada rodada toca o BKT: repetir por card zeraria o decaimento
-// com 20 toques no mesmo instante. Não conta na meta de flashcards do dia e não grava campo novo:
+// Só a PRIMEIRA "Lembrei" de cada tópico por sessão do app toca o BKT (inclusive após "Revisar de novo"):
+// repetir na mesma sessão não é recuperação espaçada e zeraria o decaimento. Não conta na meta de flashcards do dia e não grava campo novo:
 // só mexe em userStats.bkt[t].last, que o set() do usuário comum já grava.
 function _infoDeck(info){
   const d=[];
@@ -12661,9 +12661,11 @@ function _infoDeck(info){
   }));
   return d;
 }
+const _infoTocados=new Set(); // tópicos já tocados nesta sessão do app (memória, não persiste)
 function _infoRegistrarLembrei(){
-  if(!_vis||_vis.tocou)return false;
+  if(!_vis||_vis.tocou||_infoTocados.has(_vis.t))return false;
   _vis.tocou=true;
+  if(userStats&&userStats.bkt&&userStats.bkt[_vis.t])_infoTocados.add(_vis.t); // sem BKT ainda: não gasta a vez
   if(typeof bktTocarRecuperacao!=='function'||typeof userStats==='undefined')return false;
   bktTocarRecuperacao(_vis.t,BKT_RECUP_CARD);
   saveProg(); // saveProg já segura o envio até dataLoaded (guarda interna)
@@ -15142,7 +15144,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula.'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. O infográfico também vira cartões para você testar a memória.'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -15840,7 +15842,7 @@ const DOCS={
     <ul>
       <li><b>620 questões autorais</b>, redigidas do zero para esta plataforma e conferidas contra a norma vigente: legislação, manuais e o programa do Edital 004/ABM-DENS/2025 e seu aditamento.</li>
       <li><b>113 resumos e 280 flashcards</b> autorais, escritos a partir das mesmas fontes.</li>
-      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
+      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. O infográfico também vira cartões para você testar a memória. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
       <li>Nada foi copiado de outro material. As provas públicas de 2017, 2018, 2024 e 2025 foram analisadas para mapear o que a banca cobra e como cobra. Esse padrão orienta a redação, mas nenhuma questão de terceiro entra no banco.</li>
     </ul>
     <h3>A regra que vale quando as fontes brigam</h3>
@@ -15855,7 +15857,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões para você testar a memória. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>Como funciona o teste grátis?</h3>
