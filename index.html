@@ -25,11 +25,11 @@
 <!-- contagem-varia: "620" abaixo (e nas demais meta tags, no hero, em "Como foi feito" e no
      modal "sobre") é snapshot, não sincronizado com o banco real -- o número cresce com o tempo,
      defasagem não é bug. Ver vault decisoes/contadores-de-questoes-nao-sincronizados-variacao-esperada. -->
-<meta name="description" content="A Prontidão prepara você para o CTSP: 620 questões autorais, simulado real, flashcards com revisão espaçada, resumos, aulas em áudio por tópico e diagnóstico das áreas fracas."/>
+<meta name="description" content="A Prontidão prepara você para o CTSP: 620 questões autorais, simulado real, flashcards com revisão espaçada, resumos, aulas em áudio com mapa mental e diagnóstico das áreas fracas."/>
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Prontidão · Bomrillaz"/>
 <meta property="og:title" content="Prontidão: sua preparação, medida por área e por tópico"/>
-<meta property="og:description" content="620 questões autorais, simulado no formato real (60Q · 14/8/14/12/12), flashcards com revisão espaçada, resumos, aulas em áudio por tópico e um sistema que identifica seu ponto fraco e diz o que estudar."/>
+<meta property="og:description" content="620 questões autorais, simulado no formato real (60Q · 14/8/14/12/12), flashcards com revisão espaçada, resumos, aulas em áudio com mapa mental e um sistema que identifica seu ponto fraco e diz o que estudar."/>
 <meta property="og:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/og-image.png"/>
 <meta property="og:url" content="https://bomrillaz.github.io/ctsp-estudos/"/>
 <meta property="og:locale" content="pt_BR"/>
@@ -9721,7 +9721,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.418';
+const APP_VERSAO='v1.419';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -15856,7 +15856,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra.'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
