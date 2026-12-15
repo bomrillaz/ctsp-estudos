@@ -1439,7 +1439,7 @@ button.vis-no{cursor:pointer;}
 @media (prefers-reduced-motion:reduce){.vis-no-prog{transition:none;}}
 /* b295: a pergunta de bolso (z-modal) aparecia por baixo do mapa (z-doc) se o fim do capítulo chegasse com o mapa aberto */
 #pb-overlay{z-index:calc(var(--z-doc) + 1);}   /* sem :has (iOS < 15.4); só a pergunta de bolso usa este id */
-body:has(#aula-vis.open) .mascote,body:has(#aula-vis.open) .mascote-agua,body:has(#pb-overlay.pb-aberto) .mascote,body:has(#pb-overlay.pb-aberto) .mascote-agua{visibility:hidden;}   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
+body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden;}   /* b295: classe no body (sem :has, iOS < 15.4) ligada por _mascoteSync() */   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
 @media (min-width:768px){
   .doc-overlay.vis-overlay{align-items:center;justify-content:center;padding:24px;}
   .vis-painel{max-width:1120px;height:min(88vh,860px);border-radius:20px;overflow:hidden;}
@@ -9594,7 +9594,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.416';
+const APP_VERSAO='v1.417';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12661,6 +12661,12 @@ function _visCalcular(raiz,aberto,alt){
   let w=0,h=0;nos.forEach(r=>{w=Math.max(w,r.x+VIS_W);h=Math.max(h,r.y+r.h);});
   return {raiz:rr,nos,w,h};
 }
+// b295: mascote some com o mapa ou a pergunta de bolso abertos. Fonte única, sem :has: lê o DOM e liga a classe no body.
+function _mascoteSync(){
+  if(!document.body)return;
+  const a=document.getElementById('aula-vis'),b=document.getElementById('pb-overlay');
+  document.body.classList.toggle('mascote-oculto',!!((a&&a.classList.contains('open'))||(b&&b.classList.contains('pb-aberto'))));
+}
 function _visClampK(k){return Math.min(VIS_KMAX,Math.max(VIS_KMIN,k));}
 // Zoom por fator ao redor do ponto (cx,cy) em coordenadas do viewport; o ponto fica parado.
 function _visZoomEm(e,f,cx,cy){
@@ -12677,6 +12683,17 @@ function _visAplicar(anim){
   if(!_vis||!_vis.cena)return;
   _vis.cena.classList[anim&&!_visReduzido()?'add':'remove']('vis-cam');
   _vis.cena.style.transform='translate('+_vis.est.x+'px,'+_vis.est.y+'px) scale('+_vis.est.k+')';
+}
+// b295: gesto durante o deslize (vis-cam, 300 ms) parte da posição ATUAL: lê o matrix computado, assume em est e corta a transição.
+function _visAssumir(){
+  const c=_vis&&_vis.cena;
+  if(!c||!c.classList.contains('vis-cam'))return;
+  let m=null;
+  try{m=/^matrix\(([^)]+)\)$/.exec(getComputedStyle(c).transform||'');}catch(e){}
+  const v=m&&m[1].split(',').map(Number);
+  if(v&&v.length===6&&v.every(isFinite)&&v[0]>0){_vis.est.k=v[0];_vis.est.x=v[4];_vis.est.y=v[5];}
+  c.classList.remove('vis-cam');
+  c.style.transform='translate('+_vis.est.x+'px,'+_vis.est.y+'px) scale('+_vis.est.k+')';
 }
 function _visDim(){const v=_vis.vp;return {w:v.clientWidth||360,h:v.clientHeight||480};}
 // Pura: lista plana da árvore completa (ids '0','0.2'…).
@@ -12755,10 +12772,20 @@ function _visBotaoZoom(f){
   const d=_visDim();_visZoomEm(_vis.est,f,d.w/2,d.h/2);_vis.mexeu=true;_vivaSoltar();_visAplicar(true);
 }
 // Piso de zoom da câmera AUTOMÁTICA (M3): 0,7 no celular (texto de 14px não vira 8px); o zoom manual segue 0,2 a 2,5.
-function _visPiso(){const w=(typeof window!=='undefined'&&window.innerWidth)||_visDim().w;return w<768?VIS_PISO_CEL:VIS_KMIN;}
+function _visDesktop(){const w=(typeof window!=='undefined'&&window.innerWidth)||_visDim().w;return w>=768;}
+function _visPiso(){return _visDesktop()?VIS_KMIN:VIS_PISO_CEL;}
 // M3 pura: só mexe se o ramo b ({x,y,w,h} no mundo) não cabe na tela. Afasta até caber (sem passar do piso, nunca aproxima)
 // e depois desliza o mínimo; se ainda não couber, alinha o início do ramo.
-function _visEnquadrar(e,vw,vh,b,piso){
+// legivel (b295, só desktop e só na Aula viva seguindo): em vez de só afastar, a câmera ENQUADRA o ramo com zoom legível:
+// k = fit do ramo limitado a [0,8; 1] (nunca aproxima além de 1). Cabe: centraliza. Não cabe no piso: alinha o TOPO do ramo.
+function _visEnquadrar(e,vw,vh,b,piso,legivel){
+  if(legivel){
+    const kfit=Math.min((vw-2*VIS_PAD)/Math.max(b.w,1),(vh-2*VIS_PAD)/Math.max(b.h,1));
+    e.k=Math.min(1,Math.max(0.8,kfit));
+    e.x=b.w*e.k<=vw-2*VIS_PAD?(vw-b.w*e.k)/2-b.x*e.k:VIS_PAD-b.x*e.k;
+    e.y=b.h*e.k<=vh-2*VIS_PAD?(vh-b.h*e.k)/2-b.y*e.k:VIS_PAD-b.y*e.k;
+    return e;
+  }
   const kfit=Math.min((vw-2*VIS_PAD)/Math.max(b.w,1),(vh-2*VIS_PAD)/Math.max(b.h,1));
   if(e.k>kfit){
     const nk=Math.max(kfit,Math.min(e.k,piso),VIS_KMIN),ax=b.x*e.k+e.x,ay=b.y*e.k+e.y;
@@ -12804,7 +12831,7 @@ function _visLigar(vp){
   const gesto=()=>{const [a,b]=[...ptrs.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};};
   vp.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
-    ptrs.set(e.pointerId,pos(e));_vis.arrastou=false;
+    _visAssumir();ptrs.set(e.pointerId,pos(e));_vis.arrastou=false;
     ult=ptrs.size===2?gesto():null;
   });
   vp.addEventListener('pointermove',e=>{
@@ -12829,7 +12856,7 @@ function _visLigar(vp){
   };
   vp.addEventListener('pointerup',soltar);vp.addEventListener('pointercancel',soltar);
   vp.addEventListener('wheel',e=>{
-    e.preventDefault();
+    e.preventDefault();_visAssumir();
     const p=pos(e),f=Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?0.01:0.0015));
     _visZoomEm(_vis.est,f,p.x,p.y);_vis.mexeu=true;_vivaSoltar();_visAplicar();
   },{passive:false});
@@ -12842,6 +12869,7 @@ function _visLigar(vp){
   vp.addEventListener('scroll',()=>{vp.scrollLeft=0;vp.scrollTop=0;});
   vp.addEventListener('keydown',e=>{
     if(e.target!==vp)return;
+    _visAssumir();
     const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];
     if(m){e.preventDefault();_vis.est.x+=m[0];_vis.est.y+=m[1];_vis.mexeu=true;_vivaSoltar();_visAplicar();}
     else if(e.key==='+'||e.key==='='){e.preventDefault();_visBotaoZoom(1.25);}
@@ -12874,6 +12902,7 @@ function abrirVisualizador(t,tipo){
     _infoModo('ler');
   }
   ov.classList.remove('hidden');ov.classList.add('open');
+  _mascoteSync();_histSync();
   if(tipo==='mapa'){
     _visDesenhar();
     _vis.onResize=()=>{if(_vis&&!_vis.mexeu)_visAjustarTela();};
@@ -12891,6 +12920,7 @@ function fecharVisualizador(){
   if(!ov)return;
   ov.classList.add('hidden');ov.classList.remove('open');
   _visLimpar();
+  _mascoteSync();_histSync();
 }
 function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
 // ── b293 K4: "COMPLETE O MAPA" ─────────────────────────────────────────────────────
@@ -13048,7 +13078,7 @@ function _vivaSync(forcar){
   }
   _vivaCartao();   // o cartão mostra o capítulo: refaz também quando só o capítulo muda
   if(r>=0&&!v.solto){
-    const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo('0.'+r),_visPiso());
+    const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo('0.'+r),_visPiso(),_visDesktop());   // desktop: zoom legível do ramo; celular: só afasta (decisão do João: lá o cartão resolve)
     _vis.mexeu=true;_visAplicar(true);
   }
 }
@@ -13631,6 +13661,7 @@ function _pbAbrir(i){
   document.getElementById('pb-cont').hidden=true;
   const ov=document.getElementById('pb-overlay');
   ov.classList.add('pb-aberto');ov.classList.remove('hidden');
+  _mascoteSync();
 }
 function responderPergunta(k){
   const b=_pb;
@@ -13659,6 +13690,7 @@ function fecharPergunta(e){
   _pb=null;
   const ov=document.getElementById('pb-overlay');
   ov.classList.remove('pb-aberto');ov.classList.add('hidden');
+  _mascoteSync();
   const p=_pa;
   if(p&&p.t===b.t&&b.tocava&&b.parte>=0&&p.cartao<0){p.ultT=p.a.currentTime||0;_aplCartaoAbrir(b.parte);return;}   // o fim da parte coincidiu com o do capítulo: o cartão "Continuar" tem de aparecer
   if(p&&p.t===b.t&&b.tocava&&p.a.paused&&!p.a.ended&&p.cartao<0){const r=p.a.play();if(r&&r.catch)r.catch(()=>{});}
@@ -13775,6 +13807,34 @@ function _aplCapsMarca(){
   });
 }
 // Tela cheia: o MESMO #apl ganha .apl--cheio (sem duplicar DOM nem estado). Fecha por botão, Esc (OVERLAYS_ATIVOS) e fundo (PC).
+// b295: botão Voltar (Android) / gesto de voltar (iOS) fecha o overlay de cima. NÃO havia popstate no app: fonte única aqui.
+// _histSync() é chamada onde estes overlays abrem/fecham; mantém no histórico 1 entrada por overlay aberto
+// (mapa e tela cheia do player). Fecho por X/Esc/fundo devolve a entrada com history.go (popstate ignorado).
+let _hNiv=0,_hIgn=0;
+function _histAbertos(){
+  const a=[];
+  const r=document.getElementById('apl'),v=document.getElementById('aula-vis');
+  if(_pa&&r&&r.classList.contains('apl--cheio'))a.push('apl');
+  if(v&&v.classList.contains('open'))a.push('vis');
+  return a;
+}
+function _histSync(){
+  if(typeof history==='undefined'||!history.pushState)return;
+  const n=_histAbertos().length;
+  try{
+    while(_hNiv<n){history.pushState({ov:++_hNiv},'',location.href);}
+    if(_hNiv>n){const d=_hNiv-n;_hNiv=n;_hIgn++;history.go(-d);setTimeout(()=>{_hIgn=0;},800);}   // trava: se o popstate do go() não vier, o próximo Voltar real não é engolido
+  }catch(e){}
+}
+window.addEventListener('popstate',()=>{
+  if(_hIgn>0){_hIgn--;return;}
+  if(_hNiv<=0)return;
+  _hNiv--;   // o navegador já consumiu a entrada: fecha o overlay de cima sem devolver outra
+  if(typeof _pb!=='undefined'&&_pb){fecharPergunta();_histSync();return;}   // pergunta de bolso por cima: fecha ela (sem gravar) e devolve a entrada do overlay de baixo
+  const v=document.getElementById('aula-vis');
+  if(v&&v.classList.contains('open'))fecharVisualizador();
+  else aplCheio(false);
+});
 function aplCheio(on){
   const r=document.getElementById('apl');
   on=!!on;
@@ -13786,6 +13846,7 @@ function aplCheio(on){
   const alvo=document.getElementById(on?'apl-fechar':'apl-exp');
   if(alvo)try{alvo.focus({preventScroll:true});}catch(e){alvo.focus();}
   if(_pa.iFala>=0)_aplRolar(_pa.iFala,true);
+  _histSync();
 }
 function aplAbrirCaps(){
   const p=_pa,o=document.getElementById('aula-caps-overlay');
@@ -13836,6 +13897,7 @@ function _aplDestruir(){
   _pa=null;
   if(document.body)document.body.classList.remove('apl-trava');   // tela cheia aberta + navTo: destrava o body (o #apl some com o innerHTML)
   aplFecharCaps();
+  _histSync();   // tela cheia some junto com o #apl: devolve a entrada de histórico
   const l=document.getElementById('aula-caps-lista');
   if(l)l.innerHTML='';
   if(havia&&'mediaSession' in navigator){
