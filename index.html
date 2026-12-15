@@ -1424,6 +1424,21 @@ button.vis-no{cursor:pointer;}
 .vis-barra{display:flex;justify-content:center;gap:8px;padding:8px 12px;border-top:1px solid var(--line-soft);}
 .vis-btn{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:12px;background:var(--surface);font:inherit;font-size:15px;font-weight:700;color:var(--text);cursor:pointer;}
 .vis-btn:active{background:var(--paper-2);}
+/* b295 M4 Aula viva: destaque do ramo (cor por token, sem rgba), resto a 38%, barra fina do capítulo (transform), cartão abaixo do mapa */
+.vis-viva-on .vis-esm:not(.vis-oculto){opacity:.38;}
+.vis-no.vis-no--viva{border-color:var(--ar,var(--red));background:color-mix(in srgb,var(--ar,var(--red)) 14%,var(--surface));box-shadow:0 0 0 2px var(--ar,var(--red));}
+.vis-no-prog{position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:var(--ar,var(--red));transform-origin:0 50%;transform:scaleX(var(--pg,0));transition:transform var(--dur-base) linear;pointer-events:none;}
+.vis-viva{flex:none;max-height:34%;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line-soft);background:var(--surface);}
+.vis-viva[hidden]{display:none;}
+.vis-viva-k{font-size:var(--fs-mini);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+.vis-viva-t{margin-top:2px;font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}
+.vis-viva-l{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.45;color:var(--text2);}
+.vis-viva-l li{overflow-wrap:anywhere;}
+.vis-viva-mais{list-style:none;margin-left:-18px;color:var(--text3);font-size:13px;}
+.vis-viva-seguir{width:100%;margin-top:10px;}
+@media (prefers-reduced-motion:reduce){.vis-no-prog{transition:none;}}
+/* b295: a pergunta de bolso (z-modal) aparecia por baixo do mapa (z-doc) se o fim do capítulo chegasse com o mapa aberto */
+#pb-overlay{z-index:calc(var(--z-doc) + 1);}   /* sem :has (iOS < 15.4); só a pergunta de bolso usa este id */
 body:has(#aula-vis.open) .mascote,body:has(#aula-vis.open) .mascote-agua,body:has(#pb-overlay.pb-aberto) .mascote,body:has(#pb-overlay.pb-aberto) .mascote-agua{visibility:hidden;}   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
 @media (min-width:768px){
   .doc-overlay.vis-overlay{align-items:center;justify-content:center;padding:24px;}
@@ -9579,7 +9594,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.415';
+const APP_VERSAO='v1.416';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12737,7 +12752,7 @@ function _visAjustarTela(anim){
 }
 function _visBotaoZoom(f){
   if(!_vis||!_vis.vp)return;
-  const d=_visDim();_visZoomEm(_vis.est,f,d.w/2,d.h/2);_vis.mexeu=true;_visAplicar(true);
+  const d=_visDim();_visZoomEm(_vis.est,f,d.w/2,d.h/2);_vis.mexeu=true;_vivaSoltar();_visAplicar(true);
 }
 // Piso de zoom da câmera AUTOMÁTICA (M3): 0,7 no celular (texto de 14px não vira 8px); o zoom manual segue 0,2 a 2,5.
 function _visPiso(){const w=(typeof window!=='undefined'&&window.innerWidth)||_visDim().w;return w<768?VIS_PISO_CEL:VIS_KMIN;}
@@ -12760,6 +12775,7 @@ function _visCaixaRamo(id){
 }
 function _visAlternar(id){
   const antes=_vis.lay.nos.find(r=>r.id===id);if(!antes)return;
+  _vivaSoltar();   // tocar noutro ramo = mexer na câmera por conta própria
   const sx=antes.x*_vis.est.k+_vis.est.x,sy=antes.y*_vis.est.k+_vis.est.y;   // o nó tocado não pula na tela
   const abriu=!_vis.aberto.has(id);
   if(!abriu){[..._vis.aberto].forEach(i=>{if(i===id||i.startsWith(id+'.'))_vis.aberto.delete(i);});}
@@ -12780,7 +12796,7 @@ function _visVerNo(id){
   const l=r.x*k+e.x,t=r.y*k+e.y,rg=l+VIS_W*k,b=t+r.h*k;
   if(l<VIS_PAD)e.x+=VIS_PAD-l;else if(rg>d.w-VIS_PAD)e.x-=rg-(d.w-VIS_PAD);
   if(t<VIS_PAD)e.y+=VIS_PAD-t;else if(b>d.h-VIS_PAD)e.y-=b-(d.h-VIS_PAD);
-  _vis.mexeu=true;_visAplicar(true);
+  _vis.mexeu=true;_vivaSoltar();_visAplicar(true);
 }
 function _visLigar(vp){
   const ptrs=new Map();let ult=null;
@@ -12797,7 +12813,7 @@ function _visLigar(vp){
     if(ptrs.size>=2){
       ptrs.set(e.pointerId,p);const g=gesto();
       if(ult){_visZoomEm(est,g.d/ult.d,g.cx,g.cy);est.x+=g.cx-ult.cx;est.y+=g.cy-ult.cy;}
-      ult=g;_vis.arrastou=_vis.mexeu=true;_visAplicar();return;
+      ult=g;_vis.arrastou=_vis.mexeu=true;_vivaSoltar();_visAplicar();return;
     }
     const dx=p.x-a.x,dy=p.y-a.y;
     if(!_vis.arrastou){
@@ -12805,7 +12821,7 @@ function _visLigar(vp){
       _vis.arrastou=true;try{vp.setPointerCapture(e.pointerId);}catch(_){}
       vp.classList.add('vis-arrasta');
     }
-    ptrs.set(e.pointerId,p);est.x+=dx;est.y+=dy;_vis.mexeu=true;_visAplicar();
+    ptrs.set(e.pointerId,p);est.x+=dx;est.y+=dy;_vis.mexeu=true;_vivaSoltar();_visAplicar();
   });
   const soltar=e=>{
     ptrs.delete(e.pointerId);ult=ptrs.size===2?gesto():null;
@@ -12815,7 +12831,7 @@ function _visLigar(vp){
   vp.addEventListener('wheel',e=>{
     e.preventDefault();
     const p=pos(e),f=Math.exp(-(e.deltaMode===1?e.deltaY*16:e.deltaY)*(e.ctrlKey?0.01:0.0015));
-    _visZoomEm(_vis.est,f,p.x,p.y);_vis.mexeu=true;_visAplicar();
+    _visZoomEm(_vis.est,f,p.x,p.y);_vis.mexeu=true;_vivaSoltar();_visAplicar();
   },{passive:false});
   vp.addEventListener('click',e=>{
     if(_vis.arrastou&&e.detail!==0)return;   // clique de teclado (detail 0) nunca é fim de arrasto
@@ -12827,10 +12843,10 @@ function _visLigar(vp){
   vp.addEventListener('keydown',e=>{
     if(e.target!==vp)return;
     const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];
-    if(m){e.preventDefault();_vis.est.x+=m[0];_vis.est.y+=m[1];_vis.mexeu=true;_visAplicar();}
+    if(m){e.preventDefault();_vis.est.x+=m[0];_vis.est.y+=m[1];_vis.mexeu=true;_vivaSoltar();_visAplicar();}
     else if(e.key==='+'||e.key==='='){e.preventDefault();_visBotaoZoom(1.25);}
     else if(e.key==='-'){e.preventDefault();_visBotaoZoom(0.8);}
-    else if(e.key==='0'){e.preventDefault();_visAjustarTela();}
+    else if(e.key==='0'){e.preventDefault();_vivaSoltar();_visAjustarTela();}
   });
 }
 function abrirVisualizador(t,tipo){
@@ -12848,7 +12864,9 @@ function abrirVisualizador(t,tipo){
     corpo.innerHTML='<div class="vis-topo" id="vis-topo"></div>'+
       '<div class="vis-vp" id="vis-vp" tabindex="0" role="group" aria-label="Mapa mental. Setas movem, mais e menos ampliam, zero ajusta à tela."><div class="vis-cena" id="vis-cena"></div></div>'+
       '<div class="vis-barra" role="group" aria-label="Zoom"><button type="button" class="vis-btn" aria-label="Diminuir" onclick="_visBotaoZoom(0.8)">&minus;</button><button type="button" class="vis-btn" aria-label="Ampliar" onclick="_visBotaoZoom(1.25)">+</button><button type="button" class="vis-btn" onclick="_visAjustarTela()">Ajustar à tela</button></div>'+
-      '<div class="vis-aval" id="vis-aval" aria-live="polite"></div>';
+      '<div class="vis-aval" id="vis-aval" aria-live="polite"></div>'+
+      '<div class="vis-viva" id="vis-viva" hidden></div>';
+    _vis.viva={ativa:false,solto:false,cap:-1,ramo:-1,pct:-1,abriu:null,bar:null};
     _mapaTopo();
     _vis.vp=document.getElementById('vis-vp');_vis.cena=document.getElementById('vis-cena');
     _visLigar(_vis.vp);
@@ -12860,6 +12878,7 @@ function abrirVisualizador(t,tipo){
     _visDesenhar();
     _vis.onResize=()=>{if(_vis&&!_vis.mexeu)_visAjustarTela();};
     window.addEventListener('resize',_vis.onResize);
+    _vivaSync(true);   // b295: mapa aberto com a aula tocando já nasce acompanhando a narração
   }
 }
 function _visLimpar(){
@@ -12907,6 +12926,7 @@ function _mapaModo(modo){
   _vis.aberto=new Set(['0']);   // volta ao estado de abertura: raiz e ramos de 1º nível
   _visAplicarLayout();_visAjustarTela(true);
   _mapaTopo();_mapaAval();
+  _vivaReiniciar();   // b295: Completar desliga a Aula viva (não entrega a resposta); Explorar religa
   _mapaFoco('#vis-topo [aria-pressed="true"]');   // o botão do modo foi redesenhado: devolve o foco (teclado)
 }
 function _mapaFoco(sel){const b=document.querySelector&&document.querySelector(sel);if(b&&b.focus)b.focus();}
@@ -12920,6 +12940,117 @@ function _mapaAvaliar(lembrou){
   if(lembrou){_vis.ok++;_infoRegistrarLembrei();}
   _mapaAval();
   _mapaFoco('#vis-aval .vis-btn--pri');
+}
+// ── b295 M4: AULA VIVA ─────────────────────────────────────────────────────────────
+// Com o mapa aberto e a aula tocando, o ramo de 1º nível do capítulo atual acende (acento + barra fina de progresso do
+// capítulo), abre, o resto esmaece e a câmera segue (mesmo critério do M3: só move se o ramo não couber). Abaixo do mapa
+// um cartão repete o texto do ramo (legível em 375px: o mapa mantém a visão do todo). Só exposição: não toca BKT, FSRS,
+// RTDB nem campo novo. Mexer na câmera (arrastar, pinçar, roda, setas, zoom, tocar noutro ramo) solta o seguimento
+// (o destaque e o cartão continuam; a câmera e a abertura de ramos param) e o botão "Seguir narração" religa.
+// Ramo do capítulo: capitulos[i].ramo (índice do ramo de 1º nível) ou, sem o campo, o próprio índice SÓ quando há tantos
+// capítulos quanto ramos (T1.1 a T1.3); senão nada acende. Modo Completar: desligada (acender/abrir revelaria o que o
+// aluno tenta lembrar). Pergunta de bolso aberta (_pb): congela junto com o áudio. Teto: 1 ramo por vez, mapa lido de _vis.dado.
+function _vivaRamoDoCap(caps,i,nRamos){
+  const c=caps&&caps[i];if(!c||!(nRamos>0))return -1;
+  if(Number.isInteger(c.ramo)&&c.ramo>=0&&c.ramo<nRamos)return c.ramo;
+  return caps.length===nRamos&&i<nRamos?i:-1;
+}
+function _vivaPct(caps,i,t,dur){
+  const c=caps[i];if(!c)return 0;
+  const fim=caps[i+1]?caps[i+1].t0:dur;
+  return fim>c.t0?Math.max(0,Math.min(100,Math.round((t-c.t0)/(fim-c.t0)*100))):0;
+}
+function _vivaSoltar(){
+  const v=_vis&&_vis.viva;
+  if(v&&v.ativa&&!v.solto){v.solto=true;if(_vis.cena)_vis.cena.classList.remove('vis-viva-on');_vivaCartao();}   // solto: sem esmaecimento, só o destaque do ramo + cartão
+}
+function _vivaReiniciar(){
+  const v=_vis&&_vis.viva;if(!v)return;
+  v.solto=false;v.cap=-1;v.ramo=-1;v.pct=-1;v.abriu=null;   // a barra velha sai em _vivaDestacar
+  _vivaSync(true);
+}
+function _vivaSeguir(){
+  const v=_vis&&_vis.viva;if(!v)return;
+  v.solto=false;v.cap=-1;v.ramo=-1;_vivaSync(true);
+  if(_vis.vp&&_vis.vp.focus)try{_vis.vp.focus({preventScroll:true});}catch(e){_vis.vp.focus();}   // o botão sumiu: o foco não se perde
+}
+function _vivaCartao(){
+  const el=document.getElementById('vis-viva'),v=_vis&&_vis.viva,p=_pa;
+  if(!el||!v)return;
+  const no=v.ramo>=0&&_vis.dado.filhos&&_vis.dado.filhos[v.ramo];
+  const eraOculto=el.hidden;
+  if(!v.on||!no||!p){el.hidden=true;el.innerHTML='';if(!eraOculto)_vivaRefit();return;}
+  const fs=(Array.isArray(no.filhos)?no.filhos:[]).map(f=>String(f&&f.titulo||'')).filter(Boolean),max=6;
+  el.innerHTML='<div class="vis-viva-k">Agora na aula · capítulo '+(v.cap+1)+' de '+p.caps.length+'</div>'+
+    '<div class="vis-viva-t">'+sanitize(String(no.titulo||''))+'</div>'+
+    (fs.length?'<ul class="vis-viva-l">'+fs.slice(0,max).map(x=>'<li>'+sanitize(x)+'</li>').join('')+(fs.length>max?'<li class="vis-viva-mais">e mais '+(fs.length-max)+'</li>':'')+'</ul>':'')+
+    (v.solto?'<button type="button" class="vis-btn vis-btn--pri vis-viva-seguir" onclick="_vivaSeguir()">Seguir narração</button>':'');
+  el.hidden=false;
+  if(eraOculto)_vivaRefit();
+}
+// O cartão muda a altura do viewport: reenquadra o mapa todo se o aluno ainda não mexeu (quem segue ganha o enquadramento do ramo logo depois).
+function _vivaRefit(){if(_vis&&_vis.lay&&!_vis.mexeu)_visAjustarTela(false);}
+// Destaque do ramo r (índice) ou nenhum (-1): classes no nó e no fio, barra de progresso no nó do ramo.
+function _vivaDestacar(r){
+  const v=_vis.viva,id=r>=0?'0.'+r:null;
+  _vis.cena.classList[id&&!v.solto?'add':'remove']('vis-viva-on');   // esmaece só enquanto segue a narração
+  _vis.lista.forEach(m=>{
+    const dentro=!!id&&(m.id===id||m.id.indexOf(id+'.')===0),esm=!!id&&m.id!=='0'&&!dentro,ativo=!!id&&m.id===id;
+    if(m.el){
+      m.el.classList[esm?'add':'remove']('vis-esm');m.el.classList[ativo?'add':'remove']('vis-no--viva');
+      if(ativo)m.el.setAttribute('aria-current','true');else m.el.removeAttribute('aria-current');
+    }
+    if(m.fio)m.fio.classList[esm?'add':'remove']('vis-esm');
+  });
+  if(v.bar&&v.bar.remove)v.bar.remove();
+  v.bar=null;
+  const alvo=id&&_vis.lista.find(m=>m.id===id);
+  if(alvo&&alvo.el&&document.createElement){
+    const b=document.createElement('span');b.className='vis-no-prog';b.setAttribute('aria-hidden','true');
+    alvo.el.appendChild(b);v.bar=b;
+  }
+}
+function _vivaSync(forcar){
+  const v=_vis&&_vis.tipo==='mapa'&&_vis.viva,p=_pa;
+  if(!v||!_vis.lista||!_vis.lay||!p||p.t!==_vis.t||_pb||!p.caps.length)return;
+  const on=_vis.modo!=='completar'&&(v.ativa||!p.a.paused);
+  if(on&&!v.ativa)v.ativa=true;
+  if(!on){
+    if(v.on||forcar){
+      v.on=false;
+      if(v.ramo>=0||v.cap>=0||v.bar||_vis.cena.classList.contains('vis-viva-on')){
+        v.ramo=-1;v.cap=-1;_vivaDestacar(-1);
+        if(v.abriu){const a=v.abriu;v.abriu=null;[..._vis.aberto].forEach(i=>{if(i===a||i.indexOf(a+'.')===0)_vis.aberto.delete(i);});_visAplicarLayout();}
+      }
+      _vivaCartao();
+    }
+    return;
+  }
+  v.on=true;
+  const t=p.a.currentTime||0,c=Math.max(0,_idxPorTempo(p.caps,t));
+  const r=_vivaRamoDoCap(p.caps,c,Array.isArray(_vis.dado.filhos)?_vis.dado.filhos.length:0);
+  const pct=r<0?0:_vivaPct(p.caps,c,t,_aplDur(p));
+  if(pct!==v.pct&&v.bar){v.bar.style.setProperty('--pg',String(pct/100));}
+  v.pct=pct;
+  if(!forcar&&c===v.cap&&r===v.ramo)return;
+  const mudouRamo=r!==v.ramo;
+  v.cap=c;
+  if(mudouRamo){
+    v.ramo=r;
+    const id=r>=0?'0.'+r:null;
+    if(!v.solto){
+      if(v.abriu&&v.abriu!==id){const a=v.abriu;v.abriu=null;[..._vis.aberto].forEach(i=>{if(i===a||i.indexOf(a+'.')===0)_vis.aberto.delete(i);});}
+      if(id&&!_vis.aberto.has(id)){_vis.aberto.add(id);v.abriu=id;}
+      _visAplicarLayout();
+    }
+    _vivaDestacar(r);
+    if(v.bar&&pct>0)v.bar.style.setProperty('--pg',String(pct/100));
+  }
+  _vivaCartao();   // o cartão mostra o capítulo: refaz também quando só o capítulo muda
+  if(r>=0&&!v.solto){
+    const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo('0.'+r),_visPiso());
+    _vis.mexeu=true;_visAplicar(true);
+  }
 }
 // ── b293 K4: CARTÃO QUE VIRA do infográfico ───────────────────────────────────────
 // Cada card do infográfico (titulo = frente, texto = verso), autoavaliado como o flashcard.
@@ -13108,7 +13239,7 @@ function _metaAulaValida(m){
     .map(f=>({t0:f.t0,t1:f.t1,voz:f.voz==='A'?'A':'I',txt:f.txt})).sort((x,y)=>x.t0-y.t0);
   const caps=(Array.isArray(m.capitulos)?m.capitulos:[])
     .filter(c=>c&&typeof c.titulo==='string'&&c.titulo&&Number.isFinite(c.t0)&&c.t0>=0)
-    .map(c=>({t0:c.t0,titulo:c.titulo})).sort((x,y)=>x.t0-y.t0);
+    .map(c=>({t0:c.t0,titulo:c.titulo,ramo:Number.isInteger(c.ramo)&&c.ramo>=0?c.ramo:null})).sort((x,y)=>x.t0-y.t0);   // b295 Aula viva: ramo = índice do ramo de 1º nível do mapa (opcional)
   if(!falas.length&&!caps.length)return null;
   const dur=Number.isFinite(m.dur)&&m.dur>0?m.dur:0;
   // b280: início de cada parte da narração no áudio concatenado ([0, ...]). Sem o campo (ou <2 partes) = aula de 1 parte, player inalterado.
@@ -13346,6 +13477,7 @@ function _aplAtualizar(e){
     }
   }
   if(e&&(e.type==='seeked'||e.type==='ratechange'||e.type==='loadedmetadata'||e.type==='durationchange'))_aplPos();
+  if(_vis&&_vis.viva)_vivaSync(false);   // b295: Aula viva (só quando o mapa está aberto)
 }
 // b280: o roteiro foi escrito em partes (cada uma retoma a anterior), então o player PAUSA no fim de cada parte e mostra um
 // cartão com "Continuar" (segmentação com ritmo do aluno: Rey et al. 2019, meta-análise). `partes` = início de cada parte no áudio;
@@ -16248,7 +16380,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>Como funciona o teste grátis?</h3>
