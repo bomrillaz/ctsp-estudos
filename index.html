@@ -68,6 +68,8 @@
   --at1-txt:#005AA8;--at2-txt:#884B00;--at3-txt:#00655B;--at4-txt:#6045BB;--at5-txt:#506202;
   --at1-dk:#4999F0;--at2-dk:#DF8A23;--at3-dk:#21D0BF;--at4-dk:#F7AEFF;--at5-dk:#ECC44A;--at1-txt-dk:#57A4FC;
   --agua:#1FA2E8;
+  /* b299 v1.431: cor por RAMO do mapa mental (ciclo de 6). 3a familia, separada da cor por AREA (--atN) e da por FUNCAO (--fn-*). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint 15% (medido, harness_b299_vis4). Sem verde nem ambar: esses dois sao o sinal do modo Completar (lembrou/rever). Cor nunca e o unico sinal: o ramo tem numero e titulo. */
+  --rm1:#BE185D;--rm1-t:#A3154F;--rm2:#0369A1;--rm2-t:#075985;--rm3:#A21CAF;--rm3-t:#86198F;--rm4:#0F766E;--rm4-t:#115E59;--rm5:#4F46E5;--rm5-t:#4338CA;--rm6:#475569;--rm6-t:#334155;
   /* b299 v1.429: cor por FUNCAO (praticar, cards, resumo, aula, mapa, infografico), 2a camada, separada da cor por AREA (--atN). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint -bg (medido nos 2 temas). Chip nunca e vermelho: o vermelho e so a acao primaria. -dk = par escuro fixo (tema escuro e player). */
   --fn-praticar:#C2570C;--fn-praticar-t:#9A3F00;--fn-praticar-bg:rgba(194,87,12,.12);--fn-praticar-dk:#F59E5B;--fn-praticar-t-dk:#F59E5B;--fn-praticar-bg-dk:rgba(245,158,91,.18);
   --fn-cards:#BE185D;--fn-cards-t:#A3154F;--fn-cards-bg:rgba(190,24,93,.12);--fn-cards-dk:#F472B6;--fn-cards-t-dk:#F472B6;--fn-cards-bg-dk:rgba(244,114,182,.18);
@@ -120,6 +122,7 @@ html[data-theme="dark"]{
   --at1:#4999F0;--at2:#DF8A23;--at3:#21D0BF;--at4:#F7AEFF;--at5:#ECC44A;
   --at1-txt:var(--at1-txt-dk);--at2-txt:#DF8A23;--at3-txt:#21D0BF;--at4-txt:#F7AEFF;--at5-txt:#ECC44A;
   --agua:#7AD0FF;
+  --rm1:#F472B6;--rm1-t:#F472B6;--rm2:#38BDF8;--rm2-t:#38BDF8;--rm3:#E879F9;--rm3-t:#E879F9;--rm4:#2DD4BF;--rm4-t:#2DD4BF;--rm5:#818CF8;--rm5-t:#A5B4FC;--rm6:#94A3B8;--rm6-t:#94A3B8;
   --fn-praticar:var(--fn-praticar-dk);--fn-praticar-t:var(--fn-praticar-t-dk);--fn-praticar-bg:var(--fn-praticar-bg-dk);--fn-cards:var(--fn-cards-dk);--fn-cards-t:var(--fn-cards-t-dk);--fn-cards-bg:var(--fn-cards-bg-dk);--fn-resumo:var(--fn-resumo-dk);--fn-resumo-t:var(--fn-resumo-t-dk);--fn-resumo-bg:var(--fn-resumo-bg-dk);--fn-aula:var(--fn-aula-dk);--fn-aula-t:var(--fn-aula-t-dk);--fn-aula-bg:var(--fn-aula-bg-dk);--fn-mapa:var(--fn-mapa-dk);--fn-mapa-t:var(--fn-mapa-t-dk);--fn-mapa-bg:var(--fn-mapa-bg-dk);--fn-info:var(--fn-info-dk);--fn-info-t:var(--fn-info-t-dk);--fn-info-bg:var(--fn-info-bg-dk);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.32);
   --shadow-md:0 2px 4px rgba(0,0,0,.34),0 10px 28px rgba(0,0,0,.42);
@@ -1542,8 +1545,10 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 @media (prefers-reduced-motion:reduce){.vis-cena.vis-cam,.vis-anima .vis-no,.vis-anima .vis-fio{transition:none;}}
 .vis-no{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:8px;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:inherit;font-size:14px;line-height:1.35;font-weight:600;text-align:left;color:var(--text);}
 button.vis-no{cursor:pointer;}
-.vis-no--p0{background:var(--text);border-color:var(--text);color:var(--vis-bg);font-size:15px;font-weight:700;}
-.vis-no--p1{border-left:4px solid var(--ar,var(--red));}
+.vis-no--p0{background:var(--text);border-color:var(--text);color:var(--vis-bg);font-size:15px;font-weight:700;box-shadow:inset 0 -4px 0 var(--ar,var(--text));}   /* faixa da cor da AREA na raiz */
+.vis-no--p1{border-left:4px solid var(--ar,var(--red));background:color-mix(in srgb,var(--ar,var(--red)) 12%,var(--surface));border-color:var(--ar,var(--border));border-left-width:4px;}
+.vis-no-num{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ar,var(--text2));color:var(--surface);font-size:13px;font-weight:800;line-height:1;}   /* numero do ramo na cor do ramo (superficie sobre fill: 3:1 ou mais nos 2 temas) */
+.vis-no--p1>.vis-no-tx{flex:1;min-width:0;}
 .vis-no--p2{border-left:2px solid var(--ar,var(--border));}
 .vis-no--p1 .vis-no-n,.vis-no--p2 .vis-no-n{background:color-mix(in srgb,var(--ar,var(--text2)) 15%,transparent);color:var(--ar-txt,var(--text2));}
 .vis-no--folha{font-weight:500;color:var(--text2);}
@@ -1554,11 +1559,29 @@ button.vis-no{cursor:pointer;}
 .vis-btn:active{background:var(--paper-2);}
 /* b295 M4 Aula viva: destaque do ramo (cor por token, sem rgba), resto a 38%, barra fina do capítulo (transform), cartão abaixo do mapa */
 .vis-viva-on .vis-esm:not(.vis-oculto){opacity:.38;}
+.vis-no--ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--surface));}
+.vis-no--rev{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--surface));}
+.vis-no-st{flex:none;font-size:13px;font-weight:800;line-height:1;}
+.vis-no--ok .vis-no-st{color:var(--green);}
+.vis-no--rev .vis-no-st{color:var(--amber);}
+/* guia da 1a abertura: o 1o ramo pulsa e a mao aponta; some no 1o toque */
+@keyframes visGuia{0%,100%{box-shadow:0 0 0 0 var(--ar);}50%{box-shadow:0 0 0 6px transparent;}}
+.vis-guia{animation:visGuia 1.1s ease-in-out 2;}
+.vis-mao{position:absolute;right:6px;bottom:-14px;width:28px;height:28px;pointer-events:none;}
+.vis-mao svg{width:28px;height:28px;}
+@media (prefers-reduced-motion:reduce){.vis-guia{animation:none;}}
+/* trilho de ramos (so celular): uma bolinha numerada por ramo, tocar leva a camera ao ramo */
+.vis-trilho{display:none;}
+@media (max-width:767px){.vis-trilho{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:6px 12px 2px;border-top:1px solid var(--line-soft);}.vis-trilho button{flex:none;}.vis-trilho button:first-child{margin-left:auto;}.vis-trilho button:last-child{margin-right:auto;}}   /* 1 linha rolavel (mapas de 16 ramos); poucas bolinhas ficam centradas */
+.vis-trilho button{position:relative;width:30px;height:30px;border-radius:50%;border:2px solid var(--ar);background:color-mix(in srgb,var(--ar) 14%,var(--surface));color:var(--ar-txt);font:800 13px/1 inherit;cursor:pointer;padding:0;}
+.vis-trilho button::before{content:'';position:absolute;inset:-7px;}
+.vis-trilho button:focus-visible{outline:2px solid var(--ar);outline-offset:2px;}
 .vis-no.vis-no--viva{border-color:var(--ar,var(--red));background:color-mix(in srgb,var(--ar,var(--red)) 14%,var(--surface));box-shadow:0 0 0 2px var(--ar,var(--red));}
 .vis-no-prog{position:absolute;left:4px;right:4px;bottom:2px;height:3px;border-radius:2px;background:var(--ar,var(--red));transform-origin:0 50%;transform:scaleX(var(--pg,0));transition:transform var(--dur-base) linear;pointer-events:none;}
 .vis-viva{flex:none;max-height:34%;overflow-y:auto;overscroll-behavior:contain;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line-soft);background:var(--surface);}
 .vis-viva[hidden]{display:none;}
-.vis-viva-k{font-size:var(--fs-mini);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);}
+.vis-viva{border-left:4px solid var(--ar,var(--border));}
+.vis-viva-k{font-size:var(--fs-mini);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ar-txt,var(--text3));}
 .vis-viva-t{margin-top:2px;font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}
 .vis-viva-l{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.45;color:var(--text2);}
 .vis-viva-l li{overflow-wrap:anywhere;}
@@ -10200,7 +10223,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.430';
+const APP_VERSAO='v1.431';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13418,13 +13441,18 @@ function _visListar(no,id,prof,pai,out){
   return out;
 }
 // Desenha TODOS os nós e fios uma única vez e mede as alturas (largura fixa: não mudam ao abrir/fechar).
+// b299 v1.431: cor por ramo. O ramo de 1o nivel i e todos os descendentes herdam --rm((i%6)+1); a raiz fica na cor da area. --ar/--ar-txt
+// sao resolvidos NO PROPRIO no (a Aula viva, .vis-no-prog e o fio leem var(--ar) do elemento). Fio e no: mesmo estilo, sem estilo vazio.
+function _visRamoIdx(id){const p=String(id).split('.');return p.length>1&&/^\d+$/.test(p[1])?(+p[1])%6+1:0;}
+function _visCorRamo(id){const k=_visRamoIdx(id);return k?';--ar:var(--rm'+k+');--ar-txt:var(--rm'+k+'-t)':'';}
 function _visMontar(){
   const c=_vis.cena,lista=_visListar(_vis.dado,'0',0,null,[]);
-  const fios=lista.filter(m=>m.pai!==null).map(m=>`<svg class="vis-fio" data-fio="${m.id}" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0C50 0 50 100 100 100"/></svg>`).join('');
+  const fios=lista.filter(m=>m.pai!==null).map(m=>`<svg class="vis-fio" data-fio="${m.id}" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="${_visCorRamo(m.id).slice(1)}"><path d="M0 0C50 0 50 100 100 100"/></svg>`).join('');
   const nos=lista.map(m=>{
-    const cls='vis-no vis-no--p'+Math.min(m.prof,2)+(m.n?'':' vis-no--folha'),tx=sanitize(m.titulo),z='width:'+VIS_W+'px;z-index:'+(60-Math.min(m.prof,50));
-    if(!m.n)return `<div class="${cls}" data-id="${m.id}" style="${z}">${tx}</div>`;
-    return `<button type="button" class="${cls}" data-id="${m.id}" aria-expanded="false" style="${z}"><span>${tx}</span><span class="vis-no-n" aria-hidden="true">+${m.n}</span></button>`;
+    const cls='vis-no vis-no--p'+Math.min(m.prof,2)+(m.n?'':' vis-no--folha'),tx=sanitize(m.titulo),z='width:'+VIS_W+'px;z-index:'+(60-Math.min(m.prof,50))+_visCorRamo(m.id);
+    const num=m.prof===1?`<span class="vis-no-num" aria-hidden="true">${(+m.id.split('.')[1])+1}</span>`:'',tx2=m.prof===1?`<span class="vis-no-tx">${tx}</span>`:`<span>${tx}</span>`;
+    if(!m.n)return `<div class="${cls}" data-id="${m.id}" style="${z}">${num}${m.prof===1?tx2:tx}</div>`;
+    return `<button type="button" class="${cls}" data-id="${m.id}" aria-expanded="false" style="${z}">${num}${tx2}<span class="vis-no-n" aria-hidden="true">+${m.n}</span></button>`;
   }).join('');
   c.innerHTML=fios+nos;
   const por={},porFio={};
@@ -13516,6 +13544,7 @@ function _visCaixaRamo(id){
 }
 function _visAlternar(id){
   const antes=_vis.lay.nos.find(r=>r.id===id);if(!antes)return;
+  _visGuiaFim();
   _vivaSoltar();   // tocar noutro ramo = mexer na câmera por conta própria
   const sx=antes.x*_vis.est.k+_vis.est.x,sy=antes.y*_vis.est.k+_vis.est.y;   // o nó tocado não pula na tela
   const abriu=!_vis.aberto.has(id);
@@ -13545,7 +13574,7 @@ function _visLigar(vp){
   const gesto=()=>{const [a,b]=[...ptrs.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};};
   vp.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
-    _visAssumir();ptrs.set(e.pointerId,pos(e));_vis.arrastou=false;
+    _visAssumir();_visGuiaFim();ptrs.set(e.pointerId,pos(e));_vis.arrastou=false;
     ult=ptrs.size===2?gesto():null;
   });
   vp.addEventListener('pointermove',e=>{
@@ -13605,6 +13634,7 @@ function abrirVisualizador(t,tipo){
     _vis.modo='explorar';_vis.ramos=_mapaRamos(dado);_vis.fila=[];_vis.avaliados=new Set();_vis.ok=0;
     corpo.innerHTML='<div class="vis-topo" id="vis-topo"></div>'+
       '<div class="vis-vp" id="vis-vp" tabindex="0" role="group" aria-label="Mapa mental. Setas movem, mais e menos ampliam, zero ajusta à tela."><div class="vis-cena" id="vis-cena"></div></div>'+
+      '<div class="vis-trilho" id="vis-trilho" role="group" aria-label="Ir para um ramo"></div>'+
       '<div class="vis-barra" role="group" aria-label="Zoom"><button type="button" class="vis-btn" aria-label="Diminuir" onclick="_visBotaoZoom(0.8)">&minus;</button><button type="button" class="vis-btn" aria-label="Ampliar" onclick="_visBotaoZoom(1.25)">+</button><button type="button" class="vis-btn" onclick="_visAjustarTela()">Ajustar à tela</button></div>'+
       '<div class="vis-aval" id="vis-aval" aria-live="polite"></div>'+
       '<div class="vis-viva" id="vis-viva" hidden></div>';
@@ -13612,6 +13642,7 @@ function abrirVisualizador(t,tipo){
     _mapaTopo();
     _vis.vp=document.getElementById('vis-vp');_vis.cena=document.getElementById('vis-cena');
     _visLigar(_vis.vp);
+    _mapaTrilho();
   }else{
     _infoModo('ler');
   }
@@ -13619,6 +13650,7 @@ function abrirVisualizador(t,tipo){
   _mascoteSync();_histSync();
   if(tipo==='mapa'){
     _visDesenhar();
+    _visGuiaIniciar();
     _vis.onResize=()=>{if(_vis&&!_vis.mexeu)_visAjustarTela();};
     window.addEventListener('resize',_vis.onResize);
     _vivaSync(true);   // b295: mapa aberto com a aula tocando já nasce acompanhando a narração
@@ -13645,6 +13677,39 @@ function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
 function _mapaRamos(dado){
   return (Array.isArray(dado&&dado.filhos)?dado.filhos:[]).map((f,i)=>({f,id:'0.'+i})).filter(r=>Array.isArray(r.f&&r.f.filhos)&&r.f.filhos.length).map(r=>r.id);
 }
+// b299 v1.431: trilho de ramos (celular): uma bolinha numerada e colorida por ramo de 1o nivel; tocar leva a camera ao ramo (abre se fechado).
+function _mapaTrilho(){
+  const el=document.getElementById('vis-trilho');if(!el||!_vis)return;
+  const fs=Array.isArray(_vis.dado&&_vis.dado.filhos)?_vis.dado.filhos:[];
+  el.innerHTML=fs.length>1?fs.map((f,i)=>`<button type="button" style="${_visCorRamo('0.'+i).slice(1)}" aria-label="Ir ao ramo ${i+1}: ${sanitize(String(f&&f.titulo||''))}" onclick="_mapaIrAoRamo(${i})">${i+1}</button>`).join(''):'';
+}
+function _mapaIrAoRamo(i){
+  if(!_vis||!_vis.lay)return;
+  const id='0.'+i,no=_vis.lay.nos.find(r=>r.id===id);if(!no)return;
+  _visGuiaFim();
+  if(no.n&&!_vis.aberto.has(id)){_visAlternar(id);return;}   // fecha-aberta: abre e enquadra (mesmo caminho do toque)
+  _vivaSoltar();
+  const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo(id),_visPiso());
+  _vis.mexeu=true;_visAplicar(true);
+  const b=_vis.cena.querySelector('[data-id="'+id+'"]');if(b&&b.focus){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
+}
+// Guia da 1a abertura (sem texto): o 1o ramo pulsa duas vezes e uma mao aponta onde tocar; some no 1o toque (guardado so neste aparelho).
+function _visGuiaIniciar(){
+  if(!_vis||_vis.tipo!=='mapa'||_vis.modo!=='explorar'||(_pa&&_pa.t===_vis.t&&_pa.a&&!_pa.a.paused))return;   // com a aula tocando, quem guia e a Aula viva
+  try{if(localStorage.getItem('ctsp_mapa_guia')==='1')return;}catch(e){}
+  const alvo=_vis.cena.querySelector('[data-id="0.0"]');if(!alvo||typeof document.createElement!=='function')return;   // cosmetico: sem DOM completo, sem guia
+  alvo.classList.add('vis-guia');
+  const m=document.createElement('span');m.className='vis-mao';m.setAttribute('aria-hidden','true');
+  m.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--ar)"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.9-2.5L3.8 14.8a1.5 1.5 0 0 1 2.3-1.9L9 15.5"/></svg>';
+  alvo.appendChild(m);_vis.guia=m;
+}
+function _visGuiaFim(){
+  if(!_vis||!_vis.guia)return;
+  const a=_vis.guia.parentNode;if(a&&a.classList)a.classList.remove('vis-guia');
+  if(_vis.guia.remove)_vis.guia.remove();
+  _vis.guia=null;
+  try{localStorage.setItem('ctsp_mapa_guia','1');}catch(e){}
+}
 function _mapaTopo(){
   const el=document.getElementById('vis-topo');if(!el||!_vis)return;
   const comp=_vis.modo==='completar';
@@ -13667,6 +13732,7 @@ function _mapaAval(){
 function _mapaModo(modo){
   if(!_vis||_vis.tipo!=='mapa'||!_vis.lista)return;
   _vis.modo=modo;_vis.fila=[];_vis.avaliados=new Set();_vis.ok=0;_vis.tocou=false;
+  _mapaLimparMarcas();
   _vis.aberto=new Set(['0']);   // volta ao estado de abertura: raiz e ramos de 1º nível
   _visAplicarLayout();_visAjustarTela(true);
   _mapaTopo();_mapaAval();
@@ -13678,9 +13744,24 @@ function _mapaAoAbrir(id){
   if(_vis.modo!=='completar'||!_vis.ramos.includes(id)||_vis.avaliados.has(id)||_vis.fila.includes(id))return;
   _vis.fila.push(id);_mapaAval();
 }
+// b299 v1.431: Completar com cor E sinal (nunca so cor): lembrou = verde + "✓"; nao lembrou = ambar + "↻" (rever).
+function _mapaMarcarRamo(id,lembrou){
+  const m=_vis&&_vis.lista&&_vis.lista.find(x=>x.id===id),el=m&&m.el;if(!el||!el.classList)return;
+  el.classList.remove('vis-no--ok','vis-no--rev');el.classList.add(lembrou?'vis-no--ok':'vis-no--rev');
+  let st=el.querySelector&&el.querySelector('.vis-no-st');
+  if(!st){st=document.createElement('span');st.className='vis-no-st';st.setAttribute('aria-hidden','true');el.insertBefore(st,el.querySelector('.vis-no-n'));}
+  st.textContent=lembrou?'✓':'↻';
+  el.setAttribute('aria-label',(m.titulo||'')+(lembrou?'. Lembrei':'. Rever'));
+}
+function _mapaLimparMarcas(){
+  if(!_vis||!_vis.lista)return;
+  _vis.lista.forEach(m=>{const el=m.el;if(!el||!el.classList)return;el.classList.remove('vis-no--ok','vis-no--rev');el.removeAttribute('aria-label');const st=el.querySelector&&el.querySelector('.vis-no-st');if(st&&st.remove)st.remove();});
+}
 function _mapaAvaliar(lembrou){
   if(!_vis||_vis.modo!=='completar'||!_vis.fila.length)return;
-  _vis.avaliados.add(_vis.fila.shift());
+  const idAv=_vis.fila.shift();
+  _vis.avaliados.add(idAv);
+  _mapaMarcarRamo(idAv,lembrou);
   if(lembrou){_vis.ok++;_infoRegistrarLembrei();}
   _mapaAval();
   _mapaFoco('#vis-aval .vis-btn--pri');
@@ -13725,6 +13806,7 @@ function _vivaCartao(){
   const eraOculto=el.hidden;
   if(!v.on||!no||!p){el.hidden=true;el.innerHTML='';if(!eraOculto)_vivaRefit();return;}
   const fs=(Array.isArray(no.filhos)?no.filhos:[]).map(f=>String(f&&f.titulo||'')).filter(Boolean),max=6;
+  const kr=_visRamoIdx('0.'+v.ramo);if(kr){el.style.setProperty('--ar','var(--rm'+kr+')');el.style.setProperty('--ar-txt','var(--rm'+kr+'-t)');}
   el.innerHTML='<div class="vis-viva-k">Agora na aula · capítulo '+(v.cap+1)+' de '+p.caps.length+'</div>'+
     '<div class="vis-viva-t">'+sanitize(String(no.titulo||''))+'</div>'+
     (fs.length?'<ul class="vis-viva-l">'+fs.slice(0,max).map(x=>'<li>'+sanitize(x)+'</li>').join('')+(fs.length>max?'<li class="vis-viva-mais">e mais '+(fs.length-max)+'</li>':'')+'</ul>':'')+
