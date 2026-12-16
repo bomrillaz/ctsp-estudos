@@ -1477,6 +1477,39 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-ic svg{width:24px;height:24px;}
 .aula-vis-tx{flex:1;min-width:0;}
 /* b299 v1.430 N1: pastilhas de formato no item e tiles grandes na tela da aula. Pastilha apagada = formato inexistente. */
+/* b301 N2: painel de comando das Aulas. Celular: grade 2x? de areas (cor da area); a area aberta ganha a faixa de azulejos embaixo (dense: a vizinha preenche o buraco). Desktop >=768: segue o mestre-detalhe do B57. */
+.area-cod{font-family:var(--font-display);font-weight:800;letter-spacing:.04em;color:var(--ar-t,var(--text2));margin-right:4px;}
+.aula-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.aula-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:88px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--ar,var(--line-soft));background:var(--ar-bg,var(--surface));color:var(--text);font:inherit;cursor:pointer;transition:transform .15s var(--ease-out);}
+.aula-tile:active{transform:scale(.97);}
+.aula-tile:focus-visible{outline:2px solid var(--ar,var(--text));outline-offset:2px;}
+.aula-tile-cod{font-family:var(--font-display);font-size:20px;font-weight:800;line-height:1;color:var(--ar-t,var(--text));}
+.aula-tile-nome{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.aula-tile-fmts{margin-top:auto;display:flex;gap:6px;font-size:12px;color:var(--text3);}
+.aula-tile-fmts svg{width:16px;height:16px;display:block;}
+.aula-tile--off{border-style:dashed;border-color:var(--line-soft);background:transparent;opacity:.5;cursor:default;}
+.aula-tile--off:active{transform:none;}
+.aula-area--off .area-row{opacity:.5;cursor:default;}
+.aula-area--off .area-row:active{transform:none;}
+.aula-folha-sub{font-size:12.5px;color:var(--text2);margin:-2px 6px 10px;}
+.folha-fmts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}
+.folha-fmt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--fc);background:var(--fc-bg);color:var(--fc-t);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.folha-fmt svg{width:26px;height:26px;}
+.folha-fmt small{font-size:12px;font-weight:600;opacity:.85;}
+.folha-fmt:disabled{border-style:dashed;--fc:var(--text3);--fc-t:var(--text3);--fc-bg:transparent;opacity:.4;cursor:default;}
+.folha-fmt:focus-visible{outline:2px solid var(--fc);outline-offset:2px;}
+.aula-folha-corpo .rede-topico{margin:0;}
+@media (max-width:767px){
+  .aulas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:10px;}
+  .aulas-list>.quiz-area-row{display:contents;}
+  .aulas-list .area-row{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:116px;background:var(--ar-bg,var(--surface));border:1.5px solid var(--ar,var(--line-soft));margin-bottom:0;}
+  .aulas-list .area-row-name{font-size:13px;line-height:1.25;}
+  .aulas-list .area-row-info{flex:none;width:100%;}
+  .aulas-list .area-row .pg-area-chev{position:absolute;top:12px;right:12px;margin:0;}
+  .aulas-list .area-row{position:relative;}
+  .aulas-list .pg-area-row.quiz-area-row.open>.area-row{border-radius:16px;box-shadow:var(--shadow);}
+  .aulas-list .pg-area-row.quiz-area-row>.pg-area-topicos{grid-column:1/-1;border:1px solid var(--line-soft);border-radius:16px;margin-top:0;padding:10px;}
+}
 .fmt-pills{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
 .acao-chip.fmt-pill{flex:none;min-width:52px;min-height:44px;padding:0 12px;border-radius:999px;gap:6px;}
 .fmt-pill--off{--fc:var(--text3);--fc-t:var(--text3);--fc-bg:transparent;border-style:dashed;opacity:.4;cursor:default;}
@@ -3985,6 +4018,16 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="sheet-handle"></div>
       <div class="apl-caps-cab"><div class="sheet-title" id="ajuda-t"></div><button type="button" class="apl-x" data-foco-inicial aria-label="Fechar" onclick="fecharAjuda()">&times;</button></div>
       <p class="ajuda-p" id="ajuda-p"></p>
+    </div>
+  </div>
+
+  <!-- b301 N2: folha de formatos do topico das Aulas (X, Esc via OVERLAYS_ATIVOS, clique fora) -->
+  <div class="sheet-overlay" id="aula-folha-overlay" aria-hidden="true" inert onclick="fecharFolhaAula(event)">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="aula-folha-t" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="apl-caps-cab"><div class="sheet-title" id="aula-folha-t"></div><button type="button" class="apl-x" data-foco-inicial aria-label="Fechar" onclick="fecharFolhaAula()">&times;</button></div>
+      <div class="aula-folha-sub" id="aula-folha-sub"></div>
+      <div class="aula-folha-corpo" id="aula-folha-corpo" onclick="_folhaAulaClique(event)"></div>
     </div>
   </div>
 
@@ -10223,7 +10266,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.433';
+const APP_VERSAO='v1.434';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13237,7 +13280,6 @@ function _hubAulas(){
   const content=document.getElementById('aulas-content');
   if(!content)return;
   content.innerHTML=ajudaBtnLinha(aulasTopicos().some(t=>aulasDados()[t].audio)?'aulas-audio':'aulas-visual','Sobre as aulas')+renderAulaLista();
-  _marcarAulasBaixadas();
 }
 // IndexedDB é assíncrono e navTo/renderAulas são SÍNCRONOS (§3.2 do plano) — o hub
 // renderiza normal e este loop entra por baixo, atualizando cada sub quando a leitura
@@ -13283,32 +13325,64 @@ async function abrirAulaFormato(t,fmt){
   const a=aulasDados()[t].audio;
   if(a&&await _temAudioAulaCache(_chaveAudioAula(t,a.av))&&aulaAtual===t)ouvirAula(t);
 }
+// b301 N2: folha de formatos. Fecha ao tocar em qualquer botao de dentro (delegacao): o clique do botao roda antes, a folha fecha depois.
+function abrirFolhaAula(t){
+  const item=aulasDados()[t],o=document.getElementById('aula-folha-overlay');
+  if(!item||!o||!TOPICOS[t])return;
+  const aInfo=AI[TOPICOS[t].a]||{};
+  document.getElementById('aula-folha-t').textContent=nomeTopico(t);
+  document.getElementById('aula-folha-sub').textContent=TOPICOS[t].a+' · '+(aInfo.nome||'');
+  const fmt=(fn,fmtId,rot,ok,sub)=>`<button type="button" class="folha-fmt acao-chip--${fn}"${ok?` onclick="abrirAulaFormato('${t}','${fmtId}')"`:' disabled'}>${fnIcone(fn)}<span>${rot}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  const min=item.audio&&item.audio.dur?Math.round(item.audio.dur/60)+' min':'';
+  document.getElementById('aula-folha-corpo').innerHTML=
+    '<div class="folha-fmts">'+fmt('aula','audio','Ouvir',!!item.audio,item.audio?min:'sem áudio')+fmt('mapa','mapa','Mapa',!!item.mapa,item.mapa?'':'sem mapa')+fmt('info','info','Infográfico',!!item.info,item.info?'':'sem infográfico')+'</div>'
+    +acoesRedeTopicoHTML(t,'pcr',false)
+    +`<button type="button" class="btn-weak btn-neutral" style="width:100%;margin-top:8px" onclick="abrirAula('${t}')">Abrir a aula completa</button>`;
+  o.classList.add('open');
+  if(item.audio)_temAudioAulaCache(_chaveAudioAula(t,item.audio.av)).then(ok=>{
+    const sm=document.querySelector('#aula-folha-corpo .folha-fmt.acao-chip--aula small');
+    if(ok&&sm&&o.classList.contains('open')&&document.getElementById('aula-folha-t').textContent===nomeTopico(t))sm.textContent=(sm.textContent?sm.textContent+' · ':'')+'baixada';
+  }).catch(()=>{});
+}
+function fecharFolhaAula(e){
+  if(e&&e.target!==e.currentTarget)return;
+  const o=document.getElementById('aula-folha-overlay');
+  if(o)o.classList.remove('open');
+}
+function _folhaAulaClique(e){if(e.target.closest&&e.target.closest('button'))fecharFolhaAula();}
 function renderAulaLista(){
   if(typeof AULAS==='undefined'||AULAS===null)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Não foi possível carregar as aulas.<br><button class="fim-inline-link" onclick="location.reload()">Tentar de novo</button></div>';
   const topicos=aulasTopicos();
   if(!topicos.length)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">As aulas são publicadas tópico a tópico, e ainda não há nenhuma pronta.<br>Enquanto isso, estude pelos resumos (em Mais), pelos cards e pelas questões.</div>';
-  const porArea={};
-  topicos.forEach(t=>{const a=TOPICOS[t].a;(porArea[a]=porArea[a]||[]).push(t);});
+  // b301 N2: as 5 areas SEMPRE aparecem (sem aula = apagada, "em breve"); dentro da area, todo topico do edital vira azulejo (sem aula = apagado).
+  const comAula=new Set(topicos);
   let html='';
-  Object.keys(porArea).sort().forEach(a=>{
+  Object.keys(AI).forEach(a=>{
     const aInfo=AI[a]||{};
-    const icBox=`background:${aInfo.bg};color:${aInfo.txt}`;
-    const tops=porArea[a].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
-    const itens=tops.map(t=>{
-      const item=aulasDados()[t];
-      const pills='<div class="fmt-pills">'+fmtPillHTML('aula',t,'audio','Ouvir a aula',!!item.audio,item.audio&&item.audio.dur?Math.round(item.audio.dur/60)+' min':'')+fmtPillHTML('mapa',t,'mapa','Abrir o mapa mental',!!item.mapa)+fmtPillHTML('info',t,'info','Abrir o infográfico',!!item.info)+'</div>';
-      return itemFolhaHTML({icBox,icon:aInfo.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:'',pillsHTML:pills,onclick:`abrirAula('${t}')`,seta:true,minw0:true,id:'aula-item-'+t});
-    }).join('');
-    html+=`<div class="pg-area-row quiz-area-row" data-area="${a}">
-      <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-        <div class="area-row-icon" style="${icBox}">${aInfo.icon}</div>
+    const todos=Object.keys(TOPICOS).filter(t=>TOPICOS[t].a===a).sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
+    const n=todos.filter(t=>comAula.has(t)).length;
+    const estilo=`--ar:${aInfo.color||'var(--text3)'};--ar-t:${aInfo.txt||'var(--text2)'};--ar-bg:${aInfo.bg||'var(--bg)'}`;
+    const cab=`<div class="area-row-icon" style="background:${aInfo.bg};color:${aInfo.txt}">${aInfo.icon||''}</div>
         <div class="area-row-info">
-          <div class="area-row-name">${a} · ${sanitize(aInfo.nome||'')}</div>
-          <div class="area-row-meta">${tops.length} aula${tops.length!==1?'s':''}</div>
-        </div>
+          <div class="area-row-name"><span class="area-cod">${a}</span> ${sanitize(aInfo.nome||'')}</div>
+          <div class="area-row-meta">${n?n+' aula'+(n!==1?'s':''):'em breve'}</div>
+        </div>`;
+    if(!n){
+      html+=`<div class="pg-area-row quiz-area-row aula-area--off" data-area="${a}" style="${estilo}"><div class="area-row" aria-disabled="true">${cab}</div></div>`;
+      return;
+    }
+    const tiles=todos.map(t=>{
+      if(!comAula.has(t))return `<div class="aula-tile aula-tile--off" aria-disabled="true"><span class="aula-tile-cod">${sanitize(t)}</span><span class="aula-tile-nome">${sanitize(TOPICOS[t].n||'')}</span><span class="aula-tile-fmts">sem aula ainda</span></div>`;
+      const item=aulasDados()[t];
+      const ic=(fn,ok)=>ok?`<span class="acao-chip--${fn}">${fnIcone(fn)}</span>`:'';
+      return `<button type="button" class="aula-tile" id="aula-item-${t}" aria-label="${sanitize(nomeTopico(t))}: abrir formatos" onclick="abrirFolhaAula('${t}')"><span class="aula-tile-cod">${sanitize(t)}</span><span class="aula-tile-nome">${sanitize(TOPICOS[t].n||'')}</span><span class="aula-tile-fmts" aria-hidden="true">${ic('aula',item.audio)}${ic('mapa',item.mapa)}${ic('info',item.info)}</span></button>`;
+    }).join('');
+    html+=`<div class="pg-area-row quiz-area-row" data-area="${a}" style="${estilo}">
+      <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
+        ${cab}
         <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </div>
-      <div class="pg-area-topicos">${itens}</div>
+      <div class="pg-area-topicos"><div class="aula-tiles">${tiles}</div></div>
     </div>`;
   });
   return '<div class="aulas-list">'+html+'<div class="hub-detalhe-vazio">Escolha uma área ao lado para ver os tópicos.</div></div>';
@@ -16571,7 +16645,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Em cada tópico, as pastilhas de ícone abrem o formato direto; a apagada é um formato que ainda não existe. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área, toque no tópico e a folha de formatos abre na mesma tela: Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -18266,6 +18340,7 @@ function fecharAjuda(e){
 }
 const OVERLAYS_ATIVOS=[
   {id:'ajuda-overlay',classe:'open',fechar:el=>fecharAjuda({target:el,currentTarget:el})},
+  {id:'aula-folha-overlay',classe:'open',fechar:el=>fecharFolhaAula({target:el,currentTarget:el})},
   {id:'onboard-gate',classe:'active',fechar:()=>fecharOnboard()},
   {id:'splash-screen',classe:'active',fechar:()=>fecharSplash()},
   {id:'conf-overlay',classe:'show',fechar:()=>_confFechar(null)},
