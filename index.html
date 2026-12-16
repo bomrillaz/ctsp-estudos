@@ -1501,6 +1501,45 @@ button.vis-no{cursor:pointer;}
 /* b295: a pergunta de bolso (z-modal) aparecia por baixo do mapa (z-doc) se o fim do capítulo chegasse com o mapa aberto */
 #pb-overlay{z-index:calc(var(--z-doc) + 1);}   /* sem :has (iOS < 15.4); só a pergunta de bolso usa este id */
 body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden;}   /* b295: classe no body (sem :has, iOS < 15.4) ligada por _mascoteSync() */   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
+/* b298 patente de Prontidão: tokens existentes, sem cor solta; desktop herda o fluxo (card cabe na coluna esquerda) */
+.pat-card{background:linear-gradient(160deg,var(--navy-2),var(--navy-deep));color:var(--w-90);border-radius:16px;padding:14px 14px 12px;margin-top:14px;order:4;box-shadow:var(--shadow);}
+.pat-row{display:flex;gap:12px;align-items:center;}
+.pat-ins,.pat-ov-ins{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:var(--w-08);display:grid;place-items:center;}
+.pat-ins svg{width:36px;height:36px;}
+.pat-txt{flex:1;min-width:0;}
+.pat-k{font-size:var(--fs-mini);letter-spacing:1.2px;text-transform:uppercase;color:var(--w-90);font-weight:600;}
+.pat-n{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1.05;}
+.pat-link{background:none;color:var(--ember);font-size:12px;font-weight:700;padding:10px 6px;min-height:44px;}
+.pat-bar{height:8px;border-radius:99px;background:var(--w-14);margin-top:10px;overflow:hidden;}
+.pat-fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;border-radius:99px;background:var(--ember);transition:transform .5s var(--ease-out);}
+.pat-prox{font-size:12px;color:#E4E7F1;margin-top:6px;}
+.pat-risco{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--em-16);border:1px solid var(--ember);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12px;line-height:1.35;}
+.pat-risco-b{background:var(--ember);color:var(--navy-deep);border-radius:8px;font-size:12px;font-weight:700;padding:8px 12px;min-height:36px;flex-shrink:0;}
+.pat-foot{font-size:var(--fs-mini);color:#B7BED2;margin-top:8px;line-height:1.4;}
+.pat-retro{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:6px 6px 6px 14px;margin-top:10px;order:4;}
+.pat-retro-tx{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--text2);}
+.pat-retro-tx b{font-size:14px;color:var(--text);}
+.pat-retro-ver{background:var(--navy);color:var(--w-90);border-radius:10px;font-size:12px;font-weight:700;padding:10px 16px;min-height:40px;}
+.pat-retro-x{width:40px;height:40px;}
+.pat-ov-box{text-align:center;padding:44px 22px 28px;}
+.pat-ov-ins{width:84px;height:84px;margin:0 auto 10px;background:var(--navy);}
+.pat-ov-ins svg{width:58px;height:58px;}
+.pat-ov-t{font-family:var(--font-display);font-size:28px;color:var(--text);}
+.pat-ov-p{font-size:13.5px;color:var(--text2);margin:6px 0 4px;line-height:1.45;}
+.pat-ov-l{list-style:none;margin:10px 0 14px;padding:0;font-size:14px;color:var(--text);line-height:1.7;}
+.pat-ov-c{width:100%;margin-top:8px;padding:12px;}
+.pg-terr{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow);}
+.pg-terr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.pg-terr-h b{font-family:var(--font-display);font-size:18px;color:var(--text);}
+.pg-terr-h span{font-size:12px;color:var(--text3);}
+.pg-terr-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;}
+.pg-terr-c{display:flex;flex-direction:column;gap:5px;}
+.pg-terr-c i{font-style:normal;font-size:var(--fs-mini);font-weight:700;letter-spacing:.5px;}
+.pg-terr-t{height:26px;min-height:26px;border-radius:6px;background:var(--line-soft);position:relative;overflow:hidden;padding:0;}
+.pg-terr-t::after{content:"";position:absolute;inset:0;background:var(--c);opacity:var(--o,0);transition:opacity .6s var(--ease-out);}
+.pg-terr-t.firme{box-shadow:inset 0 0 0 2px var(--c);}
+@media (prefers-reduced-motion:reduce){.pat-fill,.pg-terr-t::after{transition:none;}}
+@media (min-width:768px){.pg-terr-g{max-width:560px;}.pat-ov-box{border-radius:24px;max-width:420px;}}
 @media (min-width:768px){
   .doc-overlay.vis-overlay{align-items:center;justify-content:center;padding:24px;}
   .vis-painel{max-width:1120px;height:min(88vh,860px);border-radius:20px;overflow:hidden;}
@@ -2706,6 +2745,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         </div>
       </div>
       <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
+      <p class="lp-p">E você acompanha o seu domínio por uma patente de Prontidão, de Soldado a 2º Sargento, que sobe com o que você realmente domina e acompanha se ele cair. É simbólica: não é nota, não tem ranking e não prevê a prova.</p>
     </div>
   </section>
 
@@ -3327,6 +3367,23 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           </div>
           <div class="adapt-btn-arrow">→</div>
         </div>
+        <!-- b298: patente de Prontidão (derivada do domínio, sem percentual) + retrospectiva do mês. Nasce .hidden: sem 20 respostas não aparece. -->
+        <div class="pat-card hidden" id="pat-card">
+          <div class="pat-row">
+            <div class="pat-ins" id="pat-ins"></div>
+            <div class="pat-txt"><div class="pat-k">Sua patente de Prontidão</div><div class="pat-n" id="pat-n"></div></div>
+            <button type="button" class="pat-link" onclick="navTo('progresso')">Ver território</button>
+          </div>
+          <div class="pat-bar" id="pat-bar" role="progressbar" aria-label="Caminho até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pat-fill" id="pat-fill"></div></div>
+          <div class="pat-prox" id="pat-prox"></div>
+          <div class="pat-risco hidden" id="pat-risco" role="status"><span id="pat-risco-t"></span><button type="button" class="pat-risco-b" id="pat-risco-b" onclick="patRevisarRisco()">Revisar</button></div>
+          <div class="pat-foot">Sobe só com domínio real dos tópicos, pesado pela cota do edital. Simbólica: não é nota nem prevê a prova.</div>
+        </div>
+        <div class="pat-retro hidden" id="pat-retro">
+          <div class="pat-retro-tx"><b id="pat-retro-t"></b><span id="pat-retro-s"></span></div>
+          <button type="button" class="pat-retro-ver" onclick="abrirRetroMes()">Ver</button>
+          <button type="button" class="apl-x pat-retro-x" aria-label="Dispensar a retrospectiva do mês" onclick="dispensarRetroMes()">&times;</button>
+        </div>
         <!-- S65: "Seu foco" + "Foco da semana" — agora abaixo de "Estudar agora". -->
         <div id="foco-bloco" class="foco-bloco hidden">
           <div class="foco-bloco-head">
@@ -3702,6 +3759,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             </div>
           </div>
 
+          <!-- b298: território do edital — um quadrado por tópico, mais cheio quanto maior o domínio (cor da área = identidade, não desempenho). -->
+          <div class="pg-terr hidden" id="pg-territorio">
+            <div class="pg-terr-h"><b>Território do edital</b><span id="pg-terr-n"></span></div>
+            <div class="pg-terr-g" id="pg-terr-g"></div>
+          </div>
+
           <!-- PLACAR + SUBLINE — abaixo do herói, sem repetir domínio/projeção (D3). -->
           <div class="pg-placar pg-placar-2">
             <div class="pg-kpi"><div class="pg-kpi-v" id="kpi-cobertura">—</div><div class="pg-kpi-l">Cobertura do edital <span class="info-btn" onclick="showInfo('cobertura')" aria-label="O que é cobertura do edital">?</span></div><div class="pg-kpi-acao-slot" id="acao-cobertura"></div></div>
@@ -3818,6 +3881,19 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="sheet-handle"></div>
       <div class="apl-caps-cab"><div class="sheet-title" id="aula-caps-titulo">Capítulos</div><button type="button" class="apl-x" aria-label="Fechar capítulos" onclick="aplFecharCaps()">&times;</button></div>
       <div class="apl-caps-lista" id="aula-caps-lista"></div>
+    </div>
+  </div>
+
+  <!-- b298: promoção de patente e retrospectiva do mês (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync) -->
+  <div class="modal-overlay hidden" id="pat-overlay" role="dialog" aria-modal="true" aria-labelledby="pat-ov-t" onclick="fecharPatente(event)">
+    <div class="modal-box pat-ov-box" onclick="event.stopPropagation()">
+      <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharPatente()">&times;</button>
+      <div class="pat-ov-ins" id="pat-ov-ins"></div>
+      <h2 class="pat-ov-t" id="pat-ov-t"></h2>
+      <p class="pat-ov-p" id="pat-ov-p"></p>
+      <ul class="pat-ov-l" id="pat-ov-l"></ul>
+      <button type="button" class="btn-primary" onclick="patCompartilhar()">Gerar imagem para o story</button>
+      <button type="button" class="btn-weak btn-neutral pat-ov-c" onclick="fecharPatente()">Continuar estudando</button>
     </div>
   </div>
 
@@ -4669,10 +4745,10 @@ function bktMeiaVidaMs(b){
   const dias=Math.min(BKT_MV_TETO_D,Math.max(BKT_MV_PISO_D,BKT_MV_POR_RESP_D*reps));
   return dias*24*60*60*1000;
 }
-function bktPLefetivo(b) {
+function bktPLefetivo(b, agora) {
   if (!b || typeof b.pL !== 'number') return BKT_P.L0;
   if (!b.last || b.pL <= BKT_P.L0) return b.pL;
-  const decorrido = Date.now() - b.last;
+  const decorrido = (typeof agora === 'number' ? agora : Date.now()) - b.last; // b298: `agora` opcional, para projetar o decaimento (patente "em risco")
   if (!(decorrido > 0)) return b.pL;                     // relógio adiantado: ignora
   const fator = Math.pow(0.5, decorrido / bktMeiaVidaMs(b));
   return Math.max(BKT_P.L0, BKT_P.L0 + (b.pL - BKT_P.L0) * fator);
@@ -4828,13 +4904,13 @@ function registrarRespostaAdaptativa(q,acertou,reexposicao){
 }
 
 // ── F2.1 Perfil de domínio por tópico ──
-function perfilTopicos(){
+function perfilTopicos(agora){
   const cont={};
   Object.values(allQuestoes).forEach(q=>{if(q.topico)cont[q.topico]=(cont[q.topico]||0)+1;});
   return Object.keys(TOPICOS).map(t=>{
     const b=userStats.bkt&&userStats.bkt[t];
     // pL já com decaimento temporal (S52) — todo consumidor de perfil herda isso.
-    return{t,nome:TOPICOS[t].n,area:TOPICOS[t].a,pL:b?bktPLefetivo(b):BKT_P.L0,n:b?b.n:0,nQ:cont[t]||0};
+    return{t,nome:TOPICOS[t].n,area:TOPICOS[t].a,pL:b?bktPLefetivo(b,agora):BKT_P.L0,n:b?b.n:0,nQ:cont[t]||0};
   });
 }
 
@@ -5523,6 +5599,245 @@ function renderProntidao(){
     dEl.textContent=!isFinite(dias)?'':dias===0?'É hoje!':dias===1?'Falta 1 dia':'Faltam '+dias+' dias';
   }
 }
+
+// ── b298 PATENTE DE PRONTIDÃO ──
+// Patente = média do domínio BKT por área (dominioAreaBKT, com decaimento) ponderada pela cota do edital
+// (AI[k].n = 14/8/14/12/12). DERIVADA: nada vai ao RTDB. Só dois marcadores locais por uid (maior patente já
+// comemorada, última patente exibida para a histerese, mês da retrospectiva já visto). Perder o localStorage
+// só repete uma comemoração. Não toca BKT, FSRS nem Treino. Sem pontos, prêmio, ranking nem nota.
+// Cortes 40/60/80 do protótipo b289, calibrados em harness_b298_patente (ver relato do bloco).
+// Base: gamificação g 0,25 a 0,49 e automonitoramento d=0,42 em DESEMPENHO (BASE_cientifica_b293): atrelada a
+// domínio, não a tempo de tela; o texto nunca diz que "motiva".
+const PAT_RANKS=[{n:'Soldado',min:0,div:0},{n:'Cabo',min:.40,div:2},{n:'3º Sargento',min:.60,div:3},{n:'2º Sargento',min:.80,div:4}];
+const PAT_HISTERESE=.02, PAT_JANELA_RISCO_D=7, PAT_FIRME=.6;
+const PAT_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+let _patRisco=null,_patStory=null,_patModo=null,_patMesChave=null;
+function patChave(){return 'ctsp_pat_'+(typeof currentUser!=='undefined'&&currentUser?currentUser.uid:'anon');}
+function patLer(){try{const v=JSON.parse(localStorage.getItem(patChave())||'null');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+function patGravar(mud){try{localStorage.setItem(patChave(),JSON.stringify(Object.assign(patLer(),mud)));}catch(e){}}
+function patProntidao(agora){
+  const perfil=perfilTopicos(agora);
+  const nResp=perfil.reduce((s,p)=>s+(p.n||0),0);
+  let soma=0,cota=0;
+  Object.keys(AI).forEach(k=>{soma+=dominioAreaBKT(k,perfil)*AI[k].n;cota+=AI[k].n;});
+  return{p:cota?soma/cota:0,nResp,perfil};
+}
+// Sobe no corte; desce só 2 pp abaixo dele (histerese) para a patente não piscar na fronteira.
+function patIndiceDe(p,atual){
+  let r=0;PAT_RANKS.forEach((k,i)=>{if(p>=k.min)r=i;});
+  if(typeof atual==='number'&&atual>r&&atual<PAT_RANKS.length&&p>=PAT_RANKS[atual].min-PAT_HISTERESE)return atual;
+  return r;
+}
+// "Em risco": a Prontidão daqui a 7 dias, SEM nenhuma revisão, fica abaixo do corte da patente atual.
+// Aponta o tópico que mais pesa na queda (queda de pL × peso do tópico na área × cota da área).
+function patEmRisco(idx,perfilAgora,agora){
+  if(idx<=0)return null;
+  const f=patProntidao(agora+PAT_JANELA_RISCO_D*86400000);
+  if(!(f.p<PAT_RANKS[idx].min))return null;
+  const peso={};
+  Object.keys(AI).forEach(k=>{peso[k]=perfilAgora.filter(x=>x.area===k&&x.nQ>0).reduce((s,x)=>s+x.nQ,0);});
+  let melhor=null;
+  perfilAgora.forEach((x,i)=>{
+    if(!x.nQ||!peso[x.area])return;
+    const queda=(x.pL-f.perfil[i].pL)*x.nQ/peso[x.area]*AI[x.area].n;
+    if(queda>0&&(!melhor||queda>melhor.queda))melhor={topico:x.t,nome:x.nome,queda};
+  });
+  return{topico:melhor?melhor.topico:null,nome:melhor?melhor.nome:'',prevista:f.p};
+}
+function patEstado(agora){
+  agora=typeof agora==='number'?agora:Date.now();
+  const r=patProntidao(agora);
+  if(r.nResp<MIN_RESP_PRONT)return null;   // sem evidência: "ainda medindo", nunca Soldado por falta de dado
+  const idx=patIndiceDe(r.p,patLer().atual);
+  const prox=PAT_RANKS[idx+1]||null;
+  const lo=PAT_RANKS[idx].min,hi=prox?prox.min:1;
+  const frac=prox?Math.min(1,Math.max(0,(r.p-lo)/(hi-lo))):1;
+  return{idx,rank:PAT_RANKS[idx],prox,frac,p:r.p,perfil:r.perfil,total:r.perfil.length,
+    firmes:r.perfil.filter(x=>x.pL>=PAT_FIRME).length,risco:patEmRisco(idx,r.perfil,agora)};
+}
+function patInsignia(div){
+  const st='fill:none;stroke:var(--ember);stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round';
+  if(!div)return '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" style="fill:none;stroke:var(--ember);stroke-width:3"/></svg>';
+  const mid=(8+8+(div-1)*7+8)/2;let p='';
+  for(let i=0;i<div;i++){const y=8+i*7-mid+20;p+='<path d="M8 '+(y+8)+' L20 '+y+' L32 '+(y+8)+'" style="'+st+'"/>';}
+  return '<svg viewBox="0 0 40 40" aria-hidden="true">'+p+'</svg>';
+}
+// Retrospectiva: só volume e constância (history guarda dia, n, c, w; ~60 dias). Sem acerto %, sem nota.
+function patRetroMes(hist,chave){
+  const h=(hist||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===chave&&(e.n||0)>0);
+  return{dias:h.length,questoes:h.reduce((s,e)=>s+(e.n||0),0)};
+}
+function patMesAnterior(hoje){
+  const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
+  return{chave:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),nome:PAT_MESES[d.getMonth()]};
+}
+function renderPatente(){
+  const el=document.getElementById('pat-card'),rt=document.getElementById('pat-retro');
+  if(!el)return;
+  const est=patEstado();
+  if(!est){el.classList.add('hidden');if(rt)rt.classList.add('hidden');_patRisco=null;return;}
+  const st=patLer();
+  patGravar({atual:est.idx});
+  el.classList.remove('hidden');
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  set('pat-n',est.rank.n);
+  set('pat-prox',est.prox?'Próxima: '+est.prox.n:'Patente máxima de Prontidão');
+  const ins=document.getElementById('pat-ins');if(ins)ins.innerHTML=patInsignia(est.rank.div);
+  const fill=document.getElementById('pat-fill');if(fill)fill.style.transform='scaleX('+est.frac.toFixed(3)+')';
+  const bar=document.getElementById('pat-bar');if(bar)bar.setAttribute('aria-valuenow',String(Math.round(est.frac*100)));
+  _patRisco=est.risco;
+  const rk=document.getElementById('pat-risco');
+  if(rk){
+    rk.classList.toggle('hidden',!est.risco);
+    if(est.risco){
+      set('pat-risco-t','Em risco: sem revisão, em '+PAT_JANELA_RISCO_D+' dias a patente pode voltar para '+PAT_RANKS[est.idx-1].n+'.'+(est.risco.nome?' O que mais pesa: '+est.risco.nome+'.':''));
+      const b=document.getElementById('pat-risco-b');if(b)b.classList.toggle('hidden',!est.risco.topico);
+    }
+  }
+  // retrospectiva do mês anterior: primeiros 7 dias do mês, uma vez
+  const hoje=new Date(),ma=patMesAnterior(hoje),ret=patRetroMes(userStats.history,ma.chave);
+  const mostraRetro=hoje.getDate()<=7&&ret.dias>0&&st.mesVisto!==ma.chave;
+  if(rt){
+    rt.classList.toggle('hidden',!mostraRetro);
+    if(mostraRetro){set('pat-retro-t','Seu mês de '+ma.nome);set('pat-retro-s',ret.dias+(ret.dias===1?' dia estudado':' dias estudados')+' · '+ret.questoes+' questões');}
+  }
+  // promoção: só no Início, fora de sessão/modal; baseline silencioso na 1ª vez; uma vez por patente
+  if(typeof st.max!=='number'){patGravar({max:est.idx});return;}
+  if(est.idx>st.max){
+    const ini=document.getElementById('screen-inicio');
+    if(ini&&ini.classList.contains('active')&&!sessaoEstudoAberta()&&!usuarioOcupado()){patGravar({max:est.idx});abrirPatente('promocao',est);}
+  }
+}
+function patRevisarRisco(){if(_patRisco&&_patRisco.topico)abrirIntro('topico',_patRisco.topico);}
+function renderTerritorio(){
+  const el=document.getElementById('pg-territorio');
+  if(!el)return;
+  const est=patEstado();
+  if(!est){el.classList.add('hidden');return;}
+  el.classList.remove('hidden');
+  const g=document.getElementById('pg-terr-g');
+  if(g)g.innerHTML=Object.keys(AI).map(k=>{
+    const tops=est.perfil.filter(x=>x.area===k);
+    return '<div class="pg-terr-c"><i style="color:'+AI[k].txt+'">'+k+'</i>'+tops.map(x=>{
+      const firme=x.pL>=PAT_FIRME,rot=x.nome+(firme?', firme':', a firmar');
+      return '<button type="button" class="pg-terr-t'+(firme?' firme':'')+'" style="--c:'+AI[k].color+';--o:'+(.15+Math.min(1,Math.max(0,x.pL))*.85).toFixed(2)+'" title="'+sanitize(rot)+'" aria-label="'+sanitize(x.t+' '+rot)+'" data-t="'+sanitize(x.t)+'" onclick="abrirIntro(\'topico\',this.dataset.t)"></button>';
+    }).join('')+'</div>';
+  }).join('');
+  const n=document.getElementById('pg-terr-n');if(n)n.textContent=est.firmes+' de '+est.total+' tópicos firmes';
+}
+// Overlay: promoção e retrospectiva do mês. Fecha por X, Esc (FECHAR_MODAL) e clique fora; _histSync devolve o Voltar.
+function abrirRetroMes(){
+  const est=patEstado();if(!est)return;
+  const ma=patMesAnterior(new Date()),ret=patRetroMes(userStats.history,ma.chave);
+  abrirPatente('mes',est,{mes:ma,ret});
+}
+function dispensarRetroMes(){
+  patGravar({mesVisto:patMesAnterior(new Date()).chave});
+  const rt=document.getElementById('pat-retro');if(rt)rt.classList.add('hidden');
+}
+function abrirPatente(modo,est,extra){
+  const ov=document.getElementById('pat-overlay');
+  if(!ov)return;
+  _patModo=modo;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const firmesTxt=est.firmes+' de '+est.total+' tópicos do edital firmes';
+  let linhas=[];
+  if(modo==='mes'){
+    _patMesChave=extra.mes.chave;
+    linhas=[extra.ret.dias+(extra.ret.dias===1?' dia estudado':' dias estudados'),extra.ret.questoes+' questões respondidas',firmesTxt];
+    set('pat-ov-t','Seu mês de '+extra.mes.nome);
+    set('pat-ov-p','Hoje você está de '+est.rank.n+' de Prontidão.');
+    _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:'Meu mês de '+extra.mes.nome,div:est.rank.div,linhas:linhas.concat(['Patente: '+est.rank.n])};
+  }else{
+    linhas=[firmesTxt];
+    set('pat-ov-t','Promovido a '+est.rank.n);
+    set('pat-ov-p','Seu domínio dos tópicos, pesado pela cota do edital, chegou a esta patente. Se o domínio cair, a patente acompanha.');
+    _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:est.rank.n+' de Prontidão',div:est.rank.div,linhas};
+  }
+  const l=document.getElementById('pat-ov-l');if(l)l.innerHTML=linhas.map(s=>'<li>'+sanitize(s)+'</li>').join('');
+  const ins=document.getElementById('pat-ov-ins');if(ins)ins.innerHTML=patInsignia(est.rank.div);
+  ov.classList.remove('hidden');
+  patPreparar();
+  _histSync();
+}
+function fecharPatente(e){
+  if(e&&e.target!==e.currentTarget)return;
+  const ov=document.getElementById('pat-overlay');
+  if(!ov||ov.classList.contains('hidden'))return;
+  ov.classList.add('hidden');
+  if(_patModo==='mes'&&_patMesChave)patGravar({mesVisto:_patMesChave});
+  _patModo=null;
+  _histSync();
+  try{renderPatente();}catch(err){}
+}
+// Imagem do story: desenhada no aparelho (canvas 1080x1920); nada sai dele até o usuário compartilhar.
+function patDesenharInsigniaCanvas(g,cx,cy,div){
+  const S=10;
+  g.strokeStyle='#FFB26B';g.lineWidth=22;g.lineCap='round';g.lineJoin='round';
+  g.beginPath();
+  if(!div){g.arc(cx,cy,70,0,Math.PI*2);g.stroke();return;}
+  const mid=(8+8+(div-1)*7+8)/2;
+  for(let i=0;i<div;i++){const y=8+i*7;
+    g.moveTo(cx+(8-20)*S,cy+(y+8-mid)*S);g.lineTo(cx,cy+(y-mid)*S);g.lineTo(cx+(32-20)*S,cy+(y+8-mid)*S);}
+  g.stroke();
+}
+function patDesenharStory(g,W,H,d){
+  const gr=g.createLinearGradient(0,0,W*.35,H);
+  gr.addColorStop(0,'#1B2A55');gr.addColorStop(.6,'#0B1430');gr.addColorStop(1,'#3A1712');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.textAlign='center';g.textBaseline='alphabetic';
+  g.fillStyle='#A7AEC5';g.font="600 46px 'Barlow Condensed',sans-serif";g.fillText(d.kicker,W/2,260);
+  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(W/2-170,420,340,340);
+  patDesenharInsigniaCanvas(g,W/2,590,d.div);
+  let px=130;g.fillStyle='#FFFFFF';
+  do{g.font='700 '+px+"px 'Barlow Condensed',sans-serif";px-=6;}while(g.measureText(d.titulo).width>W-160&&px>40);
+  g.fillText(d.titulo,W/2,960);
+  g.fillStyle='#C9CEDF';g.font="500 54px 'Barlow Condensed',sans-serif";
+  d.linhas.forEach((s,i)=>g.fillText(s,W/2,1070+i*86));
+  g.fillStyle='#8E97B5';g.font="500 38px 'Barlow Condensed',sans-serif";
+  g.fillText('Patente simbólica de domínio. Não é nota.',W/2,H-300);
+  g.fillStyle='#FFB26B';g.font="600 46px 'Barlow Condensed',sans-serif";
+  g.fillText('bomrillaz.github.io/ctsp-estudos',W/2,H-210);
+}
+// O arquivo é gerado ao ABRIR o overlay: o iOS só deixa chamar navigator.share dentro do gesto, e o canvas/fonte são assíncronos.
+let _patBlob=null,_patArq=null,_patPrep=null;
+function patPreparar(){
+  _patBlob=null;_patArq=null;
+  const d=_patStory;
+  if(!d)return;
+  _patPrep=(async()=>{
+    try{await document.fonts.load("700 80px 'Barlow Condensed'");}catch(e){}
+    const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;
+    patDesenharStory(cv.getContext('2d'),1080,1920,d);
+    const blob=await new Promise(r=>{try{cv.toBlob(r,'image/png');}catch(e){r(null);}});
+    if(d!==_patStory||!blob)return;   // overlay já fechou/trocou
+    _patBlob=blob;
+    try{_patArq=new File([blob],'prontidao.png',{type:'image/png'});}catch(e){_patArq=null;}
+  })().catch(()=>{});
+}
+function patBaixar(blob){
+  // Sem compartilhar arquivo (PC, iOS antigo): baixa o PNG.
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='prontidao.png';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  showToast('Imagem salva. Poste no seu story.');
+}
+// SÍNCRONA até o navigator.share: nada de await antes dele (perderia o gesto no iPhone).
+function patCompartilhar(){
+  const blob=_patBlob,arq=_patArq;
+  if(!blob){   // ainda gerando (toque muito rápido): espera e baixa
+    (_patPrep||Promise.resolve()).then(()=>{if(_patBlob)patBaixar(_patBlob);else showToast('Não deu para gerar a imagem neste aparelho.');});
+    return;
+  }
+  let pode=false;
+  try{pode=!!(arq&&navigator.canShare&&navigator.canShare({files:[arq]}));}catch(e){}
+  if(pode){
+    navigator.share({files:[arq]}).catch(e=>{if(!e||e.name!=='AbortError')patBaixar(blob);});
+    return;
+  }
+  patBaixar(blob);
+}
+// ── fim b298 PATENTE ──
 
 // F2a: a projeção por área (em pontos da cota, "estudar mais AT4 não aumenta o teto de
 // AT4") e a navegação até uma área saíram daqui — viraram o painel Nível 2 do
@@ -9761,7 +10076,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.420';
+const APP_VERSAO='v1.421';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10302,6 +10617,7 @@ function renderDashboard(){
   // (A5, bloco 53: o card "Modo Erro" saiu do Quiz — já vive na home/fila de foco, bloco 34)
   updateBadges();
   renderDominio();
+  try{renderPatente();renderTerritorio();}catch(e){console.warn('patente',e);} // b298: isolada, não derruba o painel
   renderObjetivoSemana();
   renderLegendaProgresso();
 }
@@ -13983,6 +14299,8 @@ function _histAbertos(){
   const r=document.getElementById('apl'),v=document.getElementById('aula-vis');
   if(_pa&&r&&r.classList.contains('apl--cheio'))a.push('apl');
   if(v&&v.classList.contains('open'))a.push('vis');
+  const po=document.getElementById('pat-overlay');
+  if(po&&!po.classList.contains('hidden'))a.push('pat');   // b298: promoção/retrospectiva da patente
   return a;
 }
 function _histSync(){
@@ -13998,6 +14316,8 @@ window.addEventListener('popstate',()=>{
   if(_hNiv<=0)return;
   _hNiv--;   // o navegador já consumiu a entrada: fecha o overlay de cima sem devolver outra
   if(typeof _pb!=='undefined'&&_pb){fecharPergunta();_histSync();return;}   // pergunta de bolso por cima: fecha ela (sem gravar) e devolve a entrada do overlay de baixo
+  const po=document.getElementById('pat-overlay');
+  if(po&&!po.classList.contains('hidden')){fecharPatente();return;}   // b298
   const v=document.getElementById('aula-vis');
   if(v&&v.classList.contains('open'))fecharVisualizador();
   else aplCheio(false);
@@ -15870,6 +16190,8 @@ const TOUR_PASSOS=[
   // Dois blocos SEPARADOS de proposito: cada um nasce vazio por conta propria
   // ("Seu foco" nasce .hidden, "Foco da semana" nasce sem HTML) e um titulo que
   // anunciasse os dois mentiria quando so um aparecesse.
+  {tela:'inicio',sel:'#pat-card',titulo:'Sua patente de Prontidão',
+   texto:'De Soldado a 2º Sargento, conforme o seu domínio dos tópicos, pesado pela cota do edital. É simbólica: não é nota e não prevê a prova. Se ela estiver perto de cair, o app avisa e mostra o tópico para revisar.'},
   {tela:'inicio',sel:'#foco-bloco',titulo:'Seu foco',
    texto:'Quando um tópico fica para trás, ele aparece aqui com resumo, flashcards e questões numa lista só. Você roda tudo em sequência, sem voltar ao painel entre um item e outro.'},
   {tela:'inicio',sel:'#dash-objetivo',titulo:'Foco da semana',
@@ -16612,6 +16934,8 @@ const DOCS={
     <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
+    <h3>O que é a patente de Prontidão?</h3>
+    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. Você pode gerar uma imagem da promoção ou do seu mês para compartilhar; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
     <h3>Existe um teste de questões sem criar conta?</h3>
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões.</p>
     <h3>Como funciona o teste grátis?</h3>
@@ -17654,7 +17978,7 @@ document.addEventListener('keydown',e=>{
   if(!overlay)return;
   const cfg=OVERLAYS_ATIVOS.find(o=>o.id===overlay.id);
   if(cfg){cfg.fechar(overlay);return;}
-  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm};
+  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente};
   if(FECHAR_MODAL[overlay.id])FECHAR_MODAL[overlay.id]({target:overlay,currentTarget:overlay});
 });
 
