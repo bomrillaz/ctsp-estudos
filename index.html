@@ -1383,6 +1383,16 @@ body.apl-trava{overflow:hidden;}
 .apl-cap-tm{font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text3);}
 .apl-cap-parte{padding:14px 12px 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);}
 .apl-cap-parte:first-child{padding-top:4px;}
+/* b299 item 9c: modo viatura. So apresentacao + comportamento do player: botoes maiores, sem cartao de parte, pergunta de bolso guardada. */
+.apl--viatura .apl-ctl{gap:20px;flex-wrap:wrap;}
+@media (max-width:480px){.apl--viatura .apl-ctl{gap:10px;}.apl--viatura .apl-btn{width:64px;height:64px;}.apl--viatura .apl-play{width:92px;height:92px;}}
+.apl--viatura .apl-btn{width:76px;height:76px;}
+.apl--viatura .apl-play{width:104px;height:104px;}
+.apl--viatura .apl-play .apl-ic{width:46px;height:46px;}
+.apl--viatura .apl-pulo-n{font-size:12px;}
+.apl--viatura .apl-seek{height:64px;}
+.apl--viatura .apl-chip{min-height:56px;font-size:15px;padding:10px 20px;}
+.apl-chip[aria-pressed="true"]{background:var(--apl-fg);color:var(--navy-deep);}
 /* b280: cartao de fim de parte. Ocupa a area da letra (ou "sec" sem texto) enquanto aberto; a letra some so enquanto ele esta la. */
 .apl-parte{grid-area:letra;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px;border-radius:18px;background:var(--apl-vidro);border:1px solid var(--w-14);text-align:center;}
 .apl--parte .apl-letra{display:none;}
@@ -10124,7 +10134,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.426';
+const APP_VERSAO='v1.427';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13955,7 +13965,7 @@ function _playerAulaHTML(t){
       <button type="button" class="apl-btn" aria-label="Avançar ${AULA_PULO} segundos" onclick="aplPular(${AULA_PULO})">${_APL_IC.avanca}<span class="apl-pulo-n" aria-hidden="true">${AULA_PULO}</span></button>
       <button type="button" class="apl-btn apl-oculto" id="apl-caps-btn" aria-label="Capítulos" aria-haspopup="dialog" onclick="aplAbrirCaps()">${_APL_IC.lista}</button>
     </div>
-    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button></div>
+    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="viaturaResponder()" hidden></button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
     <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}</div>
     <div class="apl-parte" id="apl-parte" hidden>
@@ -13980,6 +13990,7 @@ function _aplIniciar(t){
   ['wheel','touchmove'].forEach(ev=>L.addEventListener(ev,()=>{if(_pa)_pa.rolarEm=Date.now();},{passive:true}));
   _aplicarVelAula(_aulaVelSalva());
   _aplTextoAplicar();
+  _viaturaAtualizar();
   _aplCapa();
   _aplEstado();
   _aplMSHandlers();
@@ -14148,7 +14159,7 @@ function _aplParteVerificar(t){
     if(t<fim-APL_FIM_PARTE-0.5||t>fim+0.5)_aplCartaoFechar();   // o aluno foi para outro ponto: cartão não faz mais sentido
     return;
   }
-  if(p.a.paused||p.a.seeking)return;
+  if(p.a.paused||p.a.seeking||viaturaLigada())return;   // b299: no modo viatura o cartao "Fim da parte" (que pausa e pede toque) nao abre
   for(let k=0;k<ps.length-1;k++){
     const lim=ps[k+1]-APL_FIM_PARTE;
     if(ant<lim&&t>=lim){
@@ -14205,6 +14216,42 @@ function _aplCartaoFechar(){
 // O último capítulo fecha no `ended`. Sem questão no tópico, sem nivelamento feito ou sem dados carregados: nada aparece.
 var _pb=null;               // {q,g,resp,tocava,t}
 var _pbVistas=new Set();    // ids já mostrados nesta sessão do app (não repete, respondida ou pulada)
+// b299 item 9c MODO VIATURA (Aulas em deslocamento). Base (BASE_cientifica_b293 c): ouvir vs ler sem diferenca confiavel na compreensao
+// literal (Clinton-Lisell 2022, g=0,07), por isso so o conteudo da aula; pergunta/tarefa de inferencia fica FORA do modo. O modo nao
+// pede toque: nao abre cartao de fim de parte (continua sozinho) nem pausa para a pergunta de bolso: a questao e GUARDADA (so o id, em
+// localStorage por uid, nada no RTDB) e responde-se depois, por escolha, em praticarIds. Guardar nao registra nada (nao responder nao
+// e errar). Sem texto sobre seguranca ou transito: o CTB nao foi conferido na fonte. Preferencia so deste aparelho.
+function viaturaLigada(){try{return localStorage.getItem('ctsp_viatura')==='1';}catch(e){return false;}}
+function _vtChave(){return 'ctsp_viatura_q_'+((typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'');}
+function _vtLer(){try{const a=JSON.parse(localStorage.getItem(_vtChave())||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}}
+function _vtGravar(a){try{localStorage.setItem(_vtChave(),JSON.stringify(a.slice(-30)));}catch(e){}}
+function viaturaGuardar(id){const a=_vtLer();if(id&&!a.includes(id)){a.push(id);_vtGravar(a);}}
+// Guardadas ainda validas: existem no banco e NAO foram respondidas hoje (mesma regra de _pbBloqueadas / semRespondidasHoje).
+function viaturaGuardadas(){
+  const livres=new Set(semRespondidasHoje(Object.values(allQuestoes||{})).map(q=>q.id));
+  return _vtLer().filter(id=>allQuestoes&&allQuestoes[id]&&livres.has(id));
+}
+function _viaturaAtualizar(){try{_viaturaAtualizar0();}catch(e){}}   // recurso opcional: nunca derruba o player
+function _viaturaAtualizar0(){
+  const on=viaturaLigada(),r=document.getElementById('apl');
+  if(r)r.classList.toggle('apl--viatura',on);
+  const b=document.getElementById('apl-vt-btn');
+  if(b){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Modo viatura: ligado':'Modo viatura';}
+  const q=document.getElementById('apl-vt-q'),n=viaturaGuardadas().length;
+  if(q){q.hidden=!n;q.textContent=n?('Responder '+n+' pergunta'+(n!==1?'s':'')+' guardada'+(n!==1?'s':'')):'';}
+}
+function alternarViatura(){
+  try{localStorage.setItem('ctsp_viatura',viaturaLigada()?'0':'1');}catch(e){}
+  if(_pa&&_pa.cartao>=0)_aplCartaoFechar();   // ligar com o cartao de parte aberto: segue a aula
+  _viaturaAtualizar();
+  if(viaturaLigada()&&_pa&&_pa.a&&_pa.a.paused&&!_pa.a.ended){const r=_pa.a.play();if(r&&r.catch)r.catch(()=>{});}
+}
+function viaturaResponder(){
+  const ids=viaturaGuardadas();
+  if(!ids.length){showToast('Nenhuma pergunta guardada.');_viaturaAtualizar();return;}
+  _vtGravar([]);   // vai responder agora: sai da lista (nao responder depois nao e errar)
+  praticarIds(ids,'Perguntas guardadas');
+}
 function _pbLimites(m){
   const caps=m.caps||[],falas=m.falas||[],r=[];
   for(let i=0;i+1<caps.length;i++){
@@ -14223,6 +14270,7 @@ function _pbBloqueadas(){
   const s=new Set(),add=q=>{if(q&&q.id)s.add(q.id);};
   if(_treinoAula&&Array.isArray(_treinoAula.fila))_treinoAula.fila.forEach(add);
   if(Array.isArray(quizQueue))for(let i=Math.max(0,quizIdx|0);i<quizQueue.length;i++)add(quizQueue[i]);
+  _vtLer().forEach(id=>s.add(id));   // b299: ja guardada pelo modo viatura nao e oferecida de novo
   const f=(userStats&&userStats.questoesFSRS)||{},hoje=diaLocal();
   for(const id in f){const l=f[id]&&f[id].last;if(l&&diaLocal(new Date(l))===hoje)s.add(id);}
   return s;
@@ -14258,6 +14306,7 @@ function _pbAbrir(i){
   const q=_pbEscolher(p.t);
   if(!q)return;
   _pbVistas.add(q.id);
+  if(viaturaLigada()){viaturaGuardar(q.id);_viaturaAtualizar();return;}   // b299: guardada para depois; o audio nao para
   const ordem=ordemEmbaralhada(q);
   _pb={q,g:ordem.indexOf(q.g),resp:null,tocava:!p.a.paused&&!p.a.ended,t:p.t};
   p.a.pause();
@@ -16352,7 +16401,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -17071,6 +17120,8 @@ const DOCS={
     <p>Uma falta isolada não zera a sequência: se você estudou nos dois dias antes e pulou só um, ela continua quando você voltar. Duas faltas seguidas recomeçam a contagem. A sequência é só um indicador de presença; o que mostra seu preparo é o domínio por tópico.</p>
     <h3>Para que servem “Sei”, “Acho” e “Chutei”?</h3>
     <p>Na questão, antes de responder, você pode marcar o quanto tem de certeza. É opcional e dá para ocultar em Configurações. Depois da resposta, o app mostra como sua certeza se compara ao resultado, e o erro em que você marcou “Sei” passa na frente na fila de revisão. Isso mostra onde você erra com certeza; não prevê a prova nem muda o cálculo do seu domínio.</p>
+    <h3>O que é o Modo viatura?</h3>
+    <p>É um botão no player das Aulas. Ligado, os botões ficam maiores, a aula segue sem parar no fim de cada parte e as perguntas de bolso não interrompem: ficam guardadas, e você responde depois, quando quiser, no botão “Responder perguntas guardadas”. Serve para quem só quer ouvir a aula; o app não sabe o que você está fazendo no momento.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
