@@ -1607,7 +1607,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-prox{font-size:12px;color:#E4E7F1;margin-top:6px;}
 .pat-risco{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--em-16);border:1px solid var(--ember);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12px;line-height:1.35;}
 .pat-risco-b{background:var(--ember);color:var(--navy-deep);border-radius:8px;font-size:12px;font-weight:700;padding:8px 12px;min-height:36px;flex-shrink:0;}
-.pat-card.tem-pat .pat-prox,.pat-card.tem-pat .pat-risco{margin-right:78px;}   /* b299 v1.428: a pose (64px + right 14px) senta na borda de cima do #metas-card e cobria o texto logo acima */
+.pat-card.tem-pat .pat-bar,.pat-card.tem-pat .pat-prox,.pat-card.tem-pat .pat-risco{margin-right:78px;}   /* b299 v1.428: a pose (64px + right 14px) senta na borda de cima do #metas-card e cobria o texto logo acima */
 /* b299 v1.428: "(?)" de ajuda, componente unico. Circulo 20px, alvo de toque 44px (::before). Texto em AJUDA/abrirAjuda; fecha por X, Esc e clique fora. */
 .ajuda-btn{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:700 12px/1 var(--font-display);letter-spacing:0;text-transform:none;vertical-align:middle;margin-left:6px;opacity:.9;cursor:pointer;}
 .ajuda-btn::before{content:'';position:absolute;inset:-12px;}
@@ -10223,7 +10223,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.431';
+const APP_VERSAO='v1.432';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
