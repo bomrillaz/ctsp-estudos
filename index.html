@@ -10104,7 +10104,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.424';
+const APP_VERSAO='v1.425';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10217,14 +10217,24 @@ function _renderStreakDias(){
 }
 // S66: a sequência conta DIAS DE ESTUDO, não logins. No load, só exibe e detecta quebra.
 // O incremento vive em registrarEstudoDia(), chamado pelas atividades reais.
+// b299 item 9b (Lally 2010: faltar uma oportunidade nao afetou materialmente a formacao do habito): UMA falta isolada nao zera a
+// sequencia. Isolada = ontem faltou, mas anteontem (lastStudyDate) E o dia antes dele tem atividade real no history ja gravado:
+// derivada, sem campo novo no RTDB; _mergeStreak/_ladoStreak intocados (a decisao e deterministica a partir de lastStudyDate+history,
+// igual nos dois aparelhos). Duas faltas, ou falta sem 2 dias de estudo antes, zeram como antes. Nunca destacar 'quebrou'.
+function faltaIsolada(last,today){
+  if(!last||diffDias(last,today)!==2)return false;
+  const hist=userStats.history||[];
+  const ativo=h=>((h.n||0)+(h.fc||0)+(h.rs||0))>0;
+  return hist.some(h=>h.date===last&&ativo(h))&&hist.some(h=>h.date&&diffDias(h.date,last)===1&&ativo(h));
+}
 function updateStreak(){
   if(!dataLoaded&&!progressoLocalOk){_renderStreakDias();return;}
   const today=diaLocal();
   const last=userStats.lastStudyDate||'';
   // MOT-16 (b266): data no futuro (relógio adiantado que depois foi corrigido) conta como hoje: a sequência não cai por isso.
   if(last>today){userStats.lastStudyDate=today;saveProg();_renderStreakDias();return;}
-  // Passou mais de 1 dia sem estudar → a sequência quebrou.
-  if(last&&last!==today&&diffDias(last,today)>1&&(userStats.streak||0)>0){
+  // Passou mais de 1 dia sem estudar → zera, salvo falta isolada (b299: 1 falta com 2 dias de estudo antes mantém a sequência).
+  if(last&&last!==today&&diffDias(last,today)>1&&!faltaIsolada(last,today)&&(userStats.streak||0)>0){
     userStats.streak=0;
     saveProg();
   }
@@ -10238,7 +10248,7 @@ function registrarEstudoDia(){
   const last=userStats.lastStudyDate||'';
   if(last>today){userStats.lastStudyDate=today;saveProg();return;}   // MOT-16: data futura conta como hoje (já contou), sequência mantida
   if(last===today)return; // já contou hoje
-  userStats.streak=(last&&diffDias(last,today)===1)?(userStats.streak||0)+1:1;
+  userStats.streak=(last&&(diffDias(last,today)===1||faltaIsolada(last,today)))?(userStats.streak||0)+1:1;
   userStats.lastStudyDate=today;
   saveProg();
   _renderStreakDias();
@@ -16212,7 +16222,7 @@ const TOUR_PASSOS=[
   {tela:'inicio',sel:'#metas-card',titulo:'Sua meta do dia',
    texto:'Todo dia o app monta duas metas para você: questões e flashcards. Bater as duas é o objetivo mínimo do dia; o resto é bônus. Resumo continua disponível pra consulta, sem meta fixa.'},
   {tela:'inicio',casco:true,sel:'#hdr-streak',titulo:'Sequência de dias',
-   texto:'Os quadradinhos mostram os últimos 7 dias. Estudar todo dia, mesmo pouco, rende mais que maratona de fim de semana.'},
+   texto:'Os quadradinhos mostram os últimos 7 dias. Estudar todo dia, mesmo pouco, rende mais que maratona de fim de semana. Uma falta isolada não zera a sequência.'},
   {tela:'inicio',casco:true,sel:'.header-right button[title="Buscar"]',titulo:'Busca',
    texto:'Procure por assunto, questão ou norma em todo o material. Se não lembra onde está o conteúdo, comece por aqui.'},
   {tela:'inicio',casco:true,sel:'.btn-notif',titulo:'Avisos',
@@ -16965,6 +16975,8 @@ const DOCS={
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
     <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
+    <h3>Se eu faltar um dia, perco a sequência?</h3>
+    <p>Uma falta isolada não zera a sequência: se você estudou nos dois dias antes e pulou só um, ela continua quando você voltar. Duas faltas seguidas recomeçam a contagem. A sequência é só um indicador de presença; o que mostra seu preparo é o domínio por tópico.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
