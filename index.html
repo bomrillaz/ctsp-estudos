@@ -537,6 +537,33 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .pending-recap.hidden{display:none;}
 .pending-recap{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--paper-2);color:var(--text);font-size:12.5px;font-weight:700;line-height:1.5;}
 
+/* b297: Teste de Prontidão grátis (pré-login). Overlay próprio sobre .doc-overlay. */
+.lp-btn-teste{display:block;margin:14px 0 0;padding:10px 0;background:none;border:none;color:var(--ember);font-size:13.5px;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;}
+.te-box{max-width:560px;}
+.te-corpo{overflow-y:auto;padding:16px 20px 24px;color:var(--text2);font-size:14px;line-height:1.55;}
+.te-prog{height:4px;background:var(--line-soft);border-radius:2px;margin-bottom:6px;overflow:hidden;}
+.te-prog i{display:block;height:100%;width:0;background:var(--fire-line);transition:width .25s;}
+.te-cont{font-size:12px;color:var(--text3);margin-bottom:12px;}
+.te-enun{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;line-height:1.45;}
+.te-doc{font-size:12px;color:var(--text3);margin-bottom:12px;}
+.te-ops{display:flex;flex-direction:column;gap:8px;}
+.te-op{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text);text-align:left;display:flex;gap:10px;line-height:1.45;cursor:pointer;width:100%;font-family:inherit;}
+.te-op b{flex-shrink:0;color:var(--text3);}
+.te-op.sel{border-color:var(--ember);}
+.te-op.certa{border-color:var(--green);background:var(--ok-14);}
+.te-op.errada{border-color:var(--red);background:var(--er-14);}
+.te-op:disabled{cursor:default;}
+.te-exp{margin-top:12px;padding:12px 14px;background:var(--paper-2);border-radius:10px;font-size:13px;color:var(--text);}
+.te-acoes{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+.te-btn{flex:1;min-width:140px;min-height:44px;padding:12px 16px;border-radius:12px;border:none;font-size:14px;font-weight:800;cursor:pointer;background:var(--ember);color:#1C2233;font-family:inherit;}
+.te-btn.sec{background:var(--paper-2);color:var(--text);}
+.te-btn:disabled{opacity:.45;cursor:default;}
+.te-area{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-soft);color:var(--text);font-size:14px;}
+.te-area b{white-space:nowrap;}
+.te-aviso{margin:14px 0;padding:12px 14px;background:var(--paper-2);border-left:3px solid var(--ember);border-radius:8px;font-size:13px;color:var(--text);}
+.te-erro{padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px;}
+.te-erro p{margin:0 0 4px;}
+
 /* APP SHELL */
 #app{display:none;flex-direction:column;min-height:100vh;min-height:100dvh;}
 #app.active{display:flex;}
@@ -2526,6 +2553,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <button type="button" class="lp-btn-linha" onclick="verLogin('login')">Já tenho conta</button>
       </div>
       <div class="lp-hero-selo">Sem cartão · sem cobrança automática</div>
+      <button type="button" class="lp-btn-teste" onclick="abrirTeste()">Antes, faça o Teste de Prontidão: 12 questões, sem cadastro</button>
     </div>
     <!-- contagem-varia, ver nota em :25 -->
     <div class="lp-hero-fita">
@@ -2579,6 +2607,16 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           </ul>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ── TESTE DE PRONTIDÃO (b297, item 7 da fila): 12 questões fixas no HTML, sem cadastro, nada vai ao banco. ── -->
+  <section class="lp-sec" id="lp-teste">
+    <div class="lp-sec-in">
+      <div class="lp-label">Teste grátis</div>
+      <h2 class="lp-h2">Veja por onde começar, sem criar conta.</h2>
+      <p class="lp-p">São 12 questões do banco, na proporção das cinco áreas do edital, com o comentário de cada uma na hora. Leva uns 6 minutos. É uma amostra: mostra por onde começar, não dá nota e não prevê a prova.</p>
+      <button type="button" class="lp-btn-cta" onclick="abrirTeste()">Fazer o Teste de Prontidão</button>
     </div>
   </section>
 
@@ -3606,8 +3644,9 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p style="color:var(--text2);font-size:12px;margin-top:8px;">Aparece no sino de todo mundo na hora; o push no celular chega em até ~5 min.</p>
         </div>
         <div class="admin-section" id="admin-metricas" role="tabpanel" aria-labelledby="admin-tab-metricas">
-          <button class="btn-config-reset" onclick="loadMetricas()">Atualizar</button>
+          <button class="btn-config-reset" onclick="loadMetricas();loadItem7Admin()">Atualizar</button>
           <div id="admin-metricas-list" style="margin-top:10px;"><p style="color:var(--text2);font-size:13px;">Clique em Atualizar.</p></div>
+          <div id="admin-item7-list" style="margin-top:14px;"></div>
         </div>
       </div>
     </div>
@@ -9515,6 +9554,7 @@ async function loadUserData(){
       let escolhido=reconciliarLoad(remoto,local);   // honra o wipe (reset) além do rev/updatedAt
       userStats=escolhido;
       dataLoaded=true;gravarEspelho(); // S30: leitura confirmada — gravações liberadas
+      try{setTimeout(_item7Pos,900);}catch(e){}   // b297: medicao do item 7, nunca pode derrubar o load
       _meuUltimoRev=userStats.rev||0;  // C1: baseline p/ o listener ignorar o eco do load
       _wipeCards=userStats.wipe||0;    // MOT-10: já vale para um saveCard que caia durante o await dos cards abaixo
       // S47/MOT-03: se o mesclado tem algo que o servidor não tem (trabalho offline do espelho), sobe. Via saveProg, que
@@ -9721,7 +9761,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.419';
+const APP_VERSAO='v1.420';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11215,7 +11255,7 @@ function iniciarDiagnostico(){
   const porArea=3;
   const buckets={};
   Object.keys(AI).forEach(area=>{
-    buckets[area]=shuffle(Object.values(allQuestoes).filter(q=>q.area===area)).slice(0,porArea);
+    buckets[area]=shuffle(Object.values(allQuestoes).filter(q=>q.area===area&&!TESTE_IDS.has(q.id))).slice(0,porArea);   // b297: quem fez o Teste de Prontidão não repete as 12 no Diagnóstico
   });
   // Intercalar: 1 de cada área por rodada, mantendo variedade ao longo do simulado
   const fila=[];
@@ -13594,7 +13634,7 @@ function _aplAtualizar(e){
   const t=p.a.currentTime||0,dur=_aplDur(p);
   // b281: o fim de parte é verificado ANTES da janela: se abrir o cartão, J/barra/marcas abaixo já saem com a parte que acabou (sem reentrar em _aplAtualizar).
   _pbVerificar(t);
-  _aplParteVerificar(t);
+  _aplParteVerificar(t);_usoAulaTick(p,t,dur);
   // Barra e tempos só mudam por segundo (step=1): evita ~12 escritas de DOM/s e anúncio repetido do aria-valuetext.
   const seg=Math.floor(t);
   _aplPartesAbas();
@@ -14693,7 +14733,7 @@ function setAdminTab(t,btn){
 
   document.getElementById('admin-'+t).classList.add('active');
   if(t==='reportes')loadReportes();
-  if(t==='metricas')loadMetricas();
+  if(t==='metricas'){loadMetricas();loadItem7Admin();}
 }
 
 // B99 — qual pessoa está com o painel aberto. Toda ação do admin (aprovar, revogar,
@@ -16386,7 +16426,7 @@ function _textoPedidoExclusao(uid,email,sobrou){
 // b267: texto do alerta final. Diz exatamente o que foi e o que não foi apagado.
 function _msgResultadoExclusao(r){
   if(!r.sobrou.length)return 'Conta excluída. Seus dados foram apagados.';
-  const feito=['progresso','cards','push','cadastro','conta de login'].filter(x=>!r.sobrou.includes(x));
+  const feito=['progresso','cards','push','origem','testeGratis','aulasUso','cadastro','conta de login'].filter(x=>!r.sobrou.includes(x));
   return (feito.length?'Foi apagado: '+feito.join(', ')+'.\n\n':'')
     +'NÃO foi possível apagar: '+r.sobrou.join(', ')+'.\n\n'
     +(r.pedidoRegistrado?'O pedido já foi registrado e será concluído em até 15 dias, como manda a LGPD.'
@@ -16438,7 +16478,7 @@ async function excluirMinhaConta(){
   }
   // Daqui para baixo a identidade está confirmada. Falhas viram aviso, não silêncio.
   const sobrou=[];
-  for(const no of ['progresso','cards','push']){
+  for(const no of ['progresso','cards','push','origem','testeGratis','aulasUso']){
     try{await db.ref(no+'/'+uid).remove();}catch(e){sobrou.push(no);console.warn('exclusao '+no+':',e.message);}
   }
   try{await db.ref('usuarios/'+uid).remove();}
@@ -16572,6 +16612,8 @@ const DOCS={
     <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
+    <h3>Existe um teste de questões sem criar conta?</h3>
+    <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões.</p>
     <h3>Como funciona o teste grátis?</h3>
     <p>São <b>7 dias</b> contados a partir do cadastro, sem cartão. Confirme o e-mail logo, porque a contagem já corre desde o cadastro. Terminado o teste, você escolhe se assina. Se não assinar, o acesso simplesmente para. Não há cobrança automática.</p>
     <h3>O que acontece quando o teste ou o plano acaba?</h3>
@@ -16659,6 +16701,9 @@ const DOCS={
       <li><b>Notificações (opcional):</b> se você ativar os lembretes, é guardado um identificador do aparelho para envio. Desativar remove esse identificador.</li>
       <li><b>Reportes e avisos de pagamento:</b> ao reportar um erro, tocar em "Já paguei" ou pedir exclusão, gravamos seu nome, e-mail, identificador da conta, o texto enviado e um registro técnico: versão do app, tela, tipo de navegador e aparelho (até 120 caracteres) e os últimos erros do aparelho.</li>
       <li><b>Segurança:</b> o acesso é protegido por login com senha e as regras do banco de dados impedem que um usuário comum veja ou altere dados de outra pessoa. O administrador da plataforma consegue ler os cadastros, o progresso de estudo e os reportes, e usa isso só para suporte, conferência de pagamento e acompanhamento do uso do serviço.</li>
+      <li><b>Origem do cadastro (opcional, sem identificar você além da conta):</b> se você chegou por um link com marcação (por exemplo, o link do nosso Instagram), guardamos só o nome dessa marcação (como "ig_bio") e a data, junto à sua conta, para sabermos qual divulgação traz cadastros. Não registramos visitas de quem não criou conta.</li>
+      <li><b>Teste de Prontidão grátis:</b> o teste da página inicial roda só no seu aparelho e não grava nada em nossos servidores. Se você criar a conta neste aparelho, guardamos o seu resultado por área (acertos e total, de uma amostra de 12 questões), junto à conta. Ele não entra no seu Domínio nem na sua revisão espaçada.</li>
+      <li><b>Uso das Aulas:</b> quais aulas você ouviu por 30 segundos ou mais, quantas vezes e até que ponto, para sabermos quais aulas ajudam e quais precisam melhorar. Não é lido pelo motor de estudo.</li>
       <li><b>Não coletamos</b> CPF, endereço, telefone, localização, dados de cartão ou qualquer dado sensível.</li>
     </ul>
 
@@ -16670,6 +16715,7 @@ const DOCS={
       <li><b>Suas preferências:</b> tema claro ou escuro, mascote, estado do menu lateral e do painel de metas, plano escolhido antes de confirmar o cadastro, marcas de tutorial visto e de avisos dispensados e o andamento do dia nas metas.</li>
       <li><b>Cópia local do seu progresso:</b> um espelho das suas respostas e flashcards, para o app abrir rápido e continuar funcionando sem internet.</li>
       <li><b>Conteúdo e áudios no aparelho:</b> depois do login, o banco de questões, flashcards e resumos é guardado no armazenamento do navegador (IndexedDB), para abrir rápido e funcionar offline. Os áudios das Aulas ficam salvos só se você os baixar, e dá para removê-los na própria tela da Aula.</li>
+      <li><b>Origem e teste grátis:</b> a marcação do link (como "ig_bio", por até 30 dias) e as suas respostas do Teste de Prontidão ficam guardadas no armazenamento do navegador até você criar a conta. Não é cookie e não sai do seu aparelho antes do cadastro.</li>
       <li><b>Cache do aplicativo:</b> os arquivos da plataforma ficam guardados no aparelho para que ela abra offline, como todo app instalável.</li>
     </ul>
     <p>Como esses itens são <b>estritamente necessários</b> para o serviço que você contratou, e nenhum deles serve para rastrear ou anunciar, não existe banner de consentimento a aceitar. Sair da conta encerra a sessão; para apagar o conteúdo e os áudios do aparelho, limpe os dados do site nas configurações do navegador ou exclua a conta (isso limpa o aparelho em uso). Nada disso afeta o progresso guardado na nuvem.</p>
@@ -16687,7 +16733,7 @@ const DOCS={
     <p>Apenas com os serviços necessários para a plataforma funcionar, que atuam como operadores: <b>Google Firebase</b> (autenticação, banco de dados, envio do e-mail de confirmação e notificações) e <b>GitHub Pages</b> (hospedagem das páginas). As fontes do site ficam hospedadas na própria plataforma e não são carregadas de servidores de terceiros. Esses serviços podem processar dados em servidores fora do Brasil; a transferência internacional se apoia nas cláusulas contratuais e nas garantias oferecidas por esses fornecedores. Nenhum outro terceiro recebe seus dados, salvo obrigação legal ou ordem judicial.</p>
 
     <h3>5. Por quanto tempo ficam guardados</h3>
-    <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seu cadastro, progresso, flashcards e notificações. Mantemos apenas os reportes e pedidos que você enviou, que não trazem seu progresso, pelo tempo necessário para atender obrigações legais e resolver o suporte. Registros que a lei obriga a manter, se houver, são preservados apenas pelo prazo legal e sem uso para outra finalidade.</p>
+    <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seu cadastro, progresso, flashcards, notificações, origem do cadastro, resultado do teste grátis e uso das Aulas. Mantemos apenas os reportes e pedidos que você enviou, que não trazem seu progresso, pelo tempo necessário para atender obrigações legais e resolver o suporte. Registros que a lei obriga a manter, se houver, são preservados apenas pelo prazo legal e sem uso para outra finalidade.</p>
 
     <h3>6. Seus direitos</h3>
     <p>A LGPD garante a você confirmar a existência do tratamento, acessar seus dados, corrigi-los, pedir anonimização ou eliminação, obter portabilidade, saber com quem foram compartilhados e revogar consentimento. Na prática, dentro do app:</p>
@@ -16736,6 +16782,204 @@ function abrirDoc(tipo){
   document.getElementById('doc-corpo').scrollTop=0;
   box.classList.remove('hidden');
 }
+// ═══════════════════════════════
+// b297 (item 7): Teste de Prontidão grátis, origem ?o= e uso das Aulas.
+// O teste roda no aparelho e NAO grava BKT/FSRS/userStats de ninguem (exposicao, nao evidencia de dominio).
+// As 12 questoes ficam PUBLICAS neste arquivo de proposito (a vitrine e pre-login); o Diagnostico as exclui.
+// ═══════════════════════════════
+const TESTE_GRATIS=[{"id":"a1_03","a":"AT1","e":"Mezanino é considerado 'outro pavimento' quando excede ___ m² OU ___ da área do piso do pavimento.","o":["250 m² / terça parte","150 m² / quinta parte","250 m² / quinta parte","200 m² / terça parte","200 m² / quinta parte"],"g":0,"x":"250 m² OU 1/3 (terça parte) da área do piso.","d":"LC 14.376/2013 art.6º inciso XXII"},{"id":"a3_01","a":"AT3","e":"PCR em lactente com 2 socorristas (ITO 23), proporção CORRETA:","o":["15:1, um comprime, outro ventila.","30:2, os dois em conjunto.","Apenas compressões contínuas sem ventilação.","15:2, um comprime, outro ventila.","30:2, um comprime, outro ventila."],"g":3,"x":"Tabela 2 (P201 item 2, p. 82): lactente 30:2 com 1 socorrista e 15:2 com 2 socorristas ou mais. Criança igual. Adulto 30:2 nos dois casos. Neonato 3:1.","d":"ITO 23 CBMMG (3ª ed./2021), P205 PCR Criança e Lactente"},{"id":"a2_06","a":"AT2","e":"Sobre cuidados para evitar danos às mangueiras, qual alternativa está CORRETA?","o":["Desenrolar periodicamente para evitar ressecamento.","Armazenar em local úmido e exposto ao sol.","Arrastar sobre materiais perfurocortantes ou superfícies quentes.","Deixar veículos passarem por cima, estejam pressurizadas ou não.","Não lavar com água e sabão neutro para garantir integridade."],"g":0,"x":"Desenrolar periodicamente mangueiras pouco usadas evita ressecamento e mantém a flexibilidade.","d":"Manual Combate a Incêndio Urbano CBMMG Cap.3"},{"id":"a4_02","a":"AT4","e":"Sobre a Organização Básica do CBMRS (LC 14.920/2016), qual alternativa está CORRETA?","o":["CBMRS estrutura-se em órgãos de planejamento, organização, direção e controle.","Ao Comando-Geral, órgão de direção geral, compete a administração da Instituição.","Comandante-Geral: indicado pelo Conselho Superior e nomeado pelo Chefe do Executivo.","Subcomandante-Geral: indicado pelo Conselho Superior e nomeado pelo Comandante-Geral.","Ao Gabinete do Comandante-Geral compete a apuração de responsabilidade criminal e disciplinar."],"g":1,"x":"'Ao Comando-Geral, órgão de direção geral do CBMRS, compete a administração da Instituição.'","d":"LC 14.920/2016"},{"id":"a5_08","a":"AT5","e":"Qual órgão define a Certificação Logística das Células da FR² (IT 04.3)?","o":["Academia de Bombeiro Militar (ABM).","Batalhão de Busca e Salvamento (BBS).","Assessoria de Operações e Defesa Civil (AODC).","Departamento Administrativo (DA).","Centro de Controle Operacional de Bombeiro (CCOB)."],"g":2,"x":"A AODC define a Certificação Logística das Células da FR².","d":"IT 04.3/AODC-GCG"},{"id":"a1_04","a":"AT1","e":"Qual penalidade NÃO está prevista no art. 10 do Decreto Estadual nº 51.803/2014 para infrações às normas de SCI?","o":["Advertência","Multa","Embargo","Multa diária","Interdição"],"g":2,"x":"EMBARGO não está previsto. As penalidades são: advertência, multa, multa diária e interdição.","d":"Decreto 51.803/2014 art.10"},{"id":"a3_02","a":"AT3","e":"Qual a sequência CORRETA da avaliação primária pelo protocolo XABCDE?","o":["Controle hemorragias, vias aéreas, respiração, circulação, exposição, disfunção neurológica.","Controle hemorragias, vias aéreas, respiração, circulação, disfunção neurológica, exposição.","Circulação, vias aéreas, respiração, exposição, disfunção neurológica, controle hemorragias.","Controle hemorragias, circulação, vias aéreas, respiração, disfunção neurológica, exposição.","Exposição, controle hemorragias, vias aéreas, respiração, circulação, disfunção neurológica."],"g":1,"x":"P102, item 2.b (p. 19): X = hemorragia exsanguinante (controle do sangramento externo grave), A = vias aéreas com estabilização da coluna cervical, B = respiração, C = circulação, D = disfunção neurológica, E = exposição ao ambiente. O X vem ANTES do A; a ordem é X, A, B, C, D, E.","d":"ITO 23, 3ª ed., P102 Avaliação Primária, item 2.b (p. 19)"},{"id":"a2_08","a":"AT2","e":"Sobre fenômenos em incêndios, qual definição está CORRETA?","o":["Slop-over: água no fundo do tanque vaporiza e empurra o líquido, fazendo-o transbordar.","Boil-over: perturbação súbita com vaporização violenta ao combater incêndio com água.","Temperatura de ignição: temperatura mínima para iniciar combustão com fonte DIRETA de calor.","Ponto de fulgor: menor temperatura em que o líquido produz combustão sustentada sem fonte externa.","Ponto de combustão: menor temperatura em que vapores se inflamam momentaneamente."],"g":2,"x":"Temperatura de ignição = mínima para iniciar combustão com fonte DIRETA. Slop-over e Boil-over estão trocados nas demais.","d":"Manual Combate a Incêndio Urbano CBMMG Cap.1"},{"id":"a4_04","a":"AT4","e":"Sobre férias e afastamentos (LC 10.990/97), qual alternativa está CORRETA?","o":["Licença para saúde prejudica as férias e anula o direito a licenças.","Férias podem acumular até 3 períodos anuais por absoluta necessidade de serviço.","A critério do Comandante-Geral ou na inatividade, férias podem ser interrompidas.","Se o militar falecer com direito a férias implementado, o valor é pago aos dependentes legais.","O exonerado não faz jus ao pagamento de férias proporcionais."],"g":3,"x":"Se o militar falecer com direito a férias já implementado, o valor proporcional é pago aos dependentes.","d":"LC 10.990/1997 - Férias"},{"id":"a5_09","a":"AT5","e":"Sobre a Parte Disciplinar (Caderno Temático ABM 2023), qual alternativa está INCORRETA?","o":["Todo militar que souber de fato contrário à disciplina deve participar ao superior, verbalmente (confirmado em 2 dias úteis).","A parte deve ser clara e precisa, com dados identificadores, local, data, hora, circunstâncias e alegações.","É PERMITIDO ao comunicante tecer comentários ou opiniões pessoais.","A parte deve ser apresentada em até 2 dias úteis da constatação.","'A parte disciplinar é o relato de uma transgressão cometida por um militar estadual' (RDBM)."],"g":2,"x":"NÃO é permitido tecer comentários ou opiniões pessoais na parte disciplinar.","d":"Caderno Temático ABM 2023"},{"id":"a1_11","a":"AT1","e":"Conforme a RT CBMRS nº 05 Parte 1.1/2016, qual alternativa está CORRETA?","o":["A fase de vistoria consiste na verificação documental do PPCI.","Após a vistoria com conformidade, será emitido o APPCI.","A renovação do APPCI deve ser protocolada com no mínimo 1 mês de antecedência.","Na vistoria ordinária, poderão ser exigidos documentos complementares aos laudos técnicos.","Para edificações com APPCI, alteração de layout exige FAL mesmo com supressão de medidas."],"g":1,"x":"'Após a vistoria, constatado que a edificação atende ao previsto, será emitido o APPCI', transcrição literal.","d":"RT CBMRS nº 05, Parte 1.1/2016 · SOL-CBMRS 4ª Ed. 2022, itens 6.3.1, 6.4.1 e 6.5.1"},{"id":"a3_04","a":"AT3","e":"Na etapa D do XABCDE: qual escala é usada e o que fazer se o resultado for ≤ 8?","o":["Etapa D – ECG – inserir cânula orofaríngea (COF).","Etapa E – Escala de Cincinnati – inserir COF.","Etapa E – SAMPLE – reposição volêmica.","Etapa D – Escala de Cincinnati – inserir COF.","Etapa E – ECG – cobrir com manta aluminizada."],"g":0,"x":"Etapa D = disfunção neurológica: o nível de consciência é determinado pela Escala de Coma de Glasgow (ECG), com avaliação pupilar. Se ECG ≤ 8 e não existe reflexo de vômito, insere-se a cânula orofaríngea (COF); se ECG < 15, verifica-se e corrige-se a glicemia capilar (P102, p. 24). A Escala de Cincinnati é do AVE (P303), não é o escore da etapa D.","d":"ITO 23 CBMMG (3ª ed./2021), P102 Avaliação Primária (XABCDE, etapa D, Glasgow ≤ 8 → COF)"}];
+const TESTE_IDS=new Set(TESTE_GRATIS.map(q=>q.id));
+const TESTE_AREAS=['AT1','AT2','AT3','AT4','AT5'];
+const ORIGEM_RE=/^[a-z0-9_]{1,24}$/;
+// ?o=ig_bio: guarda no aparelho (localStorage, 30 dias, nao e cookie) e limpa da barra, preservando os demais parametros.
+(function _capturarOrigem(){
+  try{
+    const p=new URLSearchParams(location.search),o=p.get('o');
+    if(o===null)return;
+    if(ORIGEM_RE.test(o))localStorage.setItem('pr_o',JSON.stringify({o,ts:Date.now()}));
+    p.delete('o');const qs=p.toString();
+    history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+  }catch(e){}
+})();
+function _origemAtual(){
+  try{const r=JSON.parse(localStorage.getItem('pr_o')||'null');if(r&&ORIGEM_RE.test(r.o)&&Date.now()-r.ts<30*86400000)return r.o;}catch(e){}
+  return null;
+}
+let _te=null,_teOpener=null;
+function _teLer(){
+  try{const r=JSON.parse(localStorage.getItem('pr_teste')||'null');
+    if(r&&Array.isArray(r.r)&&r.r.length<=TESTE_GRATIS.length&&r.r.every(n=>Number.isInteger(n)&&n>=0&&n<5))return r.r;}catch(e){}
+  return [];
+}
+function abrirTeste(){
+  let box=document.getElementById('teste-overlay');
+  if(!box){
+    box=document.createElement('div');
+    box.id='teste-overlay';
+    box.className='doc-overlay hidden';
+    box.innerHTML='<div class="doc-box te-box" role="dialog" aria-modal="true" aria-labelledby="te-tit">'
+      +'<div class="doc-head"><div class="doc-tit" id="te-tit">Teste de Prontidão</div>'
+      +'<button class="doc-fechar" type="button" aria-label="Fechar">✕</button></div>'
+      +'<div class="te-corpo" id="te-corpo" tabindex="0"></div></div>';
+    box.querySelector('.doc-fechar').onclick=()=>fecharTeste();
+    box.onclick=(e)=>{if(e.target===box)fecharTeste();};
+    document.addEventListener('keydown',(e)=>{
+      if(box.classList.contains('hidden'))return;
+      if(e.key==='Escape'){fecharTeste();return;}
+      if(e.key==='Tab'){   // foco preso no dialogo (aria-modal)
+        const fs=[...box.querySelectorAll('button:not([disabled]),[tabindex="0"]')];
+        if(!fs.length)return;
+        const a=document.activeElement,i=fs.indexOf(a);
+        if(e.shiftKey&&(i<=0)){e.preventDefault();fs[fs.length-1].focus();}
+        else if(!e.shiftKey&&(i===fs.length-1||i<0)){e.preventDefault();fs[0].focus();}
+      }
+    });
+    document.body.appendChild(box);
+  }
+  _teOpener=document.activeElement;
+  _te={r:_teLer(),sel:-1,conf:false};
+  if(_te.r.length>=TESTE_GRATIS.length)_teResultado();else _teQuestao();
+  box.classList.remove('hidden');
+  const c=document.getElementById('te-corpo');if(c)c.focus();
+}
+function fecharTeste(){
+  const box=document.getElementById('teste-overlay');
+  if(box)box.classList.add('hidden');
+  const o=_teOpener;_teOpener=null;   // devolve o foco a quem abriu (X, Esc e clique fora passam por aqui)
+  try{if(o&&o.focus&&document.contains(o))o.focus();}catch(e){}
+}
+function _teQuestao(){
+  const i=_te.r.length,q=TESTE_GRATIS[i],c=document.getElementById('te-corpo');
+  _te.sel=-1;_te.conf=false;
+  c.innerHTML='<div class="te-prog"><i style="width:'+Math.round(i/TESTE_GRATIS.length*100)+'%"></i></div>'
+    +'<div class="te-cont">Questão '+(i+1)+' de '+TESTE_GRATIS.length+'</div>'
+    +'<p class="te-enun">'+sanitize(q.e)+'</p><div class="te-doc">'+sanitize(q.d)+'</div>'
+    +'<div class="te-ops">'+q.o.map((t,k)=>'<button type="button" class="te-op" data-k="'+k+'"><b>'+'ABCDE'[k]+'</b><span>'+sanitize(t)+'</span></button>').join('')+'</div>'
+    +'<div id="te-exp"></div><div class="te-acoes"><button type="button" class="te-btn" id="te-ok" disabled>Confirmar</button></div>';
+  const ok=document.getElementById('te-ok'),ops=c.querySelectorAll('.te-op');
+  ops.forEach(b=>{b.onclick=()=>{
+    if(_te.conf)return;
+    _te.sel=+b.dataset.k;
+    ops.forEach(x=>x.classList.toggle('sel',x===b));
+    ok.disabled=false;
+  };});
+  ok.onclick=()=>{
+    if(!_te.conf){
+      if(_te.sel<0)return;
+      _te.conf=true;
+      _te.r.push(_te.sel);
+      try{localStorage.setItem('pr_teste',JSON.stringify({r:_te.r}));}catch(e){}
+      ops.forEach((x,k)=>{x.disabled=true;x.classList.remove('sel');if(k===q.g)x.classList.add('certa');else if(k===_te.sel)x.classList.add('errada');});
+      document.getElementById('te-exp').innerHTML='<div class="te-exp"><b>'+(_te.sel===q.g?'Você acertou.':'Resposta certa: '+'ABCDE'[q.g]+'.')+'</b> '+sanitize(q.x)+'</div>';
+      ok.textContent=_te.r.length>=TESTE_GRATIS.length?'Ver o resultado':'Próxima questão';
+      ok.focus();
+    }else{
+      if(_te.r.length>=TESTE_GRATIS.length)_teResultado();else _teQuestao();
+      c.scrollTop=0;
+    }
+  };
+  c.scrollTop=0;
+}
+function _teCalc(r){
+  const a={};TESTE_AREAS.forEach(k=>{a[k]={c:0,t:0};});
+  TESTE_GRATIS.forEach((q,i)=>{a[q.a].t++;if(r[i]===q.g)a[q.a].c++;});
+  return a;
+}
+function _teResultado(){
+  const a=_teCalc(_te.r),c=document.getElementById('te-corpo');
+  try{if(!localStorage.getItem('pr_teste_res'))localStorage.setItem('pr_teste_res',JSON.stringify({v:1,ts:Date.now(),a}));}catch(e){}
+  const erros=TESTE_GRATIS.map((q,i)=>({q,i})).filter(x=>_te.r[x.i]!==x.q.g);
+  c.innerHTML='<p class="te-enun">Seu resultado por área</p>'
+    +TESTE_AREAS.map(k=>'<div class="te-area"><span>'+sanitize(AI[k].nome)+'</span><b>'+a[k].c+' de '+a[k].t+'</b></div>').join('')
+    +'<div class="te-aviso"><b>É uma amostra de 12 questões.</b> Não é nota, não mostra o que vai cair e não prevê a prova. Serve só para você ver por onde começar. Quem mede o seu domínio de verdade é o Diagnóstico, dentro da plataforma.</div>'
+    +(erros.length?'<p class="te-enun" style="margin-top:16px">Para rever</p>'+erros.map(x=>'<div class="te-erro"><p><b>'+sanitize(x.q.e)+'</b></p><p>Resposta certa: '+'ABCDE'[x.q.g]+') '+sanitize(x.q.o[x.q.g])+'</p><p>'+sanitize(x.q.x)+'</p></div>').join(''):'<p>Você acertou todas. Na plataforma o banco tem muito mais para treinar.</p>')
+    +'<div class="te-acoes"><button type="button" class="te-btn" id="te-cta">Criar conta e começar 7 dias grátis</button><button type="button" class="te-btn sec" id="te-fim">Fechar</button></div>'
+    +'<p style="font-size:12px;color:var(--text3);margin-top:10px">Se criar a conta neste aparelho, o resultado vai junto para o seu cadastro. Sem cartão.</p>';
+  document.getElementById('te-cta').onclick=()=>{_teOpener=null;fecharTeste();verLogin('register');};
+  document.getElementById('te-fim').onclick=()=>fecharTeste();
+  c.scrollTop=0;
+}
+// Primeiro carregamento logado: leva a origem e o resultado do teste para nos proprios do RTDB (nunca para o set() de usuarios/$uid).
+// SO conta NOVA (criada ha menos de 2 dias E depois da visita ao link / do teste): conta antiga nao ganha origem fabricada.
+// Grava sem await: offline o set() do RTDB fica pendente e nao pode travar a UI. Regras negam segunda gravacao: o catch e proposital.
+let _item7Feito=null;
+function _item7Pos(){
+  if(!currentUser||_item7Feito===currentUser.uid)return;
+  _item7Feito=currentUser.uid;
+  const uid=currentUser.uid;
+  const cri=Date.parse((currentUser.metadata&&currentUser.metadata.creationTime)||'');
+  if(!isFinite(cri)||Date.now()-cri>=2*86400000)return;   // conta antiga: nao consome nem grava nada
+  const depois=(ts)=>cri>=(Number(ts)||0)-120000;   // 2 min de folga de relogio
+  let ro=null,res=null;
+  try{ro=JSON.parse(localStorage.getItem('pr_o')||'null');}catch(e){}
+  try{res=JSON.parse(localStorage.getItem('pr_teste_res')||'null');}catch(e){}
+  const o=(ro&&ORIGEM_RE.test(ro.o)&&depois(ro.ts))?_origemAtual():null;
+  if(o){
+    db.ref('origem/'+uid).set({o,ts:Date.now()}).catch(()=>{});
+    try{localStorage.removeItem('pr_o');}catch(e){}
+  }
+  if(res&&depois(res.ts)&&res.a&&TESTE_AREAS.every(k=>res.a[k]&&Number.isInteger(res.a[k].c)&&Number.isInteger(res.a[k].t)&&res.a[k].t>=1)){
+    const reg={v:1,ts:Date.now(),a:{}};
+    TESTE_AREAS.forEach(k=>{reg.a[k]={c:res.a[k].c,t:res.a[k].t};});
+    if(o)reg.o=o;
+    db.ref('testeGratis/'+uid).set(reg).catch(()=>{});
+    try{localStorage.removeItem('pr_teste_res');localStorage.removeItem('pr_teste');}catch(e){}
+    const tot=TESTE_AREAS.reduce((s,k)=>s+reg.a[k].c,0);
+    showToast('No Teste de Prontidão você acertou '+tot+' de '+TESTE_GRATIS.length+'. O Diagnóstico mede de verdade.');
+  }
+}
+// Uso das Aulas: conta 1 uso quando passam 30 s OUVIDOS (so avanco continuo com o audio tocando; seek e pausa nao somam). `ouv` = % da aula realmente ouvido (tempo somado, nao posicao); marcos de 50% e 90% o atualizam.
+// So exposicao: nao alimenta BKT/FSRS, Sessao do dia nem meta. Chave do topico codificada (T1.1 -> T1_1).
+function _usoAulaTick(p,t,dur){
+  if(!p||!p.a||!p.t)return;
+  const u=p.uso||(p.uso={ult:t,ac:0,ok:false,mk:0});
+  const d=t-u.ult;u.ult=t;
+  if(!p.a.paused&&d>0&&d<2)u.ac+=d;
+  const ouv=dur>0?Math.min(100,Math.round(u.ac/dur*100)):0;
+  if(!u.ok&&u.ac>=30){u.ok=true;_usoAulaGravar(p.t,ouv,true);}
+  else if(u.ok&&u.mk<2&&ouv>=[50,90][u.mk]){u.mk++;_usoAulaGravar(p.t,ouv,false);}
+}
+function _usoAulaGravar(t,pct,novo){
+  if(!currentUser||typeof db==='undefined')return;
+  try{
+    db.ref('aulasUso/'+currentUser.uid+'/'+String(t).replace(/\./g,'_')).transaction(v=>{
+      const n=(v&&v.n)||0;
+      return{n:novo?n+1:Math.max(1,n),ouv:Math.max(pct,(v&&v.ouv)||0),ts:Date.now()};
+    },(err)=>{if(err)console.warn('aulasUso:',err.message);},false);
+  }catch(e){}
+}
+async function loadItem7Admin(){
+  if(!isAdmin())return;
+  const el=document.getElementById('admin-item7-list');
+  if(!el)return;
+  el.innerHTML='<p style="color:var(--text2);font-size:13px;">Carregando origem, teste e Aulas...</p>';
+  try{
+    const [so,st,sa,su]=await Promise.all(['origem','testeGratis','aulasUso','usuarios'].map(n=>withTimeout(db.ref(n).get(),8000)));
+    const org=so.val()||{},tes=st.val()||{},aul=sa.val()||{},usr=su.val()||{};
+    const porO={};
+    Object.entries(org).forEach(([uid,r])=>{
+      if(!r||!r.o)return;
+      const x=porO[r.o]||(porO[r.o]={cad:0,teste:0,pago:0});
+      x.cad++;if(tes[uid])x.teste++;
+      const u=usr[uid];if(u){const e=estadoCobranca(u).estado;if(e==='ok'||e==='vencendo')x.pago++;}
+    });
+    const linhasO=Object.entries(porO).sort((a,b)=>b[1].cad-a[1].cad).map(([o,x])=>'<tr><td>'+sanitize(o)+'</td><td>'+x.cad+'</td><td>'+x.teste+'</td><td>'+x.pago+'</td></tr>').join('');
+    const ar={};TESTE_AREAS.forEach(k=>{ar[k]={c:0,t:0};});
+    const nTeste=Object.values(tes).filter(r=>r&&r.a).length;
+    Object.values(tes).forEach(r=>{if(r&&r.a)TESTE_AREAS.forEach(k=>{if(r.a[k]){ar[k].c+=r.a[k].c||0;ar[k].t+=r.a[k].t||0;}});});
+    const porT={};
+    Object.values(aul).forEach(m=>{Object.entries(m||{}).forEach(([k,r])=>{if(!r)return;const x=porT[k]||(porT[k]={u:0,n:0,o:0});x.u++;x.n+=r.n||0;if((r.ouv||0)>x.o)x.o=r.ouv;});});
+    const linhasT=Object.entries(porT).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>'<tr><td>'+sanitize(k.replace('_','.'))+'</td><td>'+x.u+'</td><td>'+x.n+'</td><td>'+x.o+'%</td></tr>').join('');
+    const th='style="text-align:left;padding:4px 8px 4px 0;color:var(--text3);font-weight:700"';
+    el.innerHTML='<h3 style="font-size:14px;margin:0 0 6px">Origem dos cadastros</h3>'
+      +(linhasO?'<table style="font-size:13px;color:var(--text)"><tr><th '+th+'>Origem</th><th '+th+'>Cadastros</th><th '+th+'>Fizeram o teste</th><th '+th+'>Pagantes</th></tr>'+linhasO+'</table>':'<p style="color:var(--text2);font-size:13px;">Nenhum cadastro com origem ainda.</p>')
+      +'<h3 style="font-size:14px;margin:16px 0 6px">Teste de Prontidão (quem criou conta): '+nTeste+'</h3>'
+      +(nTeste?'<p style="font-size:13px;color:var(--text)">'+TESTE_AREAS.map(k=>k+': '+ar[k].c+' de '+ar[k].t).join(' · ')+'</p>':'')
+      +'<h3 style="font-size:14px;margin:16px 0 6px">Aulas ouvidas (30 s ou mais)</h3>'
+      +(linhasT?'<table style="font-size:13px;color:var(--text)"><tr><th '+th+'>Tópico</th><th '+th+'>Alunos</th><th '+th+'>Usos</th><th '+th+'>Mais ouvido</th></tr>'+linhasT+'</table>':'<p style="color:var(--text2);font-size:13px;">Nenhum uso registrado ainda.</p>');
+  }catch(e){el.innerHTML='<p style="color:var(--red);font-size:13px;">Não foi possível carregar: '+sanitize(e.message||'erro')+'</p>';}
+}
+
 function fecharDoc(){
   const box=document.getElementById('doc-overlay');
   if(box)box.classList.add('hidden');
