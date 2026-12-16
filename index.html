@@ -68,6 +68,13 @@
   --at1-txt:#005AA8;--at2-txt:#884B00;--at3-txt:#00655B;--at4-txt:#6045BB;--at5-txt:#506202;
   --at1-dk:#4999F0;--at2-dk:#DF8A23;--at3-dk:#21D0BF;--at4-dk:#F7AEFF;--at5-dk:#ECC44A;--at1-txt-dk:#57A4FC;
   --agua:#1FA2E8;
+  /* b299 v1.429: cor por FUNCAO (praticar, cards, resumo, aula, mapa, infografico), 2a camada, separada da cor por AREA (--atN). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint -bg (medido nos 2 temas). Chip nunca e vermelho: o vermelho e so a acao primaria. -dk = par escuro fixo (tema escuro e player). */
+  --fn-praticar:#C2570C;--fn-praticar-t:#9A3F00;--fn-praticar-bg:rgba(194,87,12,.12);--fn-praticar-dk:#F59E5B;--fn-praticar-t-dk:#F59E5B;--fn-praticar-bg-dk:rgba(245,158,91,.18);
+  --fn-cards:#BE185D;--fn-cards-t:#A3154F;--fn-cards-bg:rgba(190,24,93,.12);--fn-cards-dk:#F472B6;--fn-cards-t-dk:#F472B6;--fn-cards-bg-dk:rgba(244,114,182,.18);
+  --fn-resumo:#0E7490;--fn-resumo-t:#0B5F76;--fn-resumo-bg:rgba(14,116,144,.12);--fn-resumo-dk:#22D3EE;--fn-resumo-t-dk:#22D3EE;--fn-resumo-bg-dk:rgba(34,211,238,.18);
+  --fn-aula:#4F46E5;--fn-aula-t:#4338CA;--fn-aula-bg:rgba(79,70,229,.12);--fn-aula-dk:#818CF8;--fn-aula-t-dk:#A5B4FC;--fn-aula-bg-dk:rgba(129,140,248,.18);
+  --fn-mapa:#15803D;--fn-mapa-t:#166534;--fn-mapa-bg:rgba(21,128,61,.12);--fn-mapa-dk:#4ADE80;--fn-mapa-t-dk:#4ADE80;--fn-mapa-bg-dk:rgba(74,222,128,.18);
+  --fn-info:#7E22CE;--fn-info-t:#6B21A8;--fn-info-bg:rgba(126,34,206,.12);--fn-info-dk:#C084FC;--fn-info-t-dk:#C084FC;--fn-info-bg-dk:rgba(192,132,252,.18);
   /* b293 UI-25: constantes que NAO mudam de tema (fundo de marca/escuro fixo). Cor solta no CSS vira um destes tokens. */
   --on-solid:#fff;--on-ember:#1C1206;--green-fixo:#46C07A;
   --w-08:rgba(255,255,255,.08);--w-10:rgba(255,255,255,.1);--w-12:rgba(255,255,255,.12);--w-14:rgba(255,255,255,.14);--w-18:rgba(255,255,255,.18);--w-60:rgba(255,255,255,.6);
@@ -113,6 +120,7 @@ html[data-theme="dark"]{
   --at1:#4999F0;--at2:#DF8A23;--at3:#21D0BF;--at4:#F7AEFF;--at5:#ECC44A;
   --at1-txt:var(--at1-txt-dk);--at2-txt:#DF8A23;--at3-txt:#21D0BF;--at4-txt:#F7AEFF;--at5-txt:#ECC44A;
   --agua:#7AD0FF;
+  --fn-praticar:var(--fn-praticar-dk);--fn-praticar-t:var(--fn-praticar-t-dk);--fn-praticar-bg:var(--fn-praticar-bg-dk);--fn-cards:var(--fn-cards-dk);--fn-cards-t:var(--fn-cards-t-dk);--fn-cards-bg:var(--fn-cards-bg-dk);--fn-resumo:var(--fn-resumo-dk);--fn-resumo-t:var(--fn-resumo-t-dk);--fn-resumo-bg:var(--fn-resumo-bg-dk);--fn-aula:var(--fn-aula-dk);--fn-aula-t:var(--fn-aula-t-dk);--fn-aula-bg:var(--fn-aula-bg-dk);--fn-mapa:var(--fn-mapa-dk);--fn-mapa-t:var(--fn-mapa-t-dk);--fn-mapa-bg:var(--fn-mapa-bg-dk);--fn-info:var(--fn-info-dk);--fn-info-t:var(--fn-info-t-dk);--fn-info-bg:var(--fn-info-bg-dk);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.32);
   --shadow-md:0 2px 4px rgba(0,0,0,.34),0 10px 28px rgba(0,0,0,.42);
   --shadow-lg:0 8px 32px rgba(0,0,0,.55);
@@ -1439,6 +1447,37 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-t{display:block;font-size:15px;font-weight:700;}
 .aula-vis-sub{display:block;margin-top:2px;font-size:12.5px;color:var(--text3);}
 .aula-vis-ir{flex:none;font-size:22px;line-height:1;color:var(--text3);}
+/* b299 v1.429: chip de acao por FUNCAO (terceiro peso: secundario colorido; nunca vermelho, no maximo UM primario por tela). Icone SVG de linha com stroke por style=var(--fc). */
+.acao-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.acao-chip{flex:1 1 0;min-width:96px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--fc);background:var(--fc-bg);color:var(--fc-t);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s var(--ease-out);}
+.acao-chip:active{transform:scale(.97);}
+.acao-chip:focus-visible{outline:2px solid var(--fc);outline-offset:2px;}
+.acao-chip svg{width:20px;height:20px;flex:none;}
+.acao-chip-n{font-variant-numeric:tabular-nums;}
+@media (prefers-reduced-motion:reduce){.acao-chip{transition:none;}.acao-chip:active{transform:none;}}
+.acao-chip--praticar{--fc:var(--fn-praticar);--fc-t:var(--fn-praticar-t);--fc-bg:var(--fn-praticar-bg);}
+.acao-chip--cards{--fc:var(--fn-cards);--fc-t:var(--fn-cards-t);--fc-bg:var(--fn-cards-bg);}
+.acao-chip--resumo{--fc:var(--fn-resumo);--fc-t:var(--fn-resumo-t);--fc-bg:var(--fn-resumo-bg);}
+.acao-chip--aula{--fc:var(--fn-aula);--fc-t:var(--fn-aula-t);--fc-bg:var(--fn-aula-bg);}
+.acao-chip--mapa{--fc:var(--fn-mapa);--fc-t:var(--fn-mapa-t);--fc-bg:var(--fn-mapa-bg);}
+.acao-chip--info{--fc:var(--fn-info);--fc-t:var(--fn-info-t);--fc-bg:var(--fn-info-bg);}
+.apl-fim .acao-chip--praticar{--fc:var(--fn-praticar-dk);--fc-t:var(--fn-praticar-t-dk);--fc-bg:var(--fn-praticar-bg-dk);}
+.apl-fim .acao-chip--cards{--fc:var(--fn-cards-dk);--fc-t:var(--fn-cards-t-dk);--fc-bg:var(--fn-cards-bg-dk);}
+.apl-fim .acao-chip--resumo{--fc:var(--fn-resumo-dk);--fc-t:var(--fn-resumo-t-dk);--fc-bg:var(--fn-resumo-bg-dk);}
+.apl-fim .acao-chip--aula{--fc:var(--fn-aula-dk);--fc-t:var(--fn-aula-t-dk);--fc-bg:var(--fn-aula-bg-dk);}
+.apl-fim .acao-chip--mapa{--fc:var(--fn-mapa-dk);--fc-t:var(--fn-mapa-t-dk);--fc-bg:var(--fn-mapa-bg-dk);}
+.apl-fim .acao-chip--info{--fc:var(--fn-info-dk);--fc-t:var(--fn-info-t-dk);--fc-bg:var(--fn-info-bg-dk);}
+.rede-topico .acao-chips{width:100%;}
+.rede-topico--resumo .acao-chip{max-width:260px;}
+.aula-vis-cartao{gap:12px;}
+.aula-vis-ic{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
+.aula-vis-ic svg{width:24px;height:24px;}
+.aula-vis-tx{flex:1;min-width:0;}
+.adapt-btn-icon{position:relative;}
+.adapt-btn-icon .adapt-ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none;}
+.adapt-ring circle{fill:none;stroke-width:3;}
+.adapt-ring-fg{stroke-linecap:round;stroke-dasharray:131.95;stroke-dashoffset:131.95;transition:stroke-dashoffset .5s var(--ease-out);}
+@media (prefers-reduced-motion:reduce){.adapt-ring-fg{transition:none;}}
 /* b285: visualizador. Fundo segue o tema (claro = branco, escuro = preto); celular em tela toda, PC em janela. */
 :root{--vis-bg:#FFFFFF;}
 html[data-theme="dark"]{--vis-bg:#000000;}
@@ -3398,7 +3437,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
              índice por área. Painel = ficha da sessão; Quiz = onde se escolhe outra coisa. -->
         <div class="sec-title">Estudar agora</div>
         <div class="adapt-btn rec" onclick="abrirIntro('sessao')">
-          <div class="adapt-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
+          <div class="adapt-btn-icon"><svg class="adapt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" style="stroke:var(--em-30)"/><circle class="adapt-ring-fg" id="treino-ring" cx="24" cy="24" r="21" style="stroke:var(--ember)"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
           <div class="adapt-btn-info">
             <div id="treino-badge">Recomendado agora</div>
             <div class="adapt-btn-title">Sessão do dia<button type="button" class="ajuda-btn" aria-label="O que é a Sessão do dia" onclick="abrirAjuda('sessao',event)">?</button></div>
@@ -10149,7 +10188,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.428';
+const APP_VERSAO='v1.429';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10549,6 +10588,7 @@ function _aplicarMetas(){
   const head=document.getElementById('metas-head');if(head)head.setAttribute('aria-expanded',exp);
   const sub=document.getElementById('metas-sub');
   if(sub)sub.textContent=todas?'Tudo concluído hoje':(nDone+' de 2 concluídas');
+  const ring=document.getElementById('treino-ring');if(ring)ring.style.strokeDashoffset=String((131.95*(1-nDone/2)).toFixed(2));   // b299 v1.429: anel da Sessão do dia = o mesmo nDone/2 do contador acima
   const rows={q:'meta-q',fc:'meta-fc'};
   Object.keys(rows).forEach(k=>{
     const row=document.getElementById(rows[k]);if(!row)return;
@@ -12161,10 +12201,12 @@ function mostrarFimSessao(){
   g('fim-acoes').innerHTML=cfg.extras.map((x,i)=>
     `<button class="${x.primaria?'btn-primary':'btn-weak btn-neutral'}" onclick="fimIr(_fimSessaoFns[${i}])">${x.b}</button>`
   ).join('')+`
-    ${(()=>{const tu=topicoUnicoDaFila();return tu&&materialDoTopico(tu).resumos.length?`<button class="btn-weak btn-neutral" onclick="fimIr(()=>revisarTopico('${tu}'))">Resumo deste tópico</button>`:'';})()}
-    ${(()=>{const tu=topicoUnicoDaFila();return tu&&temAulaOuvir(tu)?`<button class="btn-weak btn-neutral" onclick="fimIr(()=>abrirAulaDoTopico('${tu}'))">Ouvir a aula deste tópico</button>`:'';})()}
-    <button class="btn-weak btn-neutral" onclick="fimIr(irResumosHub)">Resumos →</button>
-    <button class="btn-weak btn-neutral" onclick="fimIr(irCardsHub)">Flashcards →</button>
+    <div class="acao-chips">
+    ${(()=>{const tu=topicoUnicoDaFila();return tu&&materialDoTopico(tu).resumos.length?acaoChipHTML('resumo','Resumo do tópico',`fimIr(()=>revisarTopico('${tu}'))`,'Resumo deste tópico'):'';})()}
+    ${(()=>{const tu=topicoUnicoDaFila();return tu&&temAulaOuvir(tu)?acaoChipHTML('aula','Aula',`fimIr(()=>abrirAulaDoTopico('${tu}'))`,'Ouvir a aula deste tópico'):'';})()}
+    ${acaoChipHTML('resumo','Resumos','fimIr(irResumosHub)','Resumos')}
+    ${acaoChipHTML('cards','Flashcards','fimIr(irCardsHub)','Flashcards')}
+    </div>
     <button class="btn-weak btn-neutral" onclick="fecharFim()">Voltar ao início</button>`;
   g('modal-fim').classList.remove('hidden');
 
@@ -12881,10 +12923,14 @@ function abrirAulaDoTopico(t){if(!_semSessaoViva(()=>abrirAulaDoTopico(t)))retur
 function praticarTopicoDaAula(t){aplCheio(false);abrirIntro('topico',t);}   // abrirIntro já guarda sessão viva
 function resumoDoTopicoDaAula(t){if(!_semSessaoViva(()=>resumoDoTopicoDaAula(t)))return;aplCheio(false);revisarTopico(t);}
 function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;aplCheio(false);revisarCardsDoTopico(t);}
+// b299 v1.429: icones de funcao (SVG de linha, cor por style=stroke:var(--fc)) e chip de acao. Fonte unica: toda ponte/atalho por funcao nasce aqui.
+const FN_ICONES={praticar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',cards:'<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>',resumo:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',aula:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',mapa:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5l-6 5.3M12 11.5l6 5.3"/>',info:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>'};
+function fnIcone(fn){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--fc)" aria-hidden="true">'+(FN_ICONES[fn]||'')+'</svg>';}
+function acaoChipHTML(fn,rotulo,onclick,rotuloLongo,n){return '<button type="button" class="acao-chip acao-chip--'+fn+'" onclick="'+onclick+'"'+(rotuloLongo?' aria-label="'+rotuloLongo+'"':'')+'>'+fnIcone(fn)+'<span>'+rotulo+(n!=null?' <span class="acao-chip-n">'+n+'</span>':'')+'</span></button>';}
 // quais: 'p' praticar (primário) · 'c' cards · 'r' resumo · 'a' ouvir a aula. Só entra o que existe para o tópico.
 function acoesRedeTopicoHTML(t,quais){
   if(!t||!TOPICOS[t])return '';
-  const b=[];
+  const b=[],ch=[];
   if(quais.includes('p')&&_treinoAula&&_treinoAula.t===t){
     b.push(`<button type="button" class="btn-primary" onclick="seguirTreinoAposAula()">${_textosAulaPendente(_treinoAula).btn}</button>`);
   } else if(quais.includes('p')){
@@ -12893,10 +12939,11 @@ function acoesRedeTopicoHTML(t,quais){
   }
   if(quais.includes('c')){
     const n=materialDoTopico(t).cards.length;
-    if(n)b.push(`<button type="button" class="btn-weak btn-neutral" onclick="cardsDoTopicoDaAula('${t}')">Cards deste tópico: ${n}</button>`);
+    if(n)ch.push(acaoChipHTML('cards','Cards',`cardsDoTopicoDaAula('${t}')`,`Cards deste tópico: ${n}`,n));
   }
-  if(quais.includes('r')&&materialDoTopico(t).resumos.length)b.push(`<button type="button" class="btn-weak btn-neutral" onclick="resumoDoTopicoDaAula('${t}')">Resumo deste tópico</button>`);
-  if(quais.includes('a')&&temAulaOuvir(t))b.push(`<button type="button" class="btn-weak btn-neutral" onclick="abrirAulaDoTopico('${t}')">Ouvir a aula deste tópico</button>`);
+  if(quais.includes('r')&&materialDoTopico(t).resumos.length)ch.push(acaoChipHTML('resumo','Resumo',`resumoDoTopicoDaAula('${t}')`,'Resumo deste tópico'));
+  if(quais.includes('a')&&temAulaOuvir(t))ch.push(acaoChipHTML('aula','Aula',`abrirAulaDoTopico('${t}')`,'Ouvir a aula deste tópico'));
+  if(ch.length)b.push(`<div class="acao-chips">${ch.join('')}</div>`);
   return b.length?`<div class="rede-topico">${b.join('')}</div>`:'';
 }
 // Tópico único da fila do quiz (null se a sessão mistura tópicos): decide se o fim oferece "Ouvir a aula".
@@ -12908,10 +12955,10 @@ function topicoUnicoDaFila(){
 function blocoPraticarTopico(t){
   if(!t||!TOPICOS[t])return '';
   const n=Object.values(allQuestoes).filter(q=>q.topico===t).length;
-  const praticar=n?`<button class="btn-weak" onclick="abrirIntro('topico','${t}')">Praticar ${sanitize(nomeTopico(t))}: ${n} ${n===1?'questão':'questões'}</button>`:'';
-  const aula=temAulaOuvir(t)?`<button class="btn-weak btn-neutral" onclick="abrirAulaDoTopico('${t}')">Ouvir a aula deste tópico</button>`:'';
+  const praticar=n?acaoChipHTML('praticar','Praticar',`abrirIntro('topico','${t}')`,`Praticar ${sanitize(nomeTopico(t))}: ${n} ${n===1?'questão':'questões'}`,n):'';
+  const aula=temAulaOuvir(t)?acaoChipHTML('aula','Aula',`abrirAulaDoTopico('${t}')`,'Ouvir a aula deste tópico'):'';
   if(!praticar&&!aula)return '';
-  return `<div class="rede-topico rede-topico--resumo">${praticar}${aula}</div>`;
+  return `<div class="rede-topico rede-topico--resumo"><div class="acao-chips">${praticar}${aula}</div></div>`;
 }
 
 function maisResumos(){doseExtra.resumos+=dose('resumos');renderResumos();}
@@ -13279,7 +13326,8 @@ let _vis=null;
 function _cartaoVisHTML(t,tipo,dado){
   const mapa=tipo==='mapa';
   const sub=mapa?(_visContar(dado)+' tópicos'):((dado.blocos||[]).length+' blocos de leitura');
-  return `<button type="button" class="aula-vis-cartao" onclick="abrirVisualizador('${t}','${tipo}')"><span><span class="aula-vis-t">${mapa?'Abrir mapa mental':'Abrir infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
+  const fn=mapa?'mapa':'info';
+  return `<button type="button" class="aula-vis-cartao acao-chip--${fn}" onclick="abrirVisualizador('${t}','${tipo}')"><span class="aula-vis-ic">${fnIcone(fn)}</span><span class="aula-vis-tx"><span class="aula-vis-t">${mapa?'Abrir mapa mental':'Abrir infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
 }
 function _visContar(no){return 1+(Array.isArray(no&&no.filhos)?no.filhos.reduce((a,f)=>a+_visContar(f),0):0);}
 function _visAltEstimada(titulo){return Math.max(40,16+Math.ceil(String(titulo).length/24)*19);}
