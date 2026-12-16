@@ -1101,6 +1101,12 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .quiz-opts{display:flex;flex-direction:column;gap:10px;}
 .btn-revelar{width:100%;padding:14px;background:var(--red-solid);color:white;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:opacity .2s;box-shadow:0 4px 14px rgba(var(--red-solid-rgb),.22);}
 .btn-revelar:active{opacity:.8;}
+.conf-box{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;}
+.conf-box .conf-rot{font-size:var(--fs-mini);color:var(--text3);font-weight:600;}
+.conf-chip{min-height:36px;padding:6px 14px;border-radius:18px;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:var(--fs-mini);font-weight:700;cursor:pointer;}
+.conf-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--on-solid);}
+.conf-chip:disabled{opacity:.55;cursor:default;}
+.quiz-fb-conf{font-size:12.5px;line-height:1.4;padding:8px 10px;border-radius:8px;background:var(--paper-2);color:var(--text2);margin:8px 0;}
 .revelar-dica{font-size:12px;color:var(--text3);line-height:1.5;text-align:center;padding:0 12px 6px;}
 .quiz-opt{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--text);text-align:left;transition:all .2s;display:flex;align-items:flex-start;gap:10px;line-height:1.45;}
 .quiz-opt-letter{width:24px;height:24px;border-radius:8px;background:var(--paper-2);color:var(--text2);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:13px;font-weight:700;flex-shrink:0;margin-top:0;transition:all .2s;}
@@ -3528,11 +3534,13 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <div class="quiz-q-num" id="quiz-q-num"></div>
           <div class="quiz-q-text" id="quiz-q-text"></div>
           <div class="quiz-doc" id="quiz-q-doc"></div>
+          <div class="conf-box hidden" id="quiz-conf" role="group" aria-label="Sua certeza antes de responder (opcional)"><span class="conf-rot">Sua certeza (opcional)</span><button type="button" class="conf-chip" data-n="sei" aria-pressed="false" onclick="escolherConfianca('sei')">Sei</button><button type="button" class="conf-chip" data-n="acho" aria-pressed="false" onclick="escolherConfianca('acho')">Acho</button><button type="button" class="conf-chip" data-n="chutei" aria-pressed="false" onclick="escolherConfianca('chutei')">Chutei</button></div>
           <div class="quiz-opts" id="quiz-opts"></div>
           <div class="sr-only" id="quiz-fb-anuncio" role="status" aria-live="polite"></div>
           <div class="quiz-feedback" id="quiz-feedback">
             <div class="quiz-feedback-title" id="quiz-fb-title"></div>
             <div class="quiz-fb-erro" id="quiz-fb-erro" style="display:none"></div>
+            <div class="quiz-fb-conf hidden" id="quiz-fb-conf"></div>
             <div class="quiz-feedback-text" id="quiz-fb-text"></div>
             <div class="quiz-fb-reforco hidden" id="quiz-fb-reforco"></div>
             <button class="rep-link" onclick="abrirReporte('questao',questaoAtualId)">⚐ Reportar erro nesta questão</button>
@@ -4087,6 +4095,16 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="theme-seg" id="mascote-seg">
         <button type="button" data-m="1" onclick="setMascote(true)">Mostrar</button>
         <button type="button" data-m="0" onclick="setMascote(false)">Ocultar</button>
+      </div>
+    </div>
+    <div class="config-row">
+      <div>
+        <div class="config-label">Marcar certeza nas questões</div>
+        <div class="config-sub">Sei, acho ou chutei antes de responder · opcional · só neste aparelho</div>
+      </div>
+      <div class="theme-seg" id="conf-seg">
+        <button type="button" data-m="1" onclick="setConfianca(true)">Mostrar</button>
+        <button type="button" data-m="0" onclick="setConfianca(false)">Ocultar</button>
       </div>
     </div>
     <div class="config-row">
@@ -5119,10 +5137,12 @@ function selecionarAdaptativo(limite=12){
 // ── S34 REV-HOJE: revisões vencidas (FSRS) ──
 function questoesDueHoje(){
   const f=userStats.questoesFSRS||{};
+  let pend={};try{pend=_confLer().pend||{};}catch(e){}   // so ordem; falha de leitura local nunca derruba a fila
   const agora=Date.now();
   return Object.values(allQuestoes)
     .filter(q=>f[q.id]&&f[q.id].next&&f[q.id].next<=agora)
-    .sort((a,b)=>f[a.id].next-f[b.id].next); // mais atrasadas primeiro
+    // b299 item 9a: erro marcado "Sei" (certeza alta) vem antes, so na ORDEM da fila; next/stability do FSRS nao mudam. Depois, mais atrasadas.
+    .sort((a,b)=>(pend[b.id]?1:0)-(pend[a.id]?1:0)||f[a.id].next-f[b.id].next);
 }
 // Lote de uma sessão de revisão avulsa (CTA REVISAR da Fila de Foco). Fonte única:
 // o contador da Fila de Foco anuncia ESTE número, não o tamanho do backlog.
@@ -10104,7 +10124,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.425';
+const APP_VERSAO='v1.426';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11770,6 +11790,8 @@ function renderQuizQ(){
   opts.parentNode.insertBefore(btnRevelar,opts);
   opts.parentNode.insertBefore(dica,opts);
   document.getElementById('quiz-feedback').classList.remove('show');
+  prepararConfianca(q,ehReexposicao);
+  {const cf=document.getElementById('quiz-fb-conf');if(cf){cf.textContent='';cf.classList.add('hidden');}}
   {const rf=document.getElementById('quiz-fb-reforco');if(rf){rf.innerHTML='';rf.classList.add('hidden');}}
   document.getElementById('quiz-next-btn').classList.remove('show');
 }
@@ -11788,6 +11810,71 @@ function carimbarAcerto(optEl){
 // b294 pergunta de bolso: fonte ÚNICA do registro de uma resposta de questão (contagem, Caderno de Erros, atividade do dia,
 // BKT + FSRS + itemStats, saveProg). responderQuiz e a pergunta de bolso das Aulas chamam esta; o estado de SESSÃO do Quiz
 // (placar, fila, reexposição) fica em responderQuiz. jaReexposta: 2ª resposta da mesma questão na mesma sessão (só o FSRS conta).
+// b299 item 9a: CONFIANCA ANTES DE RESPONDER (sei / acho / chutei). Base: hipercorrecao (Butterfield & Metcalfe 2001: erro com certeza alta
+// e corrigido com mais facilidade apos o feedback). Nao ha evidencia de que pedir a certeza melhore o agendamento, por isso NAO entra no
+// FSRS nem no BKT: so (1) retorno de calibracao depois da resposta e (2) o erro "Sei" passa a frente na ORDEM da fila de revisao
+// (questoesDueHoje). Sem pontos negativos, sem texto sobre a prova. Estado so em localStorage por uid (ctsp_conf_<uid>), nunca no RTDB:
+// {pend:{id:ts} erros "Sei" ainda nao corrigidos, n:{sei|acho|chutei:{c,w}}}. Simulado e Diagnostico ficam fora; o chip e opcional.
+const CONF_NIVEIS={sei:'Sei',acho:'Acho',chutei:'Chutei'};
+let _confAtual='';
+function confiancaLigada(){try{return localStorage.getItem('ctsp_confianca')!=='0';}catch(e){return true;}}
+function _confChave(){return 'ctsp_conf_'+((typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'');}
+function _confLer(){try{const o=JSON.parse(localStorage.getItem(_confChave())||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function _confGravar(o){
+  try{
+    const ks=Object.keys(o.pend||{});
+    if(ks.length>300){ks.sort((a,b)=>o.pend[a]-o.pend[b]).slice(0,ks.length-300).forEach(k=>delete o.pend[k]);}
+    localStorage.setItem(_confChave(),JSON.stringify(o));
+  }catch(e){}
+}
+function _marcarConfSeg(){
+  const on=confiancaLigada();
+  document.querySelectorAll('#conf-seg button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===on));
+}
+function setConfianca(on){
+  try{localStorage.setItem('ctsp_confianca',on?'1':'0');}catch(e){}
+  _marcarConfSeg();
+  showToast(on?'Marcação de certeza ativada':'Marcação de certeza oculta');
+}
+function escolherConfianca(n){
+  if(quizAnswered||!CONF_NIVEIS[n])return;
+  _confAtual=(_confAtual===n)?'':n;   // tocar de novo desmarca: nunca obrigatorio
+  document.querySelectorAll('#quiz-conf .conf-chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===_confAtual?'true':'false'));
+}
+// Mostra/limpa os chips da questao em tela. Fora: card da sessao, Diagnostico, exemplo, reaprendizado (2a exposicao), opcao desligada.
+function prepararConfianca(q,ehReexposicao){
+  _confAtual='';
+  const box=document.getElementById('quiz-conf');
+  if(!box)return;
+  const mostra=confiancaLigada()&&!quizExemploAtivo&&quizArea!=='DIAGNOSTICO'&&!ehReexposicao;
+  box.classList.toggle('hidden',!mostra);
+  box.querySelectorAll('.conf-chip').forEach(b=>{b.setAttribute('aria-pressed','false');b.disabled=false;});
+}
+// Acerto por QUALQUER caminho (Quiz sem chip, pergunta de bolso, Treino) resolve o erro "Sei" pendente: senao a prioridade ficaria presa.
+function _confResolver(id){
+  const o=_confLer();
+  if(o.pend&&o.pend[id]){delete o.pend[id];_confGravar(o);}
+}
+// Registra a certeza da resposta (1a tentativa) e devolve o texto de retorno; '' sem certeza marcada.
+function registrarConfianca(q,acertou,nivel){
+  if(!CONF_NIVEIS[nivel])return '';
+  const o=_confLer();
+  if(!o.pend)o.pend={};
+  if(!o.n)o.n={};
+  const r=o.n[nivel]||(o.n[nivel]={c:0,w:0});
+  if(acertou)r.c++;else r.w++;
+  if(nivel==='sei'&&!acertou)o.pend[q.id]=Date.now();
+  else if(acertou)delete o.pend[q.id];
+  _confGravar(o);
+  const nome=CONF_NIVEIS[nivel];
+  let t='Você marcou “'+nome+'” e '+(acertou?'acertou':'errou')+'.';
+  if(nivel==='sei'&&!acertou)t+=' Esse é o tipo de erro que mais vale rever: ele passa na frente na sua próxima revisão.';
+  else if(nivel==='chutei'&&acertou)t+=' Confira na explicação por que a alternativa está certa.';
+  else if(nivel==='acho'&&!acertou)t+=' A explicação abaixo mostra o ponto.';
+  const s=o.n.sei;
+  if(s&&s.c+s.w>=5)t+=' Quando você marca “Sei”, acertou '+s.c+' de '+(s.c+s.w)+'.';
+  return t;
+}
 function registrarRespostaQuestao(q,acertou,jaReexposta,areaPadrao){
   if(!jaReexposta){
     if(acertou)userStats.correct=(userStats.correct||0)+1;
@@ -11826,6 +11913,7 @@ function registrarRespostaQuestao(q,acertou,jaReexposta,areaPadrao){
     // 2022, decisão do b157) — não carimba.
     if(!userStats.erroCorrigidoEm)userStats.erroCorrigidoEm={};
     userStats.erroCorrigidoEm[q.id]=Date.now();
+    try{_confResolver(q.id);}catch(e){}   // opcional: nunca derruba o registro da resposta
   }
 
   if(!jaReexposta)registrarAtividade(acertou); // PD7: o reforço não conta na meta do dia
@@ -11856,6 +11944,7 @@ async function responderQuiz(idx){
   }
   // MOT-15 / D10 (b266): "Ver exemplo real" (Padrões) mostra o feedback mas NÃO grava como estudo: nada em placar, BKT, FSRS, sequência, Caderno.
   const exemplo=quizExemploAtivo;
+  let confTxt='';
   if(!exemplo)registrarTempoQuestao(); // S53: fecha o cronômetro antes de qualquer await
   quizRespondidasSessao.add(quizIdx); // a partir daqui a função só chega ao fim (sem outro return)
   const correta=q._shuffledG!==undefined?q._shuffledG:q.g;
@@ -11878,6 +11967,7 @@ async function responderQuiz(idx){
   // b261/PD7: a resposta do reforço (re-exposição) NÃO conta na taxa de acerto (correct/wrong, byArea, fmt) nem na atividade do dia
   // (history n/c/w -> metas, anéis, streak): só a 1ª tentativa. O que agenda (FSRS) continua recebendo as duas, abaixo. Não retroativo.
   registrarRespostaQuestao(q,acertou,jaReexposta,quizArea);
+  if(!jaReexposta&&quizArea!=='DIAGNOSTICO'){try{confTxt=registrarConfianca(q,acertou,_confAtual);}catch(e){}}   // recurso opcional: nunca derruba a resposta
   // Reaprendizado NA sessão: a questão errada volta UMA vez perto do fim (re-exposição enquanto está fresca), antes de o FSRS
   // espaçá-la para +1 dia. b171/C1: vale para todo modo que reexpõe (reexpoeErro); só o DIAGNOSTICO fica de fora, porque re-expor
   // enviesaria a medição de domínio. É estado do Quiz: fica aqui, fora do registro compartilhado (b294).
@@ -11907,6 +11997,8 @@ async function responderQuiz(idx){
   const contErros=!exemplo&&!acertou&&userStats.erroHistorico?.[q.id]?.count||0;
   const sufixoErro=!acertou&&contErros>1?` (${contErros}ª vez que erra esta questão)`:'';
   document.getElementById('quiz-fb-text').textContent=(q.exp||'')+sufixoErro;
+  try{const cf=document.getElementById('quiz-fb-conf');if(cf){cf.textContent=confTxt;cf.classList.toggle('hidden',!confTxt);}
+   document.querySelectorAll('#quiz-conf .conf-chip').forEach(b=>{b.disabled=true;});}catch(e){}
 
   // BLOCO B — CICLO ERRO → FLASHCARD: errou, o app oferece o material do tópico
   // na hora. Fecha o laço erro → memorização em vez de só registrar o erro.
@@ -16607,7 +16699,7 @@ function abrirModalConfig(){
   if(drInp)drInp.value=dose('resumos');
   _notifEstado=null;_notifVerif=false;   // b298 NOTIF: reverifica o token deste aparelho a cada abertura
   atualizarBotaoNotif();
-  _marcarMascoteSeg();
+  _marcarMascoteSeg();_marcarConfSeg();
   document.getElementById('modal-config').classList.remove('hidden');
   setTimeout(()=>{document.querySelector('#modal-config .modal-fechar')?.focus();},60);
 }
@@ -16977,6 +17069,8 @@ const DOCS={
     <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Se eu faltar um dia, perco a sequência?</h3>
     <p>Uma falta isolada não zera a sequência: se você estudou nos dois dias antes e pulou só um, ela continua quando você voltar. Duas faltas seguidas recomeçam a contagem. A sequência é só um indicador de presença; o que mostra seu preparo é o domínio por tópico.</p>
+    <h3>Para que servem “Sei”, “Acho” e “Chutei”?</h3>
+    <p>Na questão, antes de responder, você pode marcar o quanto tem de certeza. É opcional e dá para ocultar em Configurações. Depois da resposta, o app mostra como sua certeza se compara ao resultado, e o erro em que você marcou “Sei” passa na frente na fila de revisão. Isso mostra onde você erra com certeza; não prevê a prova nem muda o cálculo do seu domínio.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
