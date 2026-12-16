@@ -1477,7 +1477,7 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-ic svg{width:24px;height:24px;}
 .aula-vis-tx{flex:1;min-width:0;}
 /* b299 v1.430 N1: pastilhas de formato no item e tiles grandes na tela da aula. Pastilha apagada = formato inexistente. */
-/* b301 N2: painel de comando das Aulas. Celular: grade 2x? de areas (cor da area); a area aberta ganha a faixa de azulejos embaixo (dense: a vizinha preenche o buraco). Desktop >=768: segue o mestre-detalhe do B57. */
+/* b301 N2: painel de comando das Aulas. Celular: grade 2x? de areas (cor da area); a area aberta ganha a faixa de azulejos na linha inteira logo abaixo, sem mover as outras. Desktop >=768: segue o mestre-detalhe do B57. */
 .area-cod{font-family:var(--font-display);font-weight:800;letter-spacing:.04em;color:var(--ar-t,var(--text2));margin-right:4px;}
 .aula-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
 .aula-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:88px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--ar,var(--line-soft));background:var(--ar-bg,var(--surface));color:var(--text);font:inherit;cursor:pointer;transition:transform .15s var(--ease-out);}
@@ -1500,15 +1500,29 @@ body.apl-trava{overflow:hidden;}
 .folha-fmt:focus-visible{outline:2px solid var(--fc);outline-offset:2px;}
 .aula-folha-corpo .rede-topico{margin:0;}
 @media (max-width:767px){
-  .aulas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:10px;}
+  .aulas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;row-gap:0;}
   .aulas-list>.quiz-area-row{display:contents;}
-  .aulas-list .area-row{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:116px;background:var(--ar-bg,var(--surface));border:1.5px solid var(--ar,var(--line-soft));margin-bottom:0;}
+  .aulas-list .area-row{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:116px;background:var(--ar-bg,var(--surface));border:1.5px solid var(--ar,var(--line-soft));}
   .aulas-list .area-row-name{font-size:13px;line-height:1.25;}
   .aulas-list .area-row-info{flex:none;width:100%;}
   .aulas-list .area-row .pg-area-chev{position:absolute;top:12px;right:12px;margin:0;}
   .aulas-list .area-row{position:relative;}
   .aulas-list .pg-area-row.quiz-area-row.open>.area-row{border-radius:16px;box-shadow:var(--shadow);}
-  .aulas-list .pg-area-row.quiz-area-row>.pg-area-topicos{grid-column:1/-1;border:1px solid var(--line-soft);border-radius:16px;margin-top:0;padding:10px;}
+  .aulas-list .pg-area-row.quiz-area-row>.pg-area-topicos{grid-column:1/-1;border:1px solid var(--line-soft);border-radius:16px;margin:0 0 10px;padding:10px;}
+  /* ordem fixa: cada area tem linha propria (par k: cards na linha 2k-1, faixa de azulejos na 2k); abrir uma area nunca move as outras */
+  .aulas-list>.pg-area-row.quiz-area-row>.area-row{margin-bottom:10px;}
+  .aulas-list>.quiz-area-row:nth-child(1)>.area-row{grid-row:1;grid-column:1;}
+  .aulas-list>.quiz-area-row:nth-child(1)>.pg-area-topicos{grid-row:2;}
+  .aulas-list>.quiz-area-row:nth-child(2)>.area-row{grid-row:1;grid-column:2;}
+  .aulas-list>.quiz-area-row:nth-child(2)>.pg-area-topicos{grid-row:2;}
+  .aulas-list>.quiz-area-row:nth-child(3)>.area-row{grid-row:3;grid-column:1;}
+  .aulas-list>.quiz-area-row:nth-child(3)>.pg-area-topicos{grid-row:4;}
+  .aulas-list>.quiz-area-row:nth-child(4)>.area-row{grid-row:3;grid-column:2;}
+  .aulas-list>.quiz-area-row:nth-child(4)>.pg-area-topicos{grid-row:4;}
+  .aulas-list>.quiz-area-row:nth-child(5)>.area-row{grid-row:5;grid-column:1;}
+  .aulas-list>.quiz-area-row:nth-child(5)>.pg-area-topicos{grid-row:6;}
+  .aulas-list>.quiz-area-row:nth-child(6)>.area-row{grid-row:5;grid-column:2;}
+  .aulas-list>.quiz-area-row:nth-child(6)>.pg-area-topicos{grid-row:6;}
 }
 .fmt-pills{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
 .acao-chip.fmt-pill{flex:none;min-width:52px;min-height:44px;padding:0 12px;border-radius:999px;gap:6px;}
@@ -10266,7 +10280,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.434';
+const APP_VERSAO='v1.435';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13395,7 +13409,7 @@ function _detalheAula(t){
   if(!content)return;
   const trAula=_treinoAula&&_treinoAula.t===t?_treinoAula:null;
   let html=`<button onclick="voltarHubAulas()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">${trAula?_textosAulaPendente(trAula).voltar:'← Aulas'}</button>
-    ${trAula?`<div class="rede-topico"><div class="tela-h-sub" style="margin-bottom:8px">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="btn-primary" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
+    ${trAula?`<div class="rede-topico"><div class="tela-h-sub" style="margin-bottom:8px">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="${item.audio?'btn-weak btn-neutral':'btn-primary'}" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
     ${ajudaBtnLinha(item.audio?'aulas-audio':'aulas-visual','Sobre esta aula')}
     <div class="tela-header" style="padding:14px 0 10px">
       <h2 class="tela-h-title">${sanitize(nomeTopico(t))}</h2>
