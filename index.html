@@ -620,7 +620,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 /* pip aposentado — a pílula deslizante (.nav-indicator) é o indicador de ativo */
 .nav-indicator{position:absolute;top:8px;bottom:8px;left:4px;width:calc((100% - 8px) / 5);border-radius:16px;background:var(--em-15);border:1px solid var(--em-24);transition:transform .34s var(--ease-spring);pointer-events:none;z-index:0;}
 .nav-item{z-index:1;}
-.nav-badge{position:absolute;top:7px;right:calc(50% - 19px);background:var(--red-solid);color:white;border-radius:10px;font-size:var(--fs-mini);font-weight:800;padding:1px 5px;min-width:16px;text-align:center;box-shadow:0 0 0 2px var(--nd-96);}
+.nav-badge{position:absolute;top:1px;left:calc(50% + 10px);right:auto;background:var(--red-solid);color:white;border-radius:10px;font-size:var(--fs-mini);font-weight:800;padding:1px 5px;min-width:16px;text-align:center;box-shadow:0 0 0 2px var(--nd-96);}
 /* ── PAINEL "MAIS" (bottom sheet) ── */
 .sheet-overlay{position:fixed;inset:0;z-index:var(--z-sheet);background:var(--sc-45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;}
 .sheet-overlay.open{opacity:1;pointer-events:auto;}
@@ -2244,7 +2244,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     font-size:12.5px;letter-spacing:.04em;padding:12px 14px;border-radius:12px;}
   .nav-item.active{background:var(--em-12);}
   .nav-indicator{display:none;} /* pílula horizontal não faz sentido no rail vertical */
-  .nav-badge{position:static;margin-left:auto;box-shadow:none;top:auto;right:auto;}
+  .nav-badge{position:static;margin-left:auto;box-shadow:none;top:auto;left:auto;right:auto;}
   /* C8: no desktop o rail mostra TODOS os destinos; o "Mais" (bottom sheet) some. */
   .nav-desk{display:flex;}
   .nav-mais-btn{display:none;}
@@ -10223,7 +10223,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.432';
+const APP_VERSAO='v1.433';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12964,14 +12964,15 @@ const FN_ICONES={praticar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12
 function fnIcone(fn){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--fc)" aria-hidden="true">'+(FN_ICONES[fn]||'')+'</svg>';}
 function acaoChipHTML(fn,rotulo,onclick,rotuloLongo,n){return '<button type="button" class="acao-chip acao-chip--'+fn+'" onclick="'+onclick+'"'+(rotuloLongo?' aria-label="'+rotuloLongo+'"':'')+'>'+fnIcone(fn)+'<span>'+rotulo+(n!=null?' <span class="acao-chip-n">'+n+'</span>':'')+'</span></button>';}
 // quais: 'p' praticar (primário) · 'c' cards · 'r' resumo · 'a' ouvir a aula. Só entra o que existe para o tópico.
-function acoesRedeTopicoHTML(t,quais){
+// secundario=true: a tela ja tem o primario vermelho dela (ex.: "Ouvir" na tela da aula); o Praticar vira btn-weak (uma acao primaria por tela, b301).
+function acoesRedeTopicoHTML(t,quais,secundario){
   if(!t||!TOPICOS[t])return '';
-  const b=[],ch=[];
+  const b=[],ch=[],clsP=secundario?'btn-weak btn-neutral':'btn-primary';
   if(quais.includes('p')&&_treinoAula&&_treinoAula.t===t){
-    b.push(`<button type="button" class="btn-primary" onclick="seguirTreinoAposAula()">${_textosAulaPendente(_treinoAula).btn}</button>`);
+    b.push(`<button type="button" class="${clsP}" onclick="seguirTreinoAposAula()">${_textosAulaPendente(_treinoAula).btn}</button>`);
   } else if(quais.includes('p')){
     const n=Object.values(allQuestoes).filter(q=>q.topico===t).length;
-    if(n)b.push(`<button type="button" class="btn-primary" onclick="praticarTopicoDaAula('${t}')">Praticar este tópico: ${n} ${n===1?'questão':'questões'}</button>`);
+    if(n)b.push(`<button type="button" class="${clsP}" onclick="praticarTopicoDaAula('${t}')">Praticar este tópico: ${n} ${n===1?'questão':'questões'}</button>`);
   }
   if(quais.includes('c')){
     const n=materialDoTopico(t).cards.length;
@@ -13340,7 +13341,7 @@ function _detalheAula(t){
     cartoesVis+=_cartaoVisHTML(t,'mapa',item.mapa);
   }
   if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes aula-vis-cartoes--grade">'+cartoesVis+'</div>';
-  const rede=acoesRedeTopicoHTML(t,'pcr');
+  const rede=acoesRedeTopicoHTML(t,'pcr',!!item.audio);
   if(rede)html+='<div class="sec-title mt14">Depois da aula</div>'+rede;
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
     html+='<div class="sec-title mt14">Fontes</div><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
