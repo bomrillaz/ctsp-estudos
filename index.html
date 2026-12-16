@@ -1533,7 +1533,14 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-prox{font-size:12px;color:#E4E7F1;margin-top:6px;}
 .pat-risco{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--em-16);border:1px solid var(--ember);border-radius:10px;padding:8px 10px;margin-top:10px;font-size:12px;line-height:1.35;}
 .pat-risco-b{background:var(--ember);color:var(--navy-deep);border-radius:8px;font-size:12px;font-weight:700;padding:8px 12px;min-height:36px;flex-shrink:0;}
-.pat-foot{font-size:var(--fs-mini);color:#B7BED2;margin-top:8px;line-height:1.4;}
+.pat-card.tem-pat .pat-prox,.pat-card.tem-pat .pat-risco{margin-right:78px;}   /* b299 v1.428: a pose (64px + right 14px) senta na borda de cima do #metas-card e cobria o texto logo acima */
+/* b299 v1.428: "(?)" de ajuda, componente unico. Circulo 20px, alvo de toque 44px (::before). Texto em AJUDA/abrirAjuda; fecha por X, Esc e clique fora. */
+.ajuda-btn{position:relative;display:inline-grid;place-items:center;width:20px;height:20px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:700 12px/1 var(--font-display);letter-spacing:0;text-transform:none;vertical-align:middle;margin-left:6px;opacity:.9;cursor:pointer;}
+.ajuda-btn::before{content:'';position:absolute;inset:-12px;}
+.ajuda-btn:focus-visible{outline:2px solid var(--ember);outline-offset:2px;}
+#ajuda-overlay{z-index:calc(var(--z-doc) + 1);}   /* acima do mapa/infografico (z-doc) e da pergunta de bolso */
+.ajuda-p{font-size:15px;line-height:1.55;color:var(--text);margin:6px 6px 10px;}
+.aulas-ajuda{display:flex;justify-content:flex-end;margin:-4px 0 2px;font-size:12px;color:var(--text3);align-items:center;}
 .pat-retro{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:6px 6px 6px 14px;margin-top:10px;order:4;}
 .pat-retro-tx{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--text2);}
 .pat-retro-tx b{font-size:14px;color:var(--text);}
@@ -3310,13 +3317,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <div class="pat-topo hidden" id="pat-topo">
             <div class="pat-row">
               <div class="pat-ins" id="pat-ins"></div>
-              <div class="pat-txt"><div class="pat-k">Sua patente</div><div class="pat-n" id="pat-n"></div></div>
+              <div class="pat-txt"><div class="pat-k">Sua patente<button type="button" class="ajuda-btn" aria-label="O que é a patente" onclick="abrirAjuda('patente',event)">?</button></div><div class="pat-n" id="pat-n"></div></div>
               <button type="button" class="pat-link" onclick="navTo('progresso')">Ver território</button>
             </div>
             <div class="pat-bar" id="pat-bar" role="progressbar" aria-label="Caminho até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pat-fill" id="pat-fill"></div></div>
             <div class="pat-prox" id="pat-prox"></div>
             <div class="pat-risco hidden" id="pat-risco" role="status"><span id="pat-risco-t"></span><button type="button" class="pat-risco-b" id="pat-risco-b" onclick="patRevisarRisco()">Revisar</button></div>
-            <div class="pat-foot">Sobe só com domínio real dos tópicos, pesado pela cota do edital. Simbólica: não é nota nem prevê a prova.</div>
           </div>
         <!-- S62: as metas do dia lado a lado. Antes só existia o anel de questões,
              encostado na saudação; anéis ali espremeriam o nome no celular, então
@@ -3395,8 +3401,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <div class="adapt-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
           <div class="adapt-btn-info">
             <div id="treino-badge">Recomendado agora</div>
-            <div class="adapt-btn-title">Sessão do dia</div>
-            <div id="treino-sub" class="adapt-btn-sub">Revisão vencida + ponto fraco + assunto novo, intercalado com flashcards</div>
+            <div class="adapt-btn-title">Sessão do dia<button type="button" class="ajuda-btn" aria-label="O que é a Sessão do dia" onclick="abrirAjuda('sessao',event)">?</button></div>
+            <div id="treino-sub" class="adapt-btn-sub">Questões e cards do dia</div>
           </div>
           <div class="adapt-btn-arrow">→</div>
         </div>
@@ -3473,8 +3479,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             <div class="diag-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.2 7.8 14.3 14.3 7.8 16.2 9.7 9.7 16.2 7.8"/></svg></div>
             <div class="diag-card-info">
               <div class="diag-card-tag">Comece por aqui</div>
-              <div class="diag-card-title">Simulado de nivelamento</div>
-              <div class="diag-card-sub">15 questões pelas 5 áreas para medir seu domínio. A plataforma aprende seu nível e passa a adaptar os estudos a partir daí.</div>
+              <div class="diag-card-title">Simulado de nivelamento<button type="button" class="ajuda-btn" aria-label="O que é o simulado de nivelamento" onclick="abrirAjuda('nivelamento',event)">?</button></div>
+              <div class="diag-card-sub">15 questões pelas 5 áreas</div>
             </div>
             <div class="adapt-btn-arrow">→</div>
           </div>
@@ -3898,6 +3904,15 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Mais
     </div>
   </nav>
+
+  <!-- b299 v1.428: ajuda "(?)": um só overlay (X, Esc via OVERLAYS_ATIVOS, clique fora) -->
+  <div class="sheet-overlay" id="ajuda-overlay" aria-hidden="true" inert onclick="fecharAjuda(event)">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="ajuda-t" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <div class="apl-caps-cab"><div class="sheet-title" id="ajuda-t"></div><button type="button" class="apl-x" data-foco-inicial aria-label="Fechar" onclick="fecharAjuda()">&times;</button></div>
+      <p class="ajuda-p" id="ajuda-p"></p>
+    </div>
+  </div>
 
   <!-- b276: capítulos do player das Aulas — folha (X, Esc via OVERLAYS_ATIVOS, clique fora) -->
   <div class="sheet-overlay" id="aula-caps-overlay" aria-hidden="true" inert onclick="aplFecharCaps(event)">
@@ -10134,7 +10149,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.427';
+const APP_VERSAO='v1.428';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11509,7 +11524,7 @@ function _ctaSessaoDoDia(classeBtn){
   // prometeria um número que o clique não entrega. Sem contagem, mesma copy do modal.
   return !treinoFeitoHoje()
     ? `<button class="${classeBtn}" style="width:100%" onclick="abrirIntro('sessao')">Ir para a Sessão do dia</button>
-       <div class="hub-hint">Questões e flashcards intercalados, na medida do seu dia.</div>`
+       <div class="hub-hint">Questões e cards do dia<button type="button" class="ajuda-btn" aria-label="O que é a Sessão do dia" onclick="abrirAjuda('sessao',event)">?</button></div>`
     : `<div class="hub-ok">✓ Sessão do dia concluída</div><button class="btn-weak" style="width:100%" onclick="abrirIntro('meta',1)">Responder mais assim mesmo</button>`;
 }
 function renderQuizHub(){
@@ -12051,7 +12066,7 @@ function atualizarCardTreino(){
   const tb=document.getElementById('treino-badge'),tsub=document.getElementById('treino-sub');
   if(!tb||!tsub)return;
   if(treinoFeitoHoje()){tb.textContent='✓ Concluído hoje';tb.classList.add('badge-feito');tsub.textContent='Sessão do dia cumprida. Refaça se quiser.';}
-  else{tb.textContent='Recomendado agora';tb.classList.remove('badge-feito');tsub.textContent='Revisão vencida + ponto fraco + assunto novo, intercalado com flashcards';}
+  else{tb.textContent='Recomendado agora';tb.classList.remove('badge-feito');tsub.textContent='Questões e cards do dia';}
 }
 function fecharFim(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('modal-fim').classList.add('hidden');}
 function fimIr(fn){document.getElementById('modal-fim').classList.add('hidden');if(typeof fn==='function')fn();}
@@ -12248,7 +12263,7 @@ function _hubCards(){
   // lança ela (questão+card intercalados), não uma fila de cards isolada (2ª fonte de verdade).
   const cta = !treinoFeitoHoje()
     ? `<button class="btn-primary" style="width:100%" onclick="abrirIntro('sessao')">Ir para a Sessão do dia</button>
-       <div class="hub-hint">${resta>0?resta+' card'+(resta!==1?'s':'')+' ainda hoje. Ou toque':'Toque'} um card abaixo para estudar avulso.</div>`
+       <div class="hub-hint">${resta>0?resta+' card'+(resta!==1?'s':'')+' hoje':'Estudo avulso abaixo'}<button type="button" class="ajuda-btn" aria-label="Como estudar cards" onclick="abrirAjuda('cards',event)">?</button></div>`
     : `<div class="hub-ok">✓ Sessão do dia concluída</div>${acervo>0?`<button class="btn-weak" style="width:100%" onclick="iniciarMetaCards()">Revisar mais assim mesmo</button>`:`<div class="hub-hint">Tudo revisado. Fixe com questões na Sessão do dia.</div>`}`;
   body.innerHTML=`<div class="hub-inicio" role="status">${cta}</div>`+renderCardLista();
   mascoteHubRender('cards',mh);
@@ -12785,7 +12800,7 @@ function _hubResumos(){
   const content=document.getElementById('resumos-content');
   const cta = fila.length>0
     ? `<button class="btn-weak" style="width:100%" onclick="iniciarMetaResumos()">Ler ${fila.length} resumo${fila.length!==1?'s':''} pendente${fila.length!==1?'s':''}</button>
-       <div class="hub-hint">Leitura é preparo, o teste fica na Sessão do dia. Ou toque um resumo abaixo para ler avulso.</div>`
+       <div class="hub-hint">Leitura avulsa abaixo<button type="button" class="ajuda-btn" aria-label="Como usar os resumos" onclick="abrirAjuda('resumos',event)">?</button></div>`
     : (acervo>0
         ? `<div class="hub-ok">✓ Resumos em dia</div><button class="btn-weak" style="width:100%" onclick="iniciarMetaResumos()">Ler mais assim mesmo</button>`
         : `<div class="hub-ok">✓ Resumos em dia</div><div class="hub-hint">Próximas revisões já agendadas. Fixe com questões na Sessão do dia.</div>`);
@@ -13124,6 +13139,7 @@ let aulasModo='hub',aulaAtual=null,_aulaAudioBaixando=null,_aulaAudioUrl=null;
 const AULAS_ORIGEM_TXT_AUDIO='A narração das aulas usa vozes sintéticas (IA), inspiradas nos autores da plataforma, e foi gerada a partir das normas. O infográfico e o mapa foram escritos a partir dela. Tudo foi revisado contra as normas, mas serve para aprofundar e não substitui o texto oficial: em qualquer divergência, vale a norma.';
 const AULAS_ORIGEM_TXT_VISUAL='O infográfico e o mapa foram revisados contra as normas, mas servem para aprofundar e não substituem o texto oficial: em qualquer divergência, vale a norma.';
 // Fonte única do aviso: o trecho sobre voz sintética só aparece quando há áudio (hub: alguma aula com áudio; detalhe: a aula tem).
+function ajudaBtnLinha(chave,rot){return '<div class="aulas-ajuda">'+rot+'<button type="button" class="ajuda-btn" aria-label="'+rot+'" onclick="abrirAjuda(\''+chave+'\',event)">?</button></div>';}
 function aulasOrigemHTML(temAudio){return '<div class="aulas-origem">'+(temAudio?AULAS_ORIGEM_TXT_AUDIO:AULAS_ORIGEM_TXT_VISUAL)+'</div>';}
 function aulasDados(){return (typeof AULAS!=='undefined'&&AULAS)?AULAS:{};}
 // PJ18: só entra na lista quem tem tópico VÁLIDO (existe em TOPICOS, filtro contra
@@ -13136,7 +13152,7 @@ function renderAulas(){
 function _hubAulas(){
   const content=document.getElementById('aulas-content');
   if(!content)return;
-  content.innerHTML=aulasOrigemHTML(aulasTopicos().some(t=>aulasDados()[t].audio))+renderAulaLista();
+  content.innerHTML=ajudaBtnLinha(aulasTopicos().some(t=>aulasDados()[t].audio)?'aulas-audio':'aulas-visual','Sobre as aulas')+renderAulaLista();
   _marcarAulasBaixadas();
 }
 // IndexedDB é assíncrono e navTo/renderAulas são SÍNCRONOS (§3.2 do plano) — o hub
@@ -13212,7 +13228,7 @@ function _detalheAula(t){
   const trAula=_treinoAula&&_treinoAula.t===t?_treinoAula:null;
   let html=`<button onclick="voltarHubAulas()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">${trAula?_textosAulaPendente(trAula).voltar:'← Aulas'}</button>
     ${trAula?`<div class="rede-topico"><div class="tela-h-sub" style="margin-bottom:8px">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="btn-primary" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
-    ${aulasOrigemHTML(!!item.audio)}
+    ${ajudaBtnLinha(item.audio?'aulas-audio':'aulas-visual','Sobre esta aula')}
     <div class="tela-header" style="padding:14px 0 10px">
       <h2 class="tela-h-title">${sanitize(nomeTopico(t))}</h2>
       <div class="tela-h-sub">${area?sanitize(area+' · '+(aInfo.nome||'')):''}</div>
@@ -13262,7 +13278,7 @@ const VIS_W=210,VIS_GX=56,VIS_GY=10,VIS_PAD=24,VIS_KMIN=0.2,VIS_KMAX=2.5,VIS_LIM
 let _vis=null;
 function _cartaoVisHTML(t,tipo,dado){
   const mapa=tipo==='mapa';
-  const sub=mapa?(_visContar(dado)+' tópicos · toque nos ramos, amplie e arraste'):((dado.blocos||[]).length+' blocos de leitura');
+  const sub=mapa?(_visContar(dado)+' tópicos'):((dado.blocos||[]).length+' blocos de leitura');
   return `<button type="button" class="aula-vis-cartao" onclick="abrirVisualizador('${t}','${tipo}')"><span><span class="aula-vis-t">${mapa?'Abrir mapa mental':'Abrir infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
 }
 function _visContar(no){return 1+(Array.isArray(no&&no.filhos)?no.filhos.reduce((a,f)=>a+_visContar(f),0):0);}
@@ -13562,7 +13578,7 @@ function _mapaTopo(){
   const el=document.getElementById('vis-topo');if(!el||!_vis)return;
   const comp=_vis.modo==='completar';
   const seg=_vis.ramos.length?'<div class="vis-seg" role="group" aria-label="Modo do mapa"><button type="button" aria-pressed="'+(!comp)+'" onclick="_mapaModo(\'explorar\')">Explorar</button><button type="button" aria-pressed="'+comp+'" onclick="_mapaModo(\'completar\')">Completar</button></div>':'';
-  el.innerHTML=seg+'<div class="vis-dica">'+(comp?'Complete o mapa: para cada ramo, tente lembrar o que há dentro antes de tocar para revelar. Depois diga se lembrou.':'Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.')+'</div>';
+  el.innerHTML=seg+'<div class="vis-dica">'+(comp?'Modo Completar':'Modo Explorar')+'<button type="button" class="ajuda-btn" aria-label="Como usar o mapa" onclick="abrirAjuda(\''+(comp?'mapa-completar':'mapa')+'\',event)">?</button></div>';
 }
 function _mapaAval(){
   const el=document.getElementById('vis-aval');if(!el||!_vis)return;
@@ -18067,7 +18083,34 @@ document.addEventListener('keydown',e=>{
 // (é o que já mordeu o projeto: b116/etapa2 registrou pix-overlay ficando de fora da
 // varredura de Esc por reusar a classe .show de outro overlay). Mesma ordem de
 // prioridade de sempre: gate → splash → rep → pix → mais → modal genérico.
+// b299 v1.428: "(?)" de ajuda. Fonte unica do texto. Ressalvas de honestidade (nao e nota, nao preve a prova, nao substitui a norma)
+// ficam aqui com o texto IDENTICO ao que tinham na tela; nunca removidas, so atras do (?). Alerta/aviso de norma NAO vira (?).
+const AJUDA={
+  patente:{t:'Sua patente',p:'Sobe só com domínio real dos tópicos, pesado pela cota do edital. Simbólica: não é nota nem prevê a prova.'},
+  sessao:{t:'Sessão do dia',p:'Revisão vencida + ponto fraco + assunto novo, intercalado com flashcards. Questões e flashcards intercalados, na medida do seu dia.'},
+  nivelamento:{t:'Simulado de nivelamento',p:'15 questões pelas 5 áreas para medir seu domínio. A plataforma aprende seu nível e passa a adaptar os estudos a partir daí.'},
+  cards:{t:'Cards',p:'Ou toque um card abaixo para estudar avulso.'},
+  resumos:{t:'Resumos',p:'Leitura é preparo, o teste fica na Sessão do dia. Ou toque um resumo abaixo para ler avulso.'},
+  'aulas-audio':{t:'Sobre as aulas',p:AULAS_ORIGEM_TXT_AUDIO},
+  'aulas-visual':{t:'Sobre as aulas',p:AULAS_ORIGEM_TXT_VISUAL},
+  mapa:{t:'Mapa mental',p:'Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.'},
+  'mapa-completar':{t:'Modo Completar',p:'Complete o mapa: para cada ramo, tente lembrar o que há dentro antes de tocar para revelar. Depois diga se lembrou.'}
+};
+function abrirAjuda(chave,ev){
+  if(ev){ev.stopPropagation();ev.preventDefault();}
+  const a=AJUDA[chave],o=document.getElementById('ajuda-overlay');
+  if(!a||!o)return;
+  document.getElementById('ajuda-t').textContent=a.t;
+  document.getElementById('ajuda-p').textContent=a.p;
+  o.classList.add('open');
+}
+function fecharAjuda(e){
+  if(e&&e.target!==e.currentTarget)return;
+  const o=document.getElementById('ajuda-overlay');
+  if(o)o.classList.remove('open');
+}
 const OVERLAYS_ATIVOS=[
+  {id:'ajuda-overlay',classe:'open',fechar:el=>fecharAjuda({target:el,currentTarget:el})},
   {id:'onboard-gate',classe:'active',fechar:()=>fecharOnboard()},
   {id:'splash-screen',classe:'active',fechar:()=>fecharSplash()},
   {id:'conf-overlay',classe:'show',fechar:()=>_confFechar(null)},
