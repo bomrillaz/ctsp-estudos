@@ -1502,7 +1502,9 @@ button.vis-no{cursor:pointer;}
 #pb-overlay{z-index:calc(var(--z-doc) + 1);}   /* sem :has (iOS < 15.4); só a pergunta de bolso usa este id */
 body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden;}   /* b295: classe no body (sem :has, iOS < 15.4) ligada por _mascoteSync() */   /* o mascote (z 25, fora do #app) desenhava por cima da barra */
 /* b298 patente de Prontidão: tokens existentes, sem cor solta; desktop herda o fluxo (card cabe na coluna esquerda) */
-.pat-card{background:linear-gradient(160deg,var(--navy-2),var(--navy-deep));color:var(--w-90);border-radius:16px;padding:14px 14px 12px;margin-top:14px;order:4;box-shadow:var(--shadow);}
+.pat-card.tem-pat{background:var(--w-08);border:1px solid var(--w-10);border-radius:18px;padding:12px 8px 8px;}
+.pat-card.tem-pat>.metas-card{margin-top:2px;}
+.pat-topo{padding:0 6px 12px;}
 .pat-row{display:flex;gap:12px;align-items:center;}
 .pat-ins,.pat-ov-ins{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:var(--w-08);display:grid;place-items:center;}
 .pat-ins svg{width:36px;height:36px;}
@@ -2745,7 +2747,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         </div>
       </div>
       <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico, e no fim de cada uma um botão leva às questões do mesmo tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
-      <p class="lp-p">E você acompanha o seu domínio por uma patente de Prontidão, de Soldado a 2º Sargento, que sobe com o que você realmente domina e acompanha se ele cair. É simbólica: não é nota, não tem ranking e não prevê a prova.</p>
+      <p class="lp-p">E você acompanha o seu domínio por uma patente, de Soldado a 2º Sargento, que sobe com o que você realmente domina e acompanha se ele cair. É simbólica: não é nota, não tem ranking e não prevê a prova.</p>
     </div>
   </section>
 
@@ -3286,6 +3288,20 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             <div class="dash-name" id="dash-nome">Bombeiro</div>
           </div>
         </div>
+        <!-- b298 v1.422: UM painel só. #pat-card envolve a patente (#pat-topo, nasce .hidden: sem 20 respostas não aparece) e a meta do dia
+             (mesmos ids e funções de antes). Sem patente, o painel é só a meta, como sempre foi. -->
+        <div class="pat-card" id="pat-card">
+          <div class="pat-topo hidden" id="pat-topo">
+            <div class="pat-row">
+              <div class="pat-ins" id="pat-ins"></div>
+              <div class="pat-txt"><div class="pat-k">Sua patente</div><div class="pat-n" id="pat-n"></div></div>
+              <button type="button" class="pat-link" onclick="navTo('progresso')">Ver território</button>
+            </div>
+            <div class="pat-bar" id="pat-bar" role="progressbar" aria-label="Caminho até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pat-fill" id="pat-fill"></div></div>
+            <div class="pat-prox" id="pat-prox"></div>
+            <div class="pat-risco hidden" id="pat-risco" role="status"><span id="pat-risco-t"></span><button type="button" class="pat-risco-b" id="pat-risco-b" onclick="patRevisarRisco()">Revisar</button></div>
+            <div class="pat-foot">Sobe só com domínio real dos tópicos, pesado pela cota do edital. Simbólica: não é nota nem prevê a prova.</div>
+          </div>
         <!-- S62: as metas do dia lado a lado. Antes só existia o anel de questões,
              encostado na saudação; anéis ali espremeriam o nome no celular, então
              ganharam uma linha própria, que também deixa as metas com o mesmo peso.
@@ -3326,6 +3342,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             </div>
           </div>
         </div>
+        </div><!-- /#pat-card -->
         <!-- F2c: cartão de fechamento do dia — substitui o toast de 2,5s (não persistia).
              Mostrado quando userStats.diaCelebrado===diaLocal(); some sozinho na virada do dia. -->
         <div class="dia-fechado hidden" id="dia-fechado-card">
@@ -3368,17 +3385,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <div class="adapt-btn-arrow">→</div>
         </div>
         <!-- b298: patente de Prontidão (derivada do domínio, sem percentual) + retrospectiva do mês. Nasce .hidden: sem 20 respostas não aparece. -->
-        <div class="pat-card hidden" id="pat-card">
-          <div class="pat-row">
-            <div class="pat-ins" id="pat-ins"></div>
-            <div class="pat-txt"><div class="pat-k">Sua patente de Prontidão</div><div class="pat-n" id="pat-n"></div></div>
-            <button type="button" class="pat-link" onclick="navTo('progresso')">Ver território</button>
-          </div>
-          <div class="pat-bar" id="pat-bar" role="progressbar" aria-label="Caminho até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="pat-fill" id="pat-fill"></div></div>
-          <div class="pat-prox" id="pat-prox"></div>
-          <div class="pat-risco hidden" id="pat-risco" role="status"><span id="pat-risco-t"></span><button type="button" class="pat-risco-b" id="pat-risco-b" onclick="patRevisarRisco()">Revisar</button></div>
-          <div class="pat-foot">Sobe só com domínio real dos tópicos, pesado pela cota do edital. Simbólica: não é nota nem prevê a prova.</div>
-        </div>
         <div class="pat-retro hidden" id="pat-retro">
           <div class="pat-retro-tx"><b id="pat-retro-t"></b><span id="pat-retro-s"></span></div>
           <button type="button" class="pat-retro-ver" onclick="abrirRetroMes()">Ver</button>
@@ -5608,7 +5614,7 @@ function renderProntidao(){
 // Cortes 40/60/80 do protótipo b289, calibrados em harness_b298_patente (ver relato do bloco).
 // Base: gamificação g 0,25 a 0,49 e automonitoramento d=0,42 em DESEMPENHO (BASE_cientifica_b293): atrelada a
 // domínio, não a tempo de tela; o texto nunca diz que "motiva".
-const PAT_RANKS=[{n:'Soldado',min:0,div:0},{n:'Cabo',min:.40,div:2},{n:'3º Sargento',min:.60,div:3},{n:'2º Sargento',min:.80,div:4}];
+const PAT_RANKS=[{n:'Soldado',abr:'Sd',min:0,div:0},{n:'Cabo',abr:'Cb',min:.40,div:2},{n:'3º Sargento',abr:'3º Sgt',min:.60,div:3},{n:'2º Sargento',abr:'2º Sgt',min:.80,div:4}];
 const PAT_HISTERESE=.02, PAT_JANELA_RISCO_D=7, PAT_FIRME=.6;
 const PAT_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 let _patRisco=null,_patStory=null,_patModo=null,_patMesChave=null;
@@ -5672,16 +5678,18 @@ function patMesAnterior(hoje){
   return{chave:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),nome:PAT_MESES[d.getMonth()]};
 }
 function renderPatente(){
-  const el=document.getElementById('pat-card'),rt=document.getElementById('pat-retro');
+  const el=document.getElementById('pat-topo'),rt=document.getElementById('pat-retro'),pn=document.getElementById('pat-card'),nm=document.getElementById('dash-nome');
   if(!el)return;
   const est=patEstado();
-  if(!est){el.classList.add('hidden');if(rt)rt.classList.add('hidden');_patRisco=null;return;}
+  const base=nm?(nm.dataset.nome||nm.textContent):'';
+  if(!est){el.classList.add('hidden');if(pn)pn.classList.remove('tem-pat');if(rt)rt.classList.add('hidden');_patRisco=null;if(nm){nm.textContent=base;nm.removeAttribute('title');nm.removeAttribute('aria-label');}return;}
   const st=patLer();
   patGravar({atual:est.idx});
-  el.classList.remove('hidden');
+  el.classList.remove('hidden');if(pn)pn.classList.add('tem-pat');
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  if(nm){nm.textContent=est.rank.abr+' '+base;nm.title=est.rank.n+' '+base;nm.setAttribute('aria-label',est.rank.n+' '+base);}   // a patente anda lado a lado com o nome (forma militar abreviada)
   set('pat-n',est.rank.n);
-  set('pat-prox',est.prox?'Próxima: '+est.prox.n:'Patente máxima de Prontidão');
+  set('pat-prox',est.prox?'Próxima: '+est.prox.n:'Patente máxima: '+est.rank.n);
   const ins=document.getElementById('pat-ins');if(ins)ins.innerHTML=patInsignia(est.rank.div);
   const fill=document.getElementById('pat-fill');if(fill)fill.style.transform='scaleX('+est.frac.toFixed(3)+')';
   const bar=document.getElementById('pat-bar');if(bar)bar.setAttribute('aria-valuenow',String(Math.round(est.frac*100)));
@@ -5690,7 +5698,7 @@ function renderPatente(){
   if(rk){
     rk.classList.toggle('hidden',!est.risco);
     if(est.risco){
-      set('pat-risco-t','Em risco: sem revisão, em '+PAT_JANELA_RISCO_D+' dias a patente pode voltar para '+PAT_RANKS[est.idx-1].n+'.'+(est.risco.nome?' O que mais pesa: '+est.risco.nome+'.':''));
+      set('pat-risco-t','Patente em risco. Sem revisão por '+PAT_JANELA_RISCO_D+' dias, ela pode passar de '+est.rank.n+' para '+PAT_RANKS[est.idx-1].n+'.'+(est.risco.nome?' O que mais pesa: '+est.risco.nome+'.':''));
       const b=document.getElementById('pat-risco-b');if(b)b.classList.toggle('hidden',!est.risco.topico);
     }
   }
@@ -5746,13 +5754,13 @@ function abrirPatente(modo,est,extra){
     _patMesChave=extra.mes.chave;
     linhas=[extra.ret.dias+(extra.ret.dias===1?' dia estudado':' dias estudados'),extra.ret.questoes+' questões respondidas',firmesTxt];
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
-    set('pat-ov-p','Hoje você está de '+est.rank.n+' de Prontidão.');
+    set('pat-ov-p','Patente atual: '+est.rank.n+'.');
     _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:'Meu mês de '+extra.mes.nome,div:est.rank.div,linhas:linhas.concat(['Patente: '+est.rank.n])};
   }else{
     linhas=[firmesTxt];
-    set('pat-ov-t','Promovido a '+est.rank.n);
+    set('pat-ov-t','Nova patente: '+est.rank.n);
     set('pat-ov-p','Seu domínio dos tópicos, pesado pela cota do edital, chegou a esta patente. Se o domínio cair, a patente acompanha.');
-    _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:est.rank.n+' de Prontidão',div:est.rank.div,linhas};
+    _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:'Patente: '+est.rank.n,div:est.rank.div,linhas};
   }
   const l=document.getElementById('pat-ov-l');if(l)l.innerHTML=linhas.map(s=>'<li>'+sanitize(s)+'</li>').join('');
   const ins=document.getElementById('pat-ov-ins');if(ins)ins.innerHTML=patInsignia(est.rank.div);
@@ -10076,7 +10084,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.421';
+const APP_VERSAO='v1.422';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10543,7 +10551,7 @@ function renderDashboard(){
 
   const nomeDisplay=userProfile.nome&&userProfile.nome!==currentUser.email?userProfile.nome.split(' ')[0]:(currentUser.email||'').split('@')[0];
   const dashNome=document.getElementById('dash-nome');
-  if(dashNome)dashNome.textContent=nomeDisplay||'Bombeiro';
+  if(dashNome){dashNome.textContent=nomeDisplay||'Bombeiro';dashNome.dataset.nome=nomeDisplay||'Bombeiro';}   // b298: renderPatente prefixa a patente a partir de data-nome
   // S30: saudação contextual
   const hh=new Date().getHours();
   const gEl=document.getElementById('dash-greeting');
@@ -16190,7 +16198,7 @@ const TOUR_PASSOS=[
   // Dois blocos SEPARADOS de proposito: cada um nasce vazio por conta propria
   // ("Seu foco" nasce .hidden, "Foco da semana" nasce sem HTML) e um titulo que
   // anunciasse os dois mentiria quando so um aparecesse.
-  {tela:'inicio',sel:'#pat-card',titulo:'Sua patente de Prontidão',
+  {tela:'inicio',sel:'#pat-topo',titulo:'Sua patente',
    texto:'De Soldado a 2º Sargento, conforme o seu domínio dos tópicos, pesado pela cota do edital. É simbólica: não é nota e não prevê a prova. Se ela estiver perto de cair, o app avisa e mostra o tópico para revisar.'},
   {tela:'inicio',sel:'#foco-bloco',titulo:'Seu foco',
    texto:'Quando um tópico fica para trás, ele aparece aqui com resumo, flashcards e questões numa lista só. Você roda tudo em sequência, sem voltar ao painel entre um item e outro.'},
@@ -16934,7 +16942,7 @@ const DOCS={
     <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
-    <h3>O que é a patente de Prontidão?</h3>
+    <h3>O que é a patente?</h3>
     <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. Você pode gerar uma imagem da promoção ou do seu mês para compartilhar; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
     <h3>Existe um teste de questões sem criar conta?</h3>
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões.</p>
