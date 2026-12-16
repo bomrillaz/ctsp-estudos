@@ -4846,6 +4846,24 @@ function fsrsUpdate(card,acertou){
 }
 
 // ── Data de revisão unificada: FSRS → SM-2 legado → vencida ──
+// b299 QUIZ-RESPONDIDA-HOJE: "respondida hoje" = FSRS `last` no dia LOCAL (mesma regra do _pbBloqueadas; sem campo novo).
+// Fonte unica dos sorteios (montarFilaEstudo, Treino/Sessao via montarTreinoDoDiaCru, selecionarAdaptativo, topico, incidencia,
+// intercalado). EXCECOES de proposito: Caderno/Modo Erro (reerrar e o ponto), revisao FSRS vencida (a vencida nunca e de hoje:
+// o agendamento joga o `next` para frente), Diagnostico/Simulado e abrir 1 questao escolhida. Conjunto todo respondido hoje:
+// os caminhos de tema repetem COM aviso (livresOuRepete), os globais avisam e nao abrem fila vazia.
+function semRespondidasHoje(qs){
+  const f=(userStats&&userStats.questoesFSRS)||{},hoje=diaLocal();
+  return (qs||[]).filter(q=>{const l=q&&f[q.id]&&f[q.id].last;return !(l&&diaLocal(new Date(l))===hoje);});
+}
+const AVISO_REPETE_HOJE='Você já respondeu tudo daqui hoje. Repetindo as questões; amanhã volta o ritmo normal.';
+// Filtra; se sobrar nada (e havia questão), devolve o conjunto original e avisa. Use nos caminhos em que o usuário ESCOLHEU o tema.
+function livresOuRepete(qs){
+  const l=semRespondidasHoje(qs);
+  if(l.length)return l;
+  if(!(qs&&qs.length))return qs;
+  showToast(AVISO_REPETE_HOJE);
+  return qs;
+}
 function questaoDue(id){
   const f=userStats.questoesFSRS&&userStats.questoesFSRS[id];
   if(f&&f.next)return f.next;
@@ -5014,7 +5032,7 @@ function praticarIds(ids,rotulo){
   const qs=(ids||[]).map(id=>allQuestoes[id]).filter(Boolean);
   if(!qs.length){showToast('Questões deste assunto ainda não carregaram.');return;}
   quizArea=qs[0].area||'TODAS';quizModoErro=false;
-  quizQueue=shuffle(qs);quizIdx=0;quizSessao={c:0,t:0};
+  quizQueue=shuffle(livresOuRepete(qs));quizIdx=0;quizSessao={c:0,t:0};   // b299
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent=rotulo||'Alta incidência';
   navTo('quiz');renderQuizQ();
@@ -5083,7 +5101,7 @@ function selecionarAdaptativo(limite=12){
   let pool=[];
   perfil.forEach(p=>{
     const cota=Math.max(1,Math.round(p.peso/totalPeso*limite*1.6));
-    const qs=Object.values(allQuestoes).filter(q=>q.topico===p.t)
+    const qs=semRespondidasHoje(Object.values(allQuestoes).filter(q=>q.topico===p.t))   // b299: sem respondida hoje
       .sort((a,b)=>questaoDue(a.id)-questaoDue(b.id)); // vencidas/nunca vistas primeiro
     pool.push(...qs.slice(0,cota));
   });
@@ -5222,11 +5240,13 @@ function novasPorCobertura(limite){
 // segundo passe, perdendo parte da prioridade. montarTreinoDoDia (abaixo) vira wrapper fino.
 function montarTreinoDoDiaCru(tam){
   const out=[],seen=new Set();
+  const livres=new Set(semRespondidasHoje(Object.values(allQuestoes)).map(q=>q.id)),resp=new Set();
+  Object.values(allQuestoes).forEach(q=>{if(q&&!livres.has(q.id))resp.add(q.id);});
   const add=(arr,cap)=>{
     let n=0;
     for(const q of (arr||[])){
       if(out.length>=tam||(cap!=null&&n>=cap))break;
-      if(!q||seen.has(q.id))continue;
+      if(!q||seen.has(q.id)||resp.has(q.id))continue;   // b299: respondida hoje fica de fora (vencida nunca é de hoje)
       seen.add(q.id);out.push(q);n++;
     }
   };
@@ -5430,7 +5450,7 @@ function irCardsHub(){navTo('cards');}
 function irTreinoDoDia(){
   if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('As questões ainda estão carregando. Aguarde alguns segundos e toque de novo.');return;}
   const fila=montarTreinoDoDia(TREINO_TAM);
-  if(!fila.length){showToast('Não há questões disponíveis para este filtro agora. Troque o tópico ou volte mais tarde.');return;}
+  if(!fila.length){showToast('Você já respondeu todas as questões disponíveis hoje. Volte amanhã ou revise o Caderno de Erros.');return;}
   // b294/K3: tópico fraco (BKT) com Aula publicada → o treino abre pela aula e, ao sair dela, segue pras questões.
   // Sem aula pro tópico fraco, nada muda. A fila continua intercalada; só a 1ª questão passa a ser do tópico da aula.
   const t=topicoAulaDoTreino(fila);
@@ -5513,7 +5533,7 @@ function irAulaDaSessao(t){
 function iniciarSessaoDoDia(){
   if(!allQuestoes||!Object.keys(allQuestoes).length){showToast('As questões ainda estão carregando. Aguarde alguns segundos e toque de novo.');return;}
   const fila=montarSessaoDoDia();
-  if(!fila.length){showToast('Não há questões disponíveis para este filtro agora. Troque o tópico ou volte mais tarde.');return;}
+  if(!fila.length){showToast('Você já respondeu todas as questões disponíveis hoje. Volte amanhã ou revise o Caderno de Erros.');return;}
   quizQueue=fila;quizArea='SESSAO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
   armarAulaDaSessao(fila);
   abrirRunnerQuiz();
@@ -7759,7 +7779,7 @@ function criar(opts){
   var mq=null,io=null;
   if(window.matchMedia){
     mq=matchMedia('(prefers-reduced-motion:reduce)');
-    if(mq.addEventListener)mq.addEventListener('change',atualizarLaco);
+    if(mq.addEventListener)mq.addEventListener('change',atualizarLaco);else if(mq.addListener)mq.addListener(atualizarLaco);   // b299: iOS < 14
   }
   if('IntersectionObserver' in window){
     io=new IntersectionObserver(function(es){
@@ -8213,7 +8233,7 @@ function _mascoteReduzidoMudou(){
   if(hub){clearTimeout(_mascoteHubCochiloTm);clearTimeout(_mascoteHubReacaoTm);_mascoteProgressoParar();p.base('borda');p.tocar('borda');} // igual à entrada do hub sob reduced-motion: quadro fixo
   else _mascoteHomeBorda(p);
 }
-try{var _mqMascote=matchMedia('(prefers-reduced-motion:reduce)');if(_mqMascote.addEventListener)_mqMascote.addEventListener('change',_mascoteReduzidoMudou);}catch(e){}
+try{var _mqMascote=matchMedia('(prefers-reduced-motion:reduce)');if(_mqMascote.addEventListener)_mqMascote.addEventListener('change',_mascoteReduzidoMudou);else if(_mqMascote.addListener)_mqMascote.addListener(_mascoteReduzidoMudou);}catch(e){}
 // A pose esta de fato visivel neste hub? (consultar ANTES do render do hub: o render apaga o .hub-inicio e a pose vai junto)
 function _mascoteHubViva(tela){var p=_mascoteHubP;return !!p&&_mascoteHubTela===tela&&p.el.isConnected&&!p.el.closest('.hidden');}
 // Fim do render do hub (renderQuizHub/_hubCards/_hubResumos): pose viva = re-ancora no .hub-inicio novo (re-render por listener
@@ -10084,7 +10104,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.423';
+const APP_VERSAO='v1.424';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11515,6 +11535,7 @@ function classeQuestao(q){
 }
 // Monta fila ~60% novas + 40% revisão (erros primeiro, depois vencidas), dedup e corte em n.
 function montarFilaEstudo(qs,n){
+  qs=livresOuRepete(qs);   // b299: nada respondido hoje volta à fila (aviso se o conjunto inteiro já foi)
   const g={novo:[],errado:[],revisar:[],dominado:[]};
   (qs||[]).forEach(q=>{(g[classeQuestao(q)]||g.novo).push(q);});
   const novos=shuffle(g.novo),erros=shuffle(g.errado),revisar=shuffle(g.revisar);
@@ -11568,6 +11589,7 @@ function iniciarSimuladoInteligente(){
   // v1.175: fila por ponto fraco (BKT), igual ao Treino do dia — antes usava montarFilaEstudo,
   // que ignora tópico fraco e deixava "Treino Focado" com a mesma lógica do Estudo Rápido.
   quizQueue=selecionarAdaptativo(15);
+  if(!quizQueue.length){showToast('Você já respondeu todas as questões disponíveis hoje. Volte amanhã ou revise o Caderno de Erros.');return;}   // b299
   quizArea='INTELIGENTE';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Treino Focado';
@@ -11605,7 +11627,7 @@ function iniciarInterleaving(){
   const perArea=4; // 4 de cada = 20 questões
   for(let i=0;i<perArea;i++){
     areas.forEach(area=>{
-      const qs=Object.values(allQuestoes).filter(q=>q.area===area);
+      const qs=semRespondidasHoje(Object.values(allQuestoes).filter(q=>q.area===area));   // b299
       const vencidas=qs.filter(q=>questaoDue(q.id)<=agora);   // 0 = nunca vista = vencida
       const restantes=qs.filter(q=>questaoDue(q.id)>agora);
       const pool=[...shuffle(vencidas),...shuffle(restantes)];
@@ -11615,6 +11637,7 @@ function iniciarInterleaving(){
   // Remover duplicatas
   const seen=new Set();
   quizQueue=final.filter(q=>{if(seen.has(q.id))return false;seen.add(q.id);return true;}).slice(0,20);
+  if(!quizQueue.length){showToast('Você já respondeu todas as questões disponíveis hoje. Volte amanhã ou revise o Caderno de Erros.');return;}   // b299
   quizArea='INTERLEAVING';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};
   abrirRunnerQuiz();
   document.getElementById('quiz-area-tag').textContent='Intercalado';
@@ -16015,7 +16038,7 @@ function iniciarEstudoTopico(t){
   if(!fila.length){showToast('Este tópico ainda não tem questões. Escolha outro por enquanto.');return;}
   trocarSessaoAtiva(()=>{
     _introLimparBotao();
-    fila=shuffle(fila.slice(0,12));
+    fila=shuffle(livresOuRepete(fila).slice(0,12));   // b299
     quizQueue=fila;quizArea='ADAPTATIVO';quizModoErro=false;quizIdx=0;quizSessao={c:0,t:0};quizAnswered=false;
     abrirRunnerQuiz();
     document.getElementById('quiz-area-tag').textContent='Foco '+t;
@@ -18303,6 +18326,7 @@ async function renovarTokenPush(){
     if(!token||!currentUser||currentUser.uid!==uid||notifLocal().off)return;
     var chave=notifChave(token),ref=db.ref('push/'+uid+'/'+chave);
     var v=(await ref.once('value')).val();
+    if(notifLocal().off)return;   // b299: reconfere o desativado depois das esperas, antes de gravar
     if(!v||v.token!==token||!(v.ts>Date.now()-NOTIF_RENOVA_MS)){
       await ref.set({token:token,ts:Date.now(),ua:(navigator.userAgent||'').slice(0,120)});
     }
