@@ -4094,7 +4094,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="config-label">Notificações de revisão</div>
         <div class="config-sub" id="config-notif-sub">Lembrete diário das revisões vencidas</div>
       </div>
-      <button class="btn-config-reset" id="config-notif-btn" onclick="ativarNotificacoes()">Ativar</button>
+      <button class="btn-config-reset" id="config-notif-btn" onclick="alternarNotificacoes()">Ativar</button>
     </div>
     <!-- B99 — entrada permanente do pagamento. A faixa da Home só aparece perto do
          vencimento; aqui quem quiser adiantar encontra em qualquer momento. -->
@@ -10084,7 +10084,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.422';
+const APP_VERSAO='v1.423';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10626,6 +10626,7 @@ function renderDashboard(){
   updateBadges();
   renderDominio();
   try{renderPatente();renderTerritorio();}catch(e){console.warn('patente',e);} // b298: isolada, não derruba o painel
+  try{renovarTokenPush();}catch(e){}   // b298 NOTIF: renovação silenciosa do token, 1x por sessão
   renderObjetivoSemana();
   renderLegendaProgresso();
 }
@@ -16571,6 +16572,7 @@ function abrirModalConfig(){
   if(dcInp)dcInp.value=dose('cards');
   const drInp=document.getElementById('config-dose-resumos');
   if(drInp)drInp.value=dose('resumos');
+  _notifEstado=null;_notifVerif=false;   // b298 NOTIF: reverifica o token deste aparelho a cada abertura
   atualizarBotaoNotif();
   _marcarMascoteSeg();
   document.getElementById('modal-config').classList.remove('hidden');
@@ -18190,17 +18192,60 @@ function estadoNotif(){
   if(!fcmSuportado||!('Notification'in window))return 'indisponivel';
   return Notification.permission; // 'default' | 'granted' | 'denied'
 }
+// b298 NOTIF: o botão deixou de travar em "Ativado". Com permissão concedida: "Desativar" se ESTE aparelho tem token em
+// push/<uid>, "Ativar" (regrava o token) se não tem. Marcador local por uid ({off,chave}); nada novo no RTDB, só
+// escrita/remoção do próprio push/<uid>/<chave>, que as regras (v23) já aceitam. Não toca o _agenda nem tokens de outros aparelhos.
+const NOTIF_RENOVA_MS=30*86400000;
+let _notifEstado=null,_notifUid=null,_notifVerif=false,_notifRenovadoUid=null; // _notifEstado: null (verificando) | 'ligado' | 'desligado'
+function notifChave(token){return token.replace(/[.#$/\[\]]/g,'_');}
+function notifLocalChave(){return 'ctsp_notif_'+(currentUser?currentUser.uid:'anon');}
+function notifLocal(){try{const v=JSON.parse(localStorage.getItem(notifLocalChave())||'null');return v&&typeof v==='object'?v:{};}catch(e){return {};}}
+function notifLocalGravar(mud){try{localStorage.setItem(notifLocalChave(),JSON.stringify(Object.assign(notifLocal(),mud)));}catch(e){}}
+function notifResetSeOutroUsuario(){
+  const u=currentUser?currentUser.uid:null;
+  if(u!==_notifUid){_notifUid=u;_notifEstado=null;_notifVerif=false;}
+}
+async function notifTokenAtual(){
+  const reg=swReg||await navigator.serviceWorker.ready;
+  return fcmMessaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+}
 function atualizarBotaoNotif(){
   var btn=document.getElementById('config-notif-btn'),sub=document.getElementById('config-notif-sub');
   if(!btn)return;
+  notifResetSeOutroUsuario();
   var st=estadoNotif();
   if(st==='indisponivel'){btn.textContent='Indisponível';btn.disabled=true;if(sub)sub.textContent='Este navegador não suporta notificações push (no iPhone, instale o app na tela inicial primeiro).';return;}
   btn.disabled=false;
-  if(st==='granted'){btn.textContent='Ativado';btn.disabled=true;if(sub)sub.textContent='Você receberá o lembrete diário de revisões.';}
+  if(st==='granted'){
+    if(notifLocal().off)_notifEstado='desligado';
+    if(_notifEstado===null){
+      btn.textContent='Verificando…';btn.disabled=true;if(sub)sub.textContent='Lembrete diário das revisões vencidas';
+      notifVerificar();return;
+    }
+    if(_notifEstado==='ligado'){btn.textContent='Desativar';if(sub)sub.textContent='Lembrete diário ativo neste aparelho. Desativar para só o lembrete daqui; a permissão do navegador continua.';}
+    else{btn.textContent='Ativar';if(sub)sub.textContent='O lembrete está desativado neste aparelho. A permissão do navegador continua; Ativar religa.';}
+  }
   else if(st==='denied'){btn.textContent='Bloqueado';btn.disabled=true;if(sub)sub.textContent='Permissão negada. Libere nas configurações do navegador.';}
   else{btn.textContent='Ativar';if(sub)sub.textContent='Lembrete diário das revisões vencidas';}
 }
+// Este aparelho tem token gravado em push/<uid>? (leitura do próprio nó; não gera prompt de permissão)
+async function notifVerificar(){
+  if(_notifVerif||!currentUser||!fcmSuportado||!fcmMessaging)return;
+  _notifVerif=true;
+  var uid=currentUser.uid;
+  try{
+    var token=await notifTokenAtual();
+    var s=token?await db.ref('push/'+uid+'/'+notifChave(token)).once('value'):null;
+    if(currentUser&&currentUser.uid===uid)_notifEstado=(s&&s.exists())?'ligado':'desligado';
+  }catch(e){_notifEstado='desligado';}   // offline/erro: oferece "Ativar", que é seguro (só regrava)
+  finally{_notifVerif=false;}
+  atualizarBotaoNotif();
+}
 let _notifEmAndamento=false;
+function alternarNotificacoes(){
+  if(estadoNotif()==='granted'&&_notifEstado==='ligado')return desativarNotificacoes();
+  return ativarNotificacoes();
+}
 async function ativarNotificacoes(){
   if(_notifEmAndamento)return;
   if(!fcmSuportado||!fcmMessaging){showToast('Notificações indisponíveis neste navegador.');return;}
@@ -18210,17 +18255,62 @@ async function ativarNotificacoes(){
   try{
     var perm=await Notification.requestPermission();
     if(perm!=='granted'){atualizarBotaoNotif();return;}
-    var reg=swReg||await navigator.serviceWorker.ready;
-    var token=await fcmMessaging.getToken({vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+    var token=await notifTokenAtual();
     if(!token){showToast('Não foi possível gerar o token de notificação.');return;}
     // Token é o valor REAL (o servidor precisa dele); a chave é só sanitizada p/ o RTDB.
-    var chave=token.replace(/[.#$/\[\]]/g,'_');
+    var chave=notifChave(token);
     await db.ref('push/'+currentUser.uid+'/'+chave).set({token:token,ts:Date.now(),ua:(navigator.userAgent||'').slice(0,120)});
+    notifLocalGravar({off:false,chave:chave});
+    _notifEstado='ligado';
     sincronizarAgendaPush(); // já popula a data da próxima revisão p/ o push condicional
     showToast('Notificações ativadas!');
     atualizarBotaoNotif();
   }catch(e){showToast('Falha ao ativar: '+(e&&e.message?e.message:'erro'));}
   finally{_notifEmAndamento=false;}
+}
+// Desliga só o lembrete DESTE aparelho: remove o token dele do RTDB e do FCM. A permissão do navegador não muda.
+// Remove do RTDB primeiro: se falhar (offline), nada muda e o botão continua "Desativar".
+async function desativarNotificacoes(){
+  if(_notifEmAndamento)return;
+  if(!fcmSuportado||!fcmMessaging||!currentUser){return;}
+  _notifEmAndamento=true;
+  try{
+    var uid=currentUser.uid,token=null;
+    try{token=await notifTokenAtual();}catch(_){}
+    var chaves=[];
+    if(token)chaves.push(notifChave(token));
+    var guardada=notifLocal().chave;if(guardada&&chaves.indexOf(guardada)<0)chaves.push(guardada);
+    if(!chaves.length){showToast('Não foi possível identificar este aparelho agora. Tente de novo.');return;}   // sem token não dá para remover do banco: não finge que desativou
+    for(var i=0;i<chaves.length;i++)await db.ref('push/'+uid+'/'+chaves[i]).remove();
+    try{await fcmMessaging.deleteToken();}catch(_){}
+    notifLocalGravar({off:true,chave:null});
+    _notifEstado='desligado';
+    showToast('Lembrete desativado neste aparelho.');
+    atualizarBotaoNotif();
+  }catch(e){showToast('Não foi possível desativar agora. Tente de novo com internet.');}
+  finally{_notifEmAndamento=false;}
+}
+// Renovação silenciosa (1x por sessão, sem toast): permissão concedida e o usuário não desativou neste aparelho.
+// Regrava se o token mudou (apaga o antigo deste aparelho) ou se o ts tem mais de 30 dias.
+async function renovarTokenPush(){
+  if(!currentUser||!dataLoaded||_notifRenovadoUid===currentUser.uid)return;
+  if(!fcmSuportado||!fcmMessaging||!('Notification'in window)||Notification.permission!=='granted')return;
+  if(VAPID_KEY.indexOf('COLE_A_CHAVE')===0||notifLocal().off)return;
+  var uid=currentUser.uid;
+  _notifRenovadoUid=uid;
+  try{
+    var token=await notifTokenAtual();
+    if(!token||!currentUser||currentUser.uid!==uid||notifLocal().off)return;
+    var chave=notifChave(token),ref=db.ref('push/'+uid+'/'+chave);
+    var v=(await ref.once('value')).val();
+    if(!v||v.token!==token||!(v.ts>Date.now()-NOTIF_RENOVA_MS)){
+      await ref.set({token:token,ts:Date.now(),ua:(navigator.userAgent||'').slice(0,120)});
+    }
+    var antiga=notifLocal().chave;
+    if(antiga&&antiga!==chave)db.ref('push/'+uid+'/'+antiga).remove().catch(function(){});
+    notifLocalGravar({chave:chave});
+    _notifEstado='ligado';
+  }catch(e){}
 }
 window.addEventListener('appinstalled',function(){
   deferredPrompt=null;
