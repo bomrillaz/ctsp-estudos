@@ -1473,6 +1473,18 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-ic{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
 .aula-vis-ic svg{width:24px;height:24px;}
 .aula-vis-tx{flex:1;min-width:0;}
+/* b299 v1.430 N1: pastilhas de formato no item e tiles grandes na tela da aula. Pastilha apagada = formato inexistente. */
+.fmt-pills{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.acao-chip.fmt-pill{flex:none;min-width:52px;min-height:44px;padding:0 12px;border-radius:999px;gap:6px;}
+.fmt-pill--off{--fc:var(--text3);--fc-t:var(--text3);--fc-bg:transparent;border-style:dashed;opacity:.4;cursor:default;}
+.item-fn{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
+.item-fn svg{width:20px;height:20px;}
+.aula-vis-cartoes--grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
+.aula-vis-cartoes--grade .aula-vis-cartao{flex-direction:column;justify-content:center;text-align:center;min-height:116px;gap:8px;border:1.5px solid var(--fc);background:var(--fc-bg);}
+.aula-vis-cartoes--grade .aula-vis-ic{width:52px;height:52px;border-radius:50%;background:var(--surface);}
+.aula-vis-cartoes--grade .aula-vis-ic svg{width:28px;height:28px;}
+.aula-vis-cartoes--grade .aula-vis-t{color:var(--fc-t);}
+.aula-vis-cartoes--grade .aula-vis-ir{display:none;}
 .adapt-btn-icon{position:relative;}
 .adapt-btn-icon .adapt-ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none;}
 .adapt-ring circle{fill:none;stroke-width:3;}
@@ -10188,7 +10200,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.429';
+const APP_VERSAO='v1.430';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11487,11 +11499,12 @@ function fecharConfirm(e){if(e&&e.target!==e.currentTarget)return;document.getEl
 // PE16: `topico` opcional — quando o call site passa o código do tópico, a própria
 // função anexa o selo "Atualizado" (fonte única, CLAUDE.md §10: consertar a fonte
 // compartilhada, nunca o call site). Ausente = comportamento igual a antes.
-function itemFolhaHTML({icBox,icon,titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topico,tagHTML}){
+// b299 v1.430: `pillsHTML` (pastilhas de formato, dentro da coluna do titulo, abaixo do sub) e `fn` (disco de funcao no lugar da seta: praticar/cards/resumo). Fonte unica do item dos 4 hubs.
+function itemFolhaHTML({icBox,icon,titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topico,tagHTML,pillsHTML,fn}){
   return `<div${id?` id="${id}"`:''} class="resumo-list-item${extraClass?' '+extraClass:''}" role="button" tabindex="0" onclick="${onclick}">
-        <div style="flex:1${minw0?';min-width:0':''}"><div style="font-size:13px;font-weight:700">${titulo}${topico?atuSeloHTML(topico):''}</div><div class="resumo-list-vence${subTom?' resumo-list-vence--'+subTom:''}">${sub}</div></div>
+        <div style="flex:1${minw0?';min-width:0':''}"><div style="font-size:13px;font-weight:700">${titulo}${topico?atuSeloHTML(topico):''}</div><div class="resumo-list-vence${subTom?' resumo-list-vence--'+subTom:''}">${sub}</div>${pillsHTML||''}</div>
         ${tagHTML||''}
-        ${seta?'<div style="color:var(--text3);font-size:18px">→</div>':''}
+        ${fn?`<span class="item-fn acao-chip--${fn}" aria-hidden="true">${fnIcone(fn)}</span>`:(seta?'<div style="color:var(--text3);font-size:18px">→</div>':'')}
       </div>`;
 }
 // A2 (bloco 53): acordeão único por área — funde "Escolha uma área" + "Praticar por tópico".
@@ -11511,7 +11524,7 @@ function renderAreaList(){
     const icBox=`background:${a.bg};color:${a.txt}`;
     const topicosHTML=tops.map(t=>{
       const nt=contQ[t]||0;
-      return itemFolhaHTML({icBox,icon:a.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:`${nt} quest${nt!==1?'ões':'ão'}`,onclick:`abrirIntro('topico','${t}')`,seta:true});
+      return itemFolhaHTML({icBox,icon:a.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:`${nt} quest${nt!==1?'ões':'ão'}`,onclick:`abrirIntro('topico','${t}')`,seta:true,fn:'praticar'});
     }).join('');
     html+=`<div class="pg-area-row quiz-area-row" data-area="${k}">
       <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
@@ -11523,7 +11536,7 @@ function renderAreaList(){
         <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </div>
       <div class="pg-area-topicos">
-        ${itemFolhaHTML({icBox,icon:a.icon,titulo:'Praticar toda a área',sub:`${n} quest${n!==1?'ões':'ão'}`,onclick:`abrirIntro('quiz','${k}')`,extraClass:'quiz-area-cta',seta:true})}
+        ${itemFolhaHTML({icBox,icon:a.icon,titulo:'Praticar toda a área',sub:`${n} quest${n!==1?'ões':'ão'}`,onclick:`abrirIntro('quiz','${k}')`,extraClass:'quiz-area-cta',seta:true,fn:'praticar'})}
         ${topicosHTML}
       </div>
     </div>`;
@@ -12458,7 +12471,7 @@ function renderCardLista(){
       let itens=`<div class="lista-topico lista-topico-acao" role="button" tabindex="0" onclick="revisarCardsDoTopico('${t}')">Estudar o tópico inteiro<span class="lt-acao">${doTopico.length} card${doTopico.length!==1?'s':''} →</span></div>`;
       doTopico.forEach(fc=>{
         const uc=userCards[fc.id];const rot=(uc&&uc.reps>0)?'Revisão':'Novo';
-        itens+=itemFolhaHTML({icBox,icon:aInfo.icon||'',titulo:sanitize(fc.f),sub:rot,subTom:pendente(fc)?'pend':null,onclick:`estudarCardUnico('${fc.id}')`,minw0:true});
+        itens+=itemFolhaHTML({icBox,icon:aInfo.icon||'',titulo:sanitize(fc.f),sub:rot,subTom:pendente(fc)?'pend':null,onclick:`estudarCardUnico('${fc.id}')`,minw0:true,fn:'cards'});
       });
       dentro+=hubTopicoHTML(sanitize(nomeTopico(t)),`${doTopico.length}${nPendT?` · ${nPendT} pend.`:''}`,itens,t);
     });
@@ -13019,7 +13032,7 @@ function renderResumoLista(){
         const ur=userStats['resumo_'+r.id];
         const ehNovoR2=!ur||!ur.reps; // igual ao selo Novo/Revisão de Cards (S47) — sem isso, resumo nunca lido aparecia como "Revisão: Hoje"
         const vence=ehNovoR2?'Novo':`Revisão: ${ur?.next?new Date(ur.next).toLocaleDateString('pt-BR'):'Hoje'}`;
-        itens+=itemFolhaHTML({icBox,icon:aInfo.icon,titulo:sanitize(r.titulo),sub:vence,subTom:vencido(r)?'pend':null,onclick:`mostrarResumoDirecto('${r.id}')`,minw0:true,tagHTML:resumoIncidenciaTag(r.topico)});
+        itens+=itemFolhaHTML({icBox,icon:aInfo.icon,titulo:sanitize(r.titulo),sub:vence,subTom:vencido(r)?'pend':null,onclick:`mostrarResumoDirecto('${r.id}')`,minw0:true,tagHTML:resumoIncidenciaTag(r.topico),fn:'resumo'});
       });
       dentro+=hubTopicoHTML(sanitize(nomeTopico(t)),`${doTopico.length}${nPendT?` · ${nPendT} a revisar`:''}`,itens,t);
     });
@@ -13216,7 +13229,7 @@ async function _marcarAulasBaixadas(){
     if(!baixada||!aulasAtiva())continue;
     const item=document.getElementById('aula-item-'+t);
     const sub=item&&item.querySelector('.resumo-list-vence');
-    if(sub&&!sub.textContent.endsWith(' · Baixada'))sub.textContent+=' · Baixada';
+    if(sub&&!sub.textContent.endsWith('Baixada'))sub.textContent+=(sub.textContent?' · ':'')+'Baixada';
   }
 }
 function abrirAula(t){
@@ -13233,6 +13246,19 @@ function voltarHubAulas(){
 }
 // Acordeão por área, igual ao Quiz (renderAreaList): o TÓPICO é a ação (abre a aula),
 // 1 nível só — Aulas não tem 3º nível como Cards/Resumos, então nada de hubTopicoHTML.
+// b299 v1.430 (N1): pastilha de formato no item do topico. Ausente = apagada (sem toque). Tocar abre o formato DIRETO (mapa/infografico);
+// o audio so toca direto se ja estiver baixado (senao abre a aula, onde o botao mostra o tamanho em MB antes de gastar dados moveis).
+function fmtPillHTML(fn,t,fmt,rot,existe,txt){
+  if(!existe)return `<span class="acao-chip fmt-pill fmt-pill--off acao-chip--${fn}" aria-hidden="true">${fnIcone(fn)}</span>`;
+  return `<button type="button" class="acao-chip acao-chip--${fn} fmt-pill" aria-label="${rot}" onclick="event.stopPropagation();abrirAulaFormato('${t}','${fmt}')">${fnIcone(fn)}${txt?`<span>${txt}</span>`:''}</button>`;
+}
+async function abrirAulaFormato(t,fmt){
+  if(!aulasDados()[t])return;
+  abrirAula(t);
+  if(fmt==='mapa'||fmt==='info'){abrirVisualizador(t,fmt);return;}
+  const a=aulasDados()[t].audio;
+  if(a&&await _temAudioAulaCache(_chaveAudioAula(t,a.av))&&aulaAtual===t)ouvirAula(t);
+}
 function renderAulaLista(){
   if(typeof AULAS==='undefined'||AULAS===null)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Não foi possível carregar as aulas.<br><button class="fim-inline-link" onclick="location.reload()">Tentar de novo</button></div>';
   const topicos=aulasTopicos();
@@ -13246,11 +13272,8 @@ function renderAulaLista(){
     const tops=porArea[a].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
     const itens=tops.map(t=>{
       const item=aulasDados()[t];
-      const formatos=[];
-      if(item.audio)formatos.push('Áudio'+(item.audio.dur?` ${Math.round(item.audio.dur/60)} min`:''));
-      if(item.info)formatos.push('Infográfico');
-      if(item.mapa)formatos.push('Mapa mental');
-      return itemFolhaHTML({icBox,icon:aInfo.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:formatos.join(' · '),onclick:`abrirAula('${t}')`,seta:true,minw0:true,id:'aula-item-'+t});
+      const pills='<div class="fmt-pills">'+fmtPillHTML('aula',t,'audio','Ouvir a aula',!!item.audio,item.audio&&item.audio.dur?Math.round(item.audio.dur/60)+' min':'')+fmtPillHTML('mapa',t,'mapa','Abrir o mapa mental',!!item.mapa)+fmtPillHTML('info',t,'info','Abrir o infográfico',!!item.info)+'</div>';
+      return itemFolhaHTML({icBox,icon:aInfo.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:'',pillsHTML:pills,onclick:`abrirAula('${t}')`,seta:true,minw0:true,id:'aula-item-'+t});
     }).join('');
     html+=`<div class="pg-area-row quiz-area-row" data-area="${a}">
       <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
@@ -13293,7 +13316,7 @@ function _detalheAula(t){
   if(item.mapa){
     cartoesVis+=_cartaoVisHTML(t,'mapa',item.mapa);
   }
-  if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes">'+cartoesVis+'</div>';
+  if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes aula-vis-cartoes--grade">'+cartoesVis+'</div>';
   const rede=acoesRedeTopicoHTML(t,'pcr');
   if(rede)html+='<div class="sec-title mt14">Depois da aula</div>'+rede;
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
@@ -13327,7 +13350,7 @@ function _cartaoVisHTML(t,tipo,dado){
   const mapa=tipo==='mapa';
   const sub=mapa?(_visContar(dado)+' tópicos'):((dado.blocos||[]).length+' blocos de leitura');
   const fn=mapa?'mapa':'info';
-  return `<button type="button" class="aula-vis-cartao acao-chip--${fn}" onclick="abrirVisualizador('${t}','${tipo}')"><span class="aula-vis-ic">${fnIcone(fn)}</span><span class="aula-vis-tx"><span class="aula-vis-t">${mapa?'Abrir mapa mental':'Abrir infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
+  return `<button type="button" class="aula-vis-cartao acao-chip--${fn}" aria-label="${mapa?'Abrir mapa mental':'Abrir infográfico'}" onclick="abrirVisualizador('${t}','${tipo}')"><span class="aula-vis-ic">${fnIcone(fn)}</span><span class="aula-vis-tx"><span class="aula-vis-t">${mapa?'Mapa mental':'Infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
 }
 function _visContar(no){return 1+(Array.isArray(no&&no.filhos)?no.filhos.reduce((a,f)=>a+_visContar(f),0):0);}
 function _visAltEstimada(titulo){return Math.max(40,16+Math.ceil(String(titulo).length/24)*19);}
@@ -16465,7 +16488,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Em cada tópico, as pastilhas de ícone abrem o formato direto; a apagada é um formato que ainda não existe. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -18064,7 +18087,8 @@ document.addEventListener('keydown',e=>{
   // S54: Enter/Espaço ativam o card focado. Fica ANTES do guard de modal (card
   // dentro de modal também precisa responder) e devolve cedo, para o atalho
   // genérico de Enter não disparar junto e causar ação dupla.
-  const cardFocado=e.target&&e.target.closest?e.target.closest('[role="button"][tabindex]'):null;
+  let cardFocado=e.target&&e.target.closest?e.target.closest('[role="button"][tabindex]'):null;
+  if(cardFocado&&e.target!==cardFocado&&e.target.closest('button,a[href]'))cardFocado=null;   // b299 v1.430: botao/link DENTRO do card (pastilha de formato) recebe o Enter/Espaco, nao o card
   if(cardFocado&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar')){
     e.preventDefault(); // Espaço não pode rolar a página
     cardFocado.click();
