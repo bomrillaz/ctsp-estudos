@@ -62,6 +62,7 @@
   --brass:#A8761F;--brass-txt:#7A520C;--on-brass:#090E1F;
   --dom-1:#EFE3C8;--dom-2:#D9B66C;--dom-3:#A8761F;--dom-4:#5E3F08;--dom-nv:#B9B2A2;
   --dom-nv-bg:repeating-linear-gradient(135deg,transparent 0 3px,var(--dom-nv) 3px 4px);
+  --dom-ti-1:#1C2233;--dom-ti-2:#090E1F;--dom-ti-3:#090E1F;--dom-ti-4:#FFFFFF;--dom-ti-nv:#5A6072; /* b302 V2: tinta do numero sobre cada faixa (contraste medido em harness_b302_v2) */
   --text:#1C2233;--text2:#5A6072;--text3:#64697A;
   --border:#E6DFD2;--line-soft:#EDE7DB;
   --green:#16713C;--green-light:#E9F4EC;
@@ -118,6 +119,7 @@ html[data-theme="dark"]{
   --paper:#0C1228;--paper-2:#090E1F;--surface:#111933;--bg:#090E1F;
   --brass:#E2B45C;--brass-txt:#EBC67C;--on-brass:#0E1838;
   --dom-1:#3A3322;--dom-2:#7C6431;--dom-3:#C99D48;--dom-4:#F4D78F;--dom-nv:#5C6585;
+  --dom-ti-1:#EDEFF6;--dom-ti-2:#FFFFFF;--dom-ti-3:#090E1F;--dom-ti-4:#090E1F;--dom-ti-nv:#B3BAD0;
   --text:#EDEFF6;--text2:#B3BAD0;--text3:#8F98B3;
   --border:#243052;--line-soft:#1B2644;
   --red:#F05B43;--red-dark:#FF9A86;--red-light:#3A1712;
@@ -1682,15 +1684,37 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-ov-c{width:100%;margin-top:8px;padding:12px;}
 .pg-terr{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow);}
 .pg-terr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
-.pg-terr-h b{font-family:var(--font-display);font-size:18px;color:var(--text);}
-.pg-terr-h span{font-size:12px;color:var(--text3);}
-.pg-terr-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px;}
-.pg-terr-c{display:flex;flex-direction:column;gap:5px;}
-.pg-terr-c i{font-style:normal;font-size:var(--fs-mini);font-weight:700;letter-spacing:.5px;}
-.pg-terr-t{height:26px;min-height:26px;border-radius:6px;background:var(--line-soft);position:relative;overflow:hidden;padding:0;}
-.pg-terr-t::after{content:"";position:absolute;inset:0;background:var(--c);opacity:var(--o,0);transition:opacity .6s var(--ease-out);}
-.pg-terr-t.firme{box-shadow:inset 0 0 0 2px var(--c);}
-@media (prefers-reduced-motion:reduce){.pat-fill,.pg-terr-t::after{transition:none;}}
+.pg-terr-h b{font-family:var(--font-display);font-size:20px;color:var(--text);}
+.pg-terr-h span{font-size:12px;color:var(--text2);}
+/* b302 V2 (Gala): casas na rampa de dominio --dom-1..4 (uma matiz); nunca visto = hachura --dom-nv-bg; cor de area so na regua da coluna. Tintas medidas em harness_b302_v2. */
+.terr-c{--ti:var(--text);background:var(--surface);color:var(--ti);box-shadow:inset 0 0 0 1px var(--border);}
+.terr-c.f1{background:var(--dom-1);--ti:var(--dom-ti-1);}
+.terr-c.f2{background:var(--dom-2);--ti:var(--dom-ti-2);}
+.terr-c.f3{background:var(--dom-3);--ti:var(--dom-ti-3);}
+.terr-c.f4{background:var(--dom-4);--ti:var(--dom-ti-4);}
+.terr-c.nv{background:var(--dom-nv-bg),var(--surface);box-shadow:inset 0 0 0 1px var(--dom-nv);--ti:var(--dom-ti-nv);}
+.terr-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--text2);}
+.terr-leg span{display:inline-flex;align-items:center;gap:6px;}
+.terr-sw{display:inline-block;width:16px;height:16px;border-radius:4px;flex:none;}
+.terr-leg-n{margin:8px 0 0;font-size:12px;color:var(--text2);line-height:1.4;}
+.pg-terr-g{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px;}
+.pg-terr-c{display:flex;flex-direction:column;gap:5px;min-width:0;}
+.pg-terr-ch{display:flex;flex-direction:column;align-items:center;gap:3px;margin-bottom:3px;}
+.pg-terr-ch b{font-family:var(--font-display);font-size:15px;line-height:1;letter-spacing:.04em;color:var(--text);}
+.pg-terr-ch b::after{content:"";display:block;height:3px;border-radius:2px;background:var(--ar,var(--line-soft));margin-top:3px;}
+.pg-terr-ch small{font-size:12px;color:var(--text3);}
+.pg-terr-t{height:40px;min-height:40px;border-radius:8px;padding:0;font:700 13px/1 var(--font-display);letter-spacing:.02em;cursor:pointer;border:0;}
+.pg-terr-t[aria-selected="true"]{outline:2px solid var(--text);outline-offset:2px;}
+.pg-terr-p{margin-top:12px;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--paper-2);}
+.pg-terr-pt{font-size:15px;color:var(--text);}
+.pg-terr-pt b{font-family:var(--font-display);font-size:18px;margin-right:6px;}
+.pg-terr-pm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--text2);}
+.pg-terr-pr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;}
+.pg-terr-pr span{font-size:13px;color:var(--text2);line-height:1.35;}
+.pg-terr-pr button{flex:none;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:600;font-size:14px;cursor:pointer;}
+.terr-mini{display:inline-flex;gap:2px;vertical-align:middle;}
+.terr-mini i{width:10px;height:10px;border-radius:2px;}
+@media (prefers-reduced-motion:reduce){.pat-fill{transition:none;}}
 @media (min-width:768px){.pg-terr-g{max-width:560px;}.pat-ov-box{border-radius:24px;max-width:420px;}}
 @media (min-width:768px){
   .doc-overlay.vis-overlay{align-items:center;justify-content:center;padding:24px;}
@@ -3916,10 +3940,13 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             </div>
           </div>
 
-          <!-- b298: território do edital — um quadrado por tópico, mais cheio quanto maior o domínio (cor da área = identidade, não desempenho). -->
+          <!-- b298/b302 V2: território do edital — uma casa por tópico na rampa de domínio (latão); nunca visto = hachura; painel embaixo da grade; teclado em grade. -->
           <div class="pg-terr hidden" id="pg-territorio">
             <div class="pg-terr-h"><b>Território do edital</b><span id="pg-terr-n"></span></div>
-            <div class="pg-terr-g" id="pg-terr-g"></div>
+            <div class="terr-leg" id="pg-terr-leg"><span><i class="terr-sw terr-c f1"></i>Inicial</span><span><i class="terr-sw terr-c f2"></i>Em construção</span><span><i class="terr-sw terr-c f3"></i>Firme</span><span><i class="terr-sw terr-c f4"></i>Sólido</span><span><i class="terr-sw terr-c nv"></i>Nunca visto</span></div>
+            <p class="terr-leg-n">Firme = o motor estima domínio de 60% ou mais. Sem revisão, o domínio cai com o tempo. Toque num tópico.</p>
+            <div class="pg-terr-g" id="pg-terr-g" role="grid" aria-label="Território do edital: domínio por tópico" onclick="terrClique(event)" onkeydown="terrTecla(event)" onmouseover="terrHover(event)" tabindex="-1"></div>
+            <div class="pg-terr-p" id="pg-terr-p" aria-live="polite"></div>
           </div>
 
           <!-- PLACAR + SUBLINE — abaixo do herói, sem repetir domínio/projeção (D3). -->
@@ -5919,21 +5946,120 @@ function renderPatente(){
   }
 }
 function patRevisarRisco(){if(_patRisco&&_patRisco.topico)abrirIntro('topico',_patRisco.topico);}
+// b302 V2: Território. Faixas sobre o pL EFETIVO (bktPLefetivo); a fronteira Firme é o próprio PAT_FIRME, então "N de M firmes" continua batendo com patEstado.
+const TERR_FAIXAS=[{k:'f1',n:'Inicial',max:.45},{k:'f2',n:'Em construção',max:PAT_FIRME},{k:'f3',n:'Firme',max:.80},{k:'f4',n:'Sólido',max:Infinity}];
+const TERR_NV={k:'nv',n:'Nunca visto'};
+let _terrSel=null,_terrMod={};
+function terrFaixa(x){
+  if(!x||!x.n)return TERR_NV;   // nunca visto = sem resposta, não "errou tudo"
+  return TERR_FAIXAS.find(f=>x.pL<f.max);
+}
+// Dias até o tópico sair de Firme sem revisar. Deriva de bktPLefetivo: L0+(pL-L0)·0,5^(e/mv)=PAT_FIRME => e=mv·log2((pL-L0)/(PAT_FIRME-L0)).
+// Usa o pL BRUTO e o tempo desde `last` (nunca o efetivo junto com o decorrido: contaria o decaimento duas vezes). null = não dá para calcular.
+function terrDiasAteSair(b,agora){
+  if(!b||typeof b.pL!=='number'||!b.last||b.pL<=BKT_P.L0)return null;
+  const tot=bktMeiaVidaMs(b)*Math.log2((b.pL-BKT_P.L0)/(PAT_FIRME-BKT_P.L0));
+  if(!(tot>0))return null;
+  const d=(tot-(agora-b.last))/86400000;
+  return d>0?d:null;
+}
+function terrRevisao(b,agora){
+  if(!b||!b.last)return '';
+  // dia LOCAL (CLAUDE.md §6): 23h de ontem visto às 9h de hoje é "ontem", não "hoje"
+  const a=new Date(agora),l=new Date(b.last);
+  if(diaLocal(a)===diaLocal(l))return 'hoje';
+  const d=Math.max(1,Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(l.getFullYear(),l.getMonth(),l.getDate()))/86400000));
+  return d===1?'ontem':'há '+d+' dias';
+}
+function terrProximo(x,f,b,agora){
+  if(f.k==='nv')return 'Comece por 5 questões para o motor medir.';
+  if(f.k==='f3'||f.k==='f4'){
+    const d=terrDiasAteSair(b,agora);
+    if(d===null)return 'Sem revisão, o domínio cai com o tempo.';
+    if(d<1)return 'Sem revisão, sai de Firme em menos de 1 dia.';
+    return 'Sem revisão, sai de Firme em cerca de '+Math.round(d)+(Math.round(d)===1?' dia.':' dias.');
+  }
+  return f.k==='f1'?'Responda mais para o motor medir seu domínio.':'Mais respostas certas levam este tópico a Firme.';
+}
+function terrCelulaHTML(m,sel){
+  const x=m.x,f=m.f;
+  return '<button type="button" role="gridcell" class="pg-terr-t terr-c '+f.k+'" data-t="'+sanitize(x.t)+'" tabindex="'+(sel?0:-1)+'" aria-selected="'+(sel?'true':'false')+'" aria-label="'+sanitize(x.t+' '+x.nome+', '+f.n)+'">'+sanitize(x.t.slice(1))+'</button>';
+}
+function terrGradeHTML(){
+  return Object.keys(AI).map(k=>{
+    const ms=Object.values(_terrMod).filter(m=>m.x.area===k);
+    const fi=ms.filter(m=>m.x.pL>=PAT_FIRME).length;
+    return '<div class="pg-terr-c" role="row"><div class="pg-terr-ch" role="rowheader" style="--ar:'+AI[k].color+'"><b>'+k+'</b><small>'+fi+'/'+ms.length+'</small></div>'+ms.map(m=>terrCelulaHTML(m,m.x.t===_terrSel)).join('')+'</div>';
+  }).join('');
+}
+function terrPainelHTML(){
+  const m=_terrMod[_terrSel];if(!m)return '';
+  const x=m.x,f=m.f,agora=Date.now(),rev=terrRevisao(m.b,agora);   // agora lido na hora de montar o painel (app aberto por horas)
+  const meta=x.n?x.n+(x.n===1?' resposta':' respostas')+(rev?' · última revisão '+rev:''):'ainda sem nenhuma resposta';
+  return '<div class="pg-terr-pt"><b>'+sanitize(x.t.slice(1))+'</b>'+sanitize(x.nome)+'</div>'
+    +'<div class="pg-terr-pm"><i class="terr-sw terr-c '+f.k+'"></i><span>'+f.n+' · '+meta+'</span></div>'
+    +'<div class="pg-terr-pr"><span>'+terrProximo(x,f,m.b,agora)+'</span><button type="button" data-t="'+sanitize(x.t)+'" onclick="abrirIntro(\'topico\',this.dataset.t)">Praticar</button></div>';
+}
+// Mini-território reutilizável (hubs, V3): uma célula por tópico da área, só leitura. Recebe o perfil de patEstado().
+function terrMiniHTML(area,perfil){
+  return '<span class="terr-mini" aria-hidden="true">'+(perfil||[]).filter(x=>x.area===area).map(x=>'<i class="terr-c '+terrFaixa(x).k+'"></i>').join('')+'</span>';
+}
+function terrSelecionar(t,foco){
+  if(!_terrMod[t])return;
+  _terrSel=t;
+  // atualiza NO LUGAR (classe/tabindex/aria-selected + painel): refazer o innerHTML destruiria o botão focado
+  const g=document.getElementById('pg-terr-g'),p=document.getElementById('pg-terr-p');
+  if(g)g.querySelectorAll('.pg-terr-t').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('tabindex',on?'0':'-1');b.setAttribute('aria-selected',on?'true':'false');});
+  if(p)p.innerHTML=terrPainelHTML();
+  if(foco&&g){const b=g.querySelector('[data-t="'+t+'"]');if(b)b.focus();}
+}
+function terrAlvo(e){return e.target&&e.target.closest?e.target.closest('.pg-terr-t'):null;}
+function terrClique(e){const b=terrAlvo(e);if(b)terrSelecionar(b.dataset.t,true);}
+function terrHover(e){
+  if(!(window.matchMedia&&matchMedia('(hover:hover)').matches))return;
+  const b=terrAlvo(e);if(b&&b.dataset.t!==_terrSel)terrSelecionar(b.dataset.t,false);
+}
+// Vizinho na grade: colunas = áreas (esquerda/direita), linhas = tópicos da área (cima/baixo); Home/End = primeiro/último da coluna.
+function terrVizinho(t,tecla){
+  const cols=Object.keys(AI).map(k=>Object.values(_terrMod).filter(m=>m.x.area===k).map(m=>m.x.t)).filter(c=>c.length);
+  const ci=cols.findIndex(c=>c.includes(t));if(ci<0)return t;
+  let r=cols[ci].indexOf(t),c=ci;
+  if(tecla==='ArrowDown')r=Math.min(r+1,cols[c].length-1);
+  else if(tecla==='ArrowUp')r=Math.max(r-1,0);
+  else if(tecla==='Home')r=0;
+  else if(tecla==='End')r=cols[c].length-1;
+  else if(tecla==='ArrowRight'){c=Math.min(c+1,cols.length-1);r=Math.min(r,cols[c].length-1);}
+  else if(tecla==='ArrowLeft'){c=Math.max(c-1,0);r=Math.min(r,cols[c].length-1);}
+  return cols[c][r];
+}
+function terrTecla(e){
+  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  const b=terrAlvo(e);if(!b)return;
+  e.preventDefault();
+  terrSelecionar(terrVizinho(b.dataset.t,e.key),true);
+}
 function renderTerritorio(){
   const el=document.getElementById('pg-territorio');
   if(!el)return;
   const est=patEstado();
   if(!est){el.classList.add('hidden');return;}
   el.classList.remove('hidden');
-  const g=document.getElementById('pg-terr-g');
-  if(g)g.innerHTML=Object.keys(AI).map(k=>{
-    const tops=est.perfil.filter(x=>x.area===k);
-    return '<div class="pg-terr-c"><i style="color:'+AI[k].txt+'">'+k+'</i>'+tops.map(x=>{
-      const firme=x.pL>=PAT_FIRME,rot=x.nome+(firme?', firme':', a firmar');
-      return '<button type="button" class="pg-terr-t'+(firme?' firme':'')+'" style="--c:'+AI[k].color+';--o:'+(.15+Math.min(1,Math.max(0,x.pL))*.85).toFixed(2)+'" title="'+sanitize(rot)+'" aria-label="'+sanitize(x.t+' '+rot)+'" data-t="'+sanitize(x.t)+'" onclick="abrirIntro(\'topico\',this.dataset.t)"></button>';
-    }).join('')+'</div>';
-  }).join('');
+  _terrMod={};
+  est.perfil.forEach(x=>{_terrMod[x.t]={x,f:terrFaixa(x),b:userStats.bkt&&userStats.bkt[x.t]};});
+  // seleção inicial: mantém a anterior; senão o ponto mais fraco já medido; senão o primeiro
+  if(!_terrMod[_terrSel]){
+    const vistos=est.perfil.filter(x=>x.n>0).sort((a,b)=>a.pL-b.pL);
+    _terrSel=(vistos[0]||est.perfil[0]||{}).t||null;
+  }
   const n=document.getElementById('pg-terr-n');if(n)n.textContent=est.firmes+' de '+est.total+' tópicos firmes';
+  // reconstrói a grade (dados novos) sem perder o foco de quem navega por teclado
+  const g=document.getElementById('pg-terr-g');
+  if(g){
+    const at=document.activeElement,tf=at&&g.contains&&g.contains(at)?at.dataset.t:null;
+    g.innerHTML=terrGradeHTML();
+    terrSelecionar(_terrSel,false);
+    if(tf){const b=g.querySelector('[data-t="'+tf+'"]');if(b)b.focus();}
+  }
 }
 // Overlay: promoção e retrospectiva do mês. Fecha por X, Esc (FECHAR_MODAL) e clique fora; _histSync devolve o Voltar.
 function abrirRetroMes(){
@@ -10286,7 +10412,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.437';
+const APP_VERSAO='v1.438';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
