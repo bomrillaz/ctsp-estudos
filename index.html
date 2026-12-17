@@ -1320,7 +1320,7 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .apl-capa-in{display:flex;align-items:center;gap:12px;animation:aplFade .35s var(--ease-out);}
 .apl-capa-n{flex:none;display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:12px;background:var(--apl-vidro);border-bottom:3px solid var(--apl-acc);font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1;letter-spacing:.02em;color:var(--apl-acc);}
 .apl-capa-tx{min-width:0;display:flex;flex-direction:column;gap:1px;}
-.apl-capa-rot{font-size:var(--fs-mini);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--apl-fraco);}
+.apl-capa-rot{font-size:var(--fs-mini);font-weight:700;color:var(--apl-fraco);}
 .apl-capa-t{font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.15;overflow-wrap:anywhere;}
 .apl-capa-aula{font-size:12px;line-height:1.35;color:var(--apl-fraco);}
 .apl-exp,.apl-fechar{position:absolute;top:8px;right:8px;z-index:2;width:44px;height:44px;border:none;border-radius:50%;background:var(--apl-vidro);color:var(--apl-fg);align-items:center;justify-content:center;cursor:pointer;}
@@ -1362,6 +1362,8 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .apl-btn:active{background:var(--apl-vidro);}
 .apl-play{width:64px;height:64px;background:var(--red-solid);color:var(--on-solid);}
 .apl-play:active{background:var(--red-dark);}
+.apl--fim .apl-play{background:var(--w-12);border:1.5px solid var(--w-45);box-shadow:none;}   /* borda >=3:1 sobre o navy (4,03 a 4,47) */   /* b302 V5: no fim da aula o primario e o Praticar; o play fica neutro so nesse estado */
+.apl--fim .apl-play:active{background:var(--w-25);}
 .apl-ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .apl-ic--cheio{fill:currentColor;stroke:none;}
 .apl-ic--esp{transform:scaleX(-1);}
@@ -1371,7 +1373,7 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .apl [hidden]{display:none!important;}
 .apl :focus-visible{outline:2px solid var(--apl-fg);outline-offset:2px;}
 .apl-sec{grid-area:sec;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;}
-.apl-chip{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:44px;padding:8px 14px;border:1px solid var(--w-18);border-radius:999px;background:var(--apl-vidro);color:var(--apl-fg);font-size:13px;font-weight:700;cursor:pointer;}
+.apl-chip{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:44px;padding:8px 14px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--apl-fraco);font-size:13px;font-weight:600;cursor:pointer;}   /* b302 V5: terciario, sem peso de botao; alvo segue >=44px */
 .apl-fundo{display:none;}
 body.apl-trava{overflow:hidden;}
 /* Tela cheia: o mesmo #apl. Celular = pagina inteira; >=768px = janela sobre fundo escuro (clique no fundo fecha). */
@@ -1416,13 +1418,13 @@ body.apl-trava{overflow:hidden;}
 .apl--viatura .apl-pulo-n{font-size:12px;}
 .apl--viatura .apl-seek{height:64px;}
 .apl--viatura .apl-chip{min-height:56px;font-size:15px;padding:10px 20px;}
-.apl-chip[aria-pressed="true"]{background:var(--apl-fg);color:var(--navy-deep);}
+.apl-chip[aria-pressed="true"]{background:var(--w-12);border-color:var(--w-25);color:var(--apl-fg);}
 /* b280: cartao de fim de parte. Ocupa a area da letra (ou "sec" sem texto) enquanto aberto; a letra some so enquanto ele esta la. */
 .apl-parte{grid-area:letra;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px;border-radius:18px;background:var(--apl-vidro);border:1px solid var(--w-14);text-align:center;}
 .apl--parte .apl-letra{display:none;}
 .apl--sem-texto .apl-parte{grid-area:sec;}
 .apl--parte.apl--sem-texto .apl-sec{display:none;}
-.apl-parte-k{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--apl-fraco);}
+.apl-parte-k{font-size:13px;font-weight:700;color:var(--apl-fraco);}
 .apl-parte-p{font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.25;color:var(--apl-fg);}
 .apl-parte-p:empty{display:none;}
 .apl-parte-btn{min-width:160px;min-height:48px;margin-top:6px;padding:10px 26px;border:none;border-radius:999px;background:var(--red-solid);color:var(--on-solid);font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
@@ -1452,6 +1454,9 @@ body.apl-trava{overflow:hidden;}
 .aula-infografico{display:flex;flex-direction:column;gap:14px;}
 .aula-info-bloco-t{font-size:13px;font-weight:800;margin-bottom:8px;}
 .aula-info-cards{display:flex;flex-direction:column;gap:8px;}
+.aula-k3-aviso{font-size:13px;line-height:1.4;color:var(--text2);margin-bottom:8px;}   /* b302 V5: aviso do K3 estava em .tela-h-sub (branco p/ cabecalho navy) e sumia no tema claro */
+.aula-sec-t{font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.2;color:var(--text);margin:18px 0 10px;}   /* b302 V5: titulo de bloco da tela da aula (Barlow, sem caixa alta); o .sec-title global nao muda */
+.aula-capa-arte[hidden]{display:none;}
 .aula-info-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;}
 .aula-info-card--destaque{background:var(--amber-light);border-color:transparent;border-left:3px solid var(--amber);}
 .aula-info-card-t{font-size:13px;font-weight:700;margin-bottom:3px;}
@@ -1463,30 +1468,20 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-t{display:block;font-size:15px;font-weight:700;}
 .aula-vis-sub{display:block;margin-top:2px;font-size:12.5px;color:var(--text3);}
 .aula-vis-ir{flex:none;font-size:22px;line-height:1;color:var(--text3);}
-/* b299 v1.429: chip de acao por FUNCAO (terceiro peso: secundario colorido; nunca vermelho, no maximo UM primario por tela). Icone SVG de linha com stroke por style=var(--fc). */
+/* b302 V5: UM botao secundario neutro com icone de traco para toda ponte por funcao (Praticar, Cards, Resumo, Aula, Mapa, Infografico). Cor por funcao aposentada: os --fn-* ficam no :root sem uso (V7 remove). Nunca vermelho; o primario e so a acao que o motor quer. */
 .acao-chips{display:flex;flex-wrap:wrap;gap:8px;}
-.acao-chip{flex:1 1 0;min-width:96px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--fc);background:var(--fc-bg);color:var(--fc-t);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s var(--ease-out);}
-.acao-chip:active{transform:scale(.97);}
-.acao-chip:focus-visible{outline:2px solid var(--fc);outline-offset:2px;}
-.acao-chip svg{width:20px;height:20px;flex:none;}
-.acao-chip-n{font-variant-numeric:tabular-nums;}
-@media (prefers-reduced-motion:reduce){.acao-chip{transition:none;}.acao-chip:active{transform:none;}}
-.acao-chip--praticar{--fc:var(--fn-praticar);--fc-t:var(--fn-praticar-t);--fc-bg:var(--fn-praticar-bg);}
-.acao-chip--cards{--fc:var(--fn-cards);--fc-t:var(--fn-cards-t);--fc-bg:var(--fn-cards-bg);}
-.acao-chip--resumo{--fc:var(--fn-resumo);--fc-t:var(--fn-resumo-t);--fc-bg:var(--fn-resumo-bg);}
-.acao-chip--aula{--fc:var(--fn-aula);--fc-t:var(--fn-aula-t);--fc-bg:var(--fn-aula-bg);}
-.acao-chip--mapa{--fc:var(--fn-mapa);--fc-t:var(--fn-mapa-t);--fc-bg:var(--fn-mapa-bg);}
-.acao-chip--info{--fc:var(--fn-info);--fc-t:var(--fn-info-t);--fc-bg:var(--fn-info-bg);}
-.apl-fim .acao-chip--praticar{--fc:var(--fn-praticar-dk);--fc-t:var(--fn-praticar-t-dk);--fc-bg:var(--fn-praticar-bg-dk);}
-.apl-fim .acao-chip--cards{--fc:var(--fn-cards-dk);--fc-t:var(--fn-cards-t-dk);--fc-bg:var(--fn-cards-bg-dk);}
-.apl-fim .acao-chip--resumo{--fc:var(--fn-resumo-dk);--fc-t:var(--fn-resumo-t-dk);--fc-bg:var(--fn-resumo-bg-dk);}
-.apl-fim .acao-chip--aula{--fc:var(--fn-aula-dk);--fc-t:var(--fn-aula-t-dk);--fc-bg:var(--fn-aula-bg-dk);}
-.apl-fim .acao-chip--mapa{--fc:var(--fn-mapa-dk);--fc-t:var(--fn-mapa-t-dk);--fc-bg:var(--fn-mapa-bg-dk);}
-.apl-fim .acao-chip--info{--fc:var(--fn-info-dk);--fc-t:var(--fn-info-t-dk);--fc-bg:var(--fn-info-bg-dk);}
+.btn-fn{flex:1 1 0;min-width:96px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s var(--ease-out);}
+.btn-fn:active{transform:scale(.97);}
+.btn-fn:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+.btn-fn svg{width:20px;height:20px;flex:none;}
+.btn-fn-n{font-variant-numeric:tabular-nums;}
+@media (prefers-reduced-motion:reduce){.btn-fn{transition:none;}.btn-fn:active{transform:none;}}
+.apl-fim .btn-fn{background:var(--w-12);color:var(--on-solid);border-color:var(--w-25);}
+.apl-fim .btn-fn:focus-visible{outline-color:var(--on-solid);}
 .rede-topico .acao-chips{width:100%;}
-.rede-topico--resumo .acao-chip{max-width:260px;}
+.rede-topico--resumo .btn-fn{max-width:260px;}
 .aula-vis-cartao{gap:12px;}
-.aula-vis-ic{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
+.aula-vis-ic{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:var(--paper-2);color:var(--text2);display:grid;place-items:center;}
 .aula-vis-ic svg{width:24px;height:24px;}
 .aula-vis-tx{flex:1;min-width:0;}
 
@@ -1510,13 +1505,12 @@ body.apl-trava{overflow:hidden;}
 .lt-dom{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
 .lt-dom .terr-c{width:14px;height:14px;border-radius:3px;display:inline-block;}
 .lt-btn{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text2);display:grid;place-items:center;font-size:20px;line-height:1;}
-.item-fn{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
+.item-fn{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--paper-2);color:var(--text2);display:grid;place-items:center;}
 .item-fn svg{width:20px;height:20px;}
 .aula-vis-cartoes--grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
-.aula-vis-cartoes--grade .aula-vis-cartao{flex-direction:column;justify-content:center;text-align:center;min-height:116px;gap:8px;border:1.5px solid var(--fc);background:var(--fc-bg);}
-.aula-vis-cartoes--grade .aula-vis-ic{width:52px;height:52px;border-radius:50%;background:var(--surface);}
+.aula-vis-cartoes--grade .aula-vis-cartao{flex-direction:column;justify-content:center;text-align:center;min-height:116px;gap:8px;border:1px solid var(--border);background:var(--surface);}
+.aula-vis-cartoes--grade .aula-vis-ic{width:52px;height:52px;border-radius:50%;}
 .aula-vis-cartoes--grade .aula-vis-ic svg{width:28px;height:28px;}
-.aula-vis-cartoes--grade .aula-vis-t{color:var(--fc-t);}
 .aula-vis-cartoes--grade .aula-vis-ir{display:none;}
 .adapt-btn-icon{position:relative;}
 .adapt-btn-icon .adapt-ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none;}
@@ -10403,7 +10397,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.440';
+const APP_VERSAO='v1.441';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11698,7 +11692,7 @@ function itemFolhaHTML({titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topic
   return `<div${id?` id="${id}"`:''} class="resumo-list-item${extraClass?' '+extraClass:''}" role="button" tabindex="0" onclick="${onclick}">
         <div style="flex:1${minw0?';min-width:0':''}"><div style="font-size:13px;font-weight:700">${titulo}${topico?atuSeloHTML(topico):''}</div><div class="resumo-list-vence${subTom?' resumo-list-vence--'+subTom:''}">${sub}</div></div>
         ${tagHTML||''}
-        ${fn?`<span class="item-fn acao-chip--${fn}" aria-hidden="true">${fnIcone(fn)}</span>`:(seta?'<div style="color:var(--text3);font-size:18px">→</div>':'')}
+        ${fn?`<span class="item-fn" aria-hidden="true">${fnIcone(fn)}</span>`:(seta?'<div style="color:var(--text3);font-size:18px">→</div>':'')}
       </div>`;
 }
 // b302 V3: UMA linha de area e UMA linha de topico para os 4 hubs (Quiz, Cards, Resumos, Aulas). Cor de area so como marcador (--ar na borda); dominio = rampa --dom (terrMiniHTML / celula da faixa).
@@ -13141,10 +13135,10 @@ function abrirAulaDoTopico(t){if(!_semSessaoViva(()=>abrirAulaDoTopico(t)))retur
 function praticarTopicoDaAula(t){aplCheio(false);abrirIntro('topico',t);}   // abrirIntro já guarda sessão viva
 function resumoDoTopicoDaAula(t){if(!_semSessaoViva(()=>resumoDoTopicoDaAula(t)))return;aplCheio(false);revisarTopico(t);}
 function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;aplCheio(false);revisarCardsDoTopico(t);}
-// b299 v1.429: icones de funcao (SVG de linha, cor por style=stroke:var(--fc)) e chip de acao. Fonte unica: toda ponte/atalho por funcao nasce aqui.
+// b299 v1.429: icones de funcao (SVG de linha, stroke:currentColor) e botao de acao neutro .btn-fn (V5). Fonte unica: toda ponte/atalho por funcao nasce aqui.
 const FN_ICONES={praticar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',cards:'<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>',resumo:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',aula:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',mapa:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5l-6 5.3M12 11.5l6 5.3"/>',info:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>'};
-function fnIcone(fn){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--fc)" aria-hidden="true">'+(FN_ICONES[fn]||'')+'</svg>';}
-function acaoChipHTML(fn,rotulo,onclick,rotuloLongo,n){return '<button type="button" class="acao-chip acao-chip--'+fn+'" onclick="'+onclick+'"'+(rotuloLongo?' aria-label="'+rotuloLongo+'"':'')+'>'+fnIcone(fn)+'<span>'+rotulo+(n!=null?' <span class="acao-chip-n">'+n+'</span>':'')+'</span></button>';}
+function fnIcone(fn){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="stroke:currentColor" aria-hidden="true">'+(FN_ICONES[fn]||'')+'</svg>';}
+function acaoChipHTML(fn,rotulo,onclick,rotuloLongo,n){return '<button type="button" class="btn-fn" onclick="'+onclick+'"'+(rotuloLongo?' aria-label="'+rotuloLongo+'"':'')+'>'+fnIcone(fn)+'<span>'+rotulo+(n!=null?' <span class="btn-fn-n">'+n+'</span>':'')+'</span></button>';}
 // quais: 'p' praticar (primário) · 'c' cards · 'r' resumo · 'a' ouvir a aula. Só entra o que existe para o tópico.
 // secundario=true: a tela ja tem o primario vermelho dela (ex.: "Ouvir" na tela da aula); o Praticar vira btn-weak (uma acao primaria por tela, b301).
 function acoesRedeTopicoHTML(t,quais,secundario){
@@ -13471,9 +13465,10 @@ function _detalheAula(t){
   if(!content)return;
   const trAula=_treinoAula&&_treinoAula.t===t?_treinoAula:null;
   let html=`<button onclick="voltarHubAulas()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">${trAula?_textosAulaPendente(trAula).voltar:'← Aulas'}</button>
-    ${trAula?`<div class="rede-topico"><div class="tela-h-sub" style="margin-bottom:8px">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="${item.audio?'btn-weak btn-neutral':'btn-primary'}" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
+    ${trAula?`<div class="rede-topico"><div class="aula-k3-aviso">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="${item.audio?'btn-weak btn-neutral':'btn-primary'}" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
     ${ajudaBtnLinha(item.audio?'aulas-audio':'aulas-visual','Sobre esta aula')}
-    <div class="tela-header" style="padding:14px 0 10px">
+    <div class="aula-capa-arte" data-slot="I-capa-${sanitize(area||'')}" hidden></div>
+    <div class="tela-header">
       <h2 class="tela-h-title">${sanitize(nomeTopico(t))}</h2>
       <div class="tela-h-sub">${area?sanitize(area+' · '+(aInfo.nome||'')):''}</div>
     </div>`;
@@ -13490,11 +13485,11 @@ function _detalheAula(t){
   if(item.mapa){
     cartoesVis+=_cartaoVisHTML(t,'mapa',item.mapa);
   }
-  if(cartoesVis)html+='<div class="sec-title mt14">Para revisar</div><div class="aula-vis-cartoes aula-vis-cartoes--grade">'+cartoesVis+'</div>';
-  const rede=acoesRedeTopicoHTML(t,'pcr',!!item.audio);
-  if(rede)html+='<div class="sec-title mt14">Depois da aula</div>'+rede;
+  if(cartoesVis)html+='<h3 class="aula-sec-t">Para revisar</h3><div class="aula-vis-cartoes aula-vis-cartoes--grade">'+cartoesVis+'</div>';
+  const rede=acoesRedeTopicoHTML(t,'pcr',!!item.audio||!!trAula);   // b302 V5: um primario so: Ouvir, ou o "Seguir" do topo do K3; o resto neutro
+  if(rede)html+='<h3 class="aula-sec-t">Depois da aula</h3>'+rede;
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
-    html+='<div class="sec-title mt14">Fontes</div><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
+    html+='<h3 class="aula-sec-t">Fontes</h3><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
   }
   content.innerHTML=html;
   if(item.audio)_atualizarBotaoAudio(t);
@@ -13524,7 +13519,7 @@ function _cartaoVisHTML(t,tipo,dado){
   const mapa=tipo==='mapa';
   const sub=mapa?(_visContar(dado)+' tópicos'):((dado.blocos||[]).length+' blocos de leitura');
   const fn=mapa?'mapa':'info';
-  return `<button type="button" class="aula-vis-cartao acao-chip--${fn}" aria-label="${mapa?'Abrir mapa mental':'Abrir infográfico'}" onclick="abrirVisualizador('${t}','${tipo}')"><span class="aula-vis-ic">${fnIcone(fn)}</span><span class="aula-vis-tx"><span class="aula-vis-t">${mapa?'Mapa mental':'Infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
+  return `<button type="button" class="aula-vis-cartao" aria-label="${mapa?'Abrir mapa mental':'Abrir infográfico'}" onclick="abrirVisualizador('${t}','${tipo}')"><span class="aula-vis-ic">${fnIcone(fn)}</span><span class="aula-vis-tx"><span class="aula-vis-t">${mapa?'Mapa mental':'Infográfico'}</span><span class="aula-vis-sub">${sub}</span></span><span class="aula-vis-ir" aria-hidden="true">›</span></button>`;
 }
 function _visContar(no){return 1+(Array.isArray(no&&no.filhos)?no.filhos.reduce((a,f)=>a+_visContar(f),0):0);}
 function _visAltEstimada(titulo){return Math.max(40,16+Math.ceil(String(titulo).length/24)*19);}
