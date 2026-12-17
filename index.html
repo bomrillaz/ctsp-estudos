@@ -58,7 +58,7 @@
   --navy:#101B3D;--navy-2:#1B2A55;--navy-deep:#0B1430;
   --paper:#F7F3EC;--paper-2:#F1EFEA;--surface:#FFFFFF;
   --white:#FFFFFF;--bg:#F1EFEA;
-  /* b302 V1 (direcao A Gala): latao = acento de progresso e patente (o ember fica para vitrine). --dom-1..4 = rampa de DOMINIO (uma matiz, faixas Inicial/Em construcao/Firme/Solido); --dom-nv = hachura de 'nunca visto' (use com --dom-nv-bg). Dominio nunca usa cor de area (--atN) nem --fn-*. Pares medidos em harness_b302_v1. */
+  /* b302 V1 (direcao A Gala): latao = acento de progresso e patente (o ember fica para vitrine). --dom-1..4 = rampa de DOMINIO (uma matiz, faixas Inicial/Em construcao/Firme/Solido); --dom-nv = hachura de 'nunca visto' (use com --dom-nv-bg). Dominio nunca usa cor de area (--atN) nem cor por funcao. Pares medidos em harness_b302_v1. */
   --brass:#A8761F;--brass-txt:#7A520C;--on-brass:#090E1F;
   --dom-1:#EFE3C8;--dom-1-anel:#9A7430;--dom-2:#D9B66C;--dom-3:#A8761F;--dom-4:#5E3F08;--dom-nv:#B9B2A2;
   --dom-nv-bg:repeating-linear-gradient(135deg,transparent 0 3px,var(--dom-nv) 3px 4px);
@@ -73,15 +73,8 @@
   --at1-txt:#005AA8;--at2-txt:#884B00;--at3-txt:#00655B;--at4-txt:#6045BB;--at5-txt:#506202;
   --at1-dk:#4999F0;--at2-dk:#DF8A23;--at3-dk:#21D0BF;--at4-dk:#F7AEFF;--at5-dk:#ECC44A;--at1-txt-dk:#57A4FC;
   --agua:#1FA2E8;
-  /* b299 v1.431: cor por RAMO do mapa mental (ciclo de 6). 3a familia, separada da cor por AREA (--atN) e da por FUNCAO (--fn-*). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint 15% (medido, harness_b299_vis4). Sem verde nem ambar: esses dois sao o sinal do modo Completar (lembrou/rever). Cor nunca e o unico sinal: o ramo tem numero e titulo. */
+  /* b299 v1.431: cor por RAMO do mapa mental (ciclo de 6). 3a familia, separada da cor por AREA (--atN). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint 15% (medido, harness_b299_vis4). Sem verde nem ambar: esses dois sao o sinal do modo Completar (lembrou/rever). Cor nunca e o unico sinal: o ramo tem numero e titulo. */
   --rm1:#BE185D;--rm1-t:#A3154F;--rm2:#0369A1;--rm2-t:#075985;--rm3:#A21CAF;--rm3-t:#86198F;--rm4:#0F766E;--rm4-t:#115E59;--rm5:#4F46E5;--rm5-t:#4338CA;--rm6:#475569;--rm6-t:#334155;
-  /* b299 v1.429: cor por FUNCAO (praticar, cards, resumo, aula, mapa, infografico), 2a camada, separada da cor por AREA (--atN). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint -bg (medido nos 2 temas). Chip nunca e vermelho: o vermelho e so a acao primaria. -dk = par escuro fixo (tema escuro e player). */
-  --fn-praticar:#C2570C;--fn-praticar-t:#9A3F00;--fn-praticar-bg:rgba(194,87,12,.12);--fn-praticar-dk:#F59E5B;--fn-praticar-t-dk:#F59E5B;--fn-praticar-bg-dk:rgba(245,158,91,.18);
-  --fn-cards:#BE185D;--fn-cards-t:#A3154F;--fn-cards-bg:rgba(190,24,93,.12);--fn-cards-dk:#F472B6;--fn-cards-t-dk:#F472B6;--fn-cards-bg-dk:rgba(244,114,182,.18);
-  --fn-resumo:#0E7490;--fn-resumo-t:#0B5F76;--fn-resumo-bg:rgba(14,116,144,.12);--fn-resumo-dk:#22D3EE;--fn-resumo-t-dk:#22D3EE;--fn-resumo-bg-dk:rgba(34,211,238,.18);
-  --fn-aula:#4F46E5;--fn-aula-t:#4338CA;--fn-aula-bg:rgba(79,70,229,.12);--fn-aula-dk:#818CF8;--fn-aula-t-dk:#A5B4FC;--fn-aula-bg-dk:rgba(129,140,248,.18);
-  --fn-mapa:#15803D;--fn-mapa-t:#166534;--fn-mapa-bg:rgba(21,128,61,.12);--fn-mapa-dk:#4ADE80;--fn-mapa-t-dk:#4ADE80;--fn-mapa-bg-dk:rgba(74,222,128,.18);
-  --fn-info:#7E22CE;--fn-info-t:#6B21A8;--fn-info-bg:rgba(126,34,206,.12);--fn-info-dk:#C084FC;--fn-info-t-dk:#C084FC;--fn-info-bg-dk:rgba(192,132,252,.18);
   /* b293 UI-25: constantes que NAO mudam de tema (fundo de marca/escuro fixo). Cor solta no CSS vira um destes tokens. */
   --on-solid:#fff;--on-ember:#1C1206;--green-fixo:#46C07A;
   --w-08:rgba(255,255,255,.08);--w-10:rgba(255,255,255,.1);--w-12:rgba(255,255,255,.12);--w-14:rgba(255,255,255,.14);--w-18:rgba(255,255,255,.18);--w-60:rgba(255,255,255,.6);
@@ -131,7 +124,6 @@ html[data-theme="dark"]{
   --at1-txt:var(--at1-txt-dk);--at2-txt:#DF8A23;--at3-txt:#21D0BF;--at4-txt:#F7AEFF;--at5-txt:#ECC44A;
   --agua:#7AD0FF;
   --rm1:#F472B6;--rm1-t:#F472B6;--rm2:#38BDF8;--rm2-t:#38BDF8;--rm3:#E879F9;--rm3-t:#E879F9;--rm4:#2DD4BF;--rm4-t:#2DD4BF;--rm5:#818CF8;--rm5-t:#A5B4FC;--rm6:#94A3B8;--rm6-t:#94A3B8;
-  --fn-praticar:var(--fn-praticar-dk);--fn-praticar-t:var(--fn-praticar-t-dk);--fn-praticar-bg:var(--fn-praticar-bg-dk);--fn-cards:var(--fn-cards-dk);--fn-cards-t:var(--fn-cards-t-dk);--fn-cards-bg:var(--fn-cards-bg-dk);--fn-resumo:var(--fn-resumo-dk);--fn-resumo-t:var(--fn-resumo-t-dk);--fn-resumo-bg:var(--fn-resumo-bg-dk);--fn-aula:var(--fn-aula-dk);--fn-aula-t:var(--fn-aula-t-dk);--fn-aula-bg:var(--fn-aula-bg-dk);--fn-mapa:var(--fn-mapa-dk);--fn-mapa-t:var(--fn-mapa-t-dk);--fn-mapa-bg:var(--fn-mapa-bg-dk);--fn-info:var(--fn-info-dk);--fn-info-t:var(--fn-info-t-dk);--fn-info-bg:var(--fn-info-bg-dk);
   --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.32);
   --shadow-md:0 2px 4px rgba(0,0,0,.34),0 10px 28px rgba(0,0,0,.42);
   --shadow-lg:0 8px 32px rgba(0,0,0,.55);
@@ -658,7 +650,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .dash-hero::before{content:'';position:absolute;top:-70px;right:-50px;width:220px;height:220px;background:radial-gradient(circle,var(--em-05) 0%,transparent 75%);pointer-events:none;z-index:0;}
 .dash-hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--fire-line);opacity:.9;}
 .dash-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;position:relative;z-index:1;}
-.dash-greeting{font-family:var(--font-display);font-size:13px;color:var(--ember);font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin-bottom:2px;}
+.dash-greeting{font-family:var(--font-display);font-size:15px;color:var(--ember);font-weight:600;margin-bottom:2px;}
 .dash-name{font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1;}
 /* S30: hero com anel de meta */
 .dash-stat-div{width:1px;background:var(--w-13);margin:5px 0;flex-shrink:0;}
@@ -748,13 +740,14 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .dash-body.carregando .adapt-btn,.dash-body.carregando .ver-progresso{pointer-events:none;opacity:.6;}
 .dash-body.carregando .pg-kpi-v,.dash-body.carregando .pg-subline b,.dash-body.carregando .dominio-geral-pct,.dash-body.carregando .pg-hero-faixa{color:transparent;background:linear-gradient(90deg,var(--border) 25%,var(--paper-2) 37%,var(--border) 63%);background-size:400% 100%;animation:dashSkeleton 1.4s ease infinite;border-radius:6px;display:inline-block;min-width:2.4em;}
 @keyframes dashSkeleton{0%{background-position:100% 0}100%{background-position:0 0}}
-.sec-title{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:.13em;margin:4px 0 10px;display:flex;align-items:center;justify-content:space-between;}
+.sec-title,.aula-sec-t,.pg-mod-h{font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.2;color:var(--text);}   /* b302 V7: titulo de bloco unico (Barlow, sem caixa alta): regra global, os 6 .sec-title + aula + Progresso */
+.sec-title{margin:4px 0 10px;display:flex;align-items:center;justify-content:space-between;}
 .sec-title a{font-size:var(--fs-mini);color:var(--red);font-weight:700;text-transform:none;letter-spacing:0;}
 /* ── Acordeão "Meu progresso" (consolidação dos 5 painéis de análise) ── */
 .mp-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:9px;overflow:hidden;}
 .mp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;}
 .mp-head:focus-visible{outline:3px solid var(--ember);outline-offset:-3px;border-radius:12px;}
-.mp-title{font-family:var(--font-display);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--text);display:flex;align-items:center;gap:7px;}
+.mp-title{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:7px;}
 .mp-right{display:flex;align-items:center;gap:10px;flex:none;}
 .mp-chev{color:var(--text3);display:flex;transition:transform .22s ease;}
 .mp-item.open .mp-chev{transform:rotate(180deg);}
@@ -788,7 +781,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .pg-sub-it .pg-kpi-acao{margin:-8px 0;}
 @media (hover:hover) and (pointer:fine){.pg-kpi-acao:hover{text-decoration:underline;}}
 .pg-kpi-acao:focus-visible{outline:2px solid var(--ember-text);outline-offset:2px;border-radius:6px;}
-.pg-mod-h{font-family:var(--font-display);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text);margin:4px 0 10px;}
+.pg-mod-h{margin:4px 0 10px;}
 /* v1.224 — variante sem caixa-alta/tracking pra módulo secundário (Evolução), que também
    perdeu o cartão próprio (ver #pg-atividade .chart-wrap no desktop). Evita 3-4 rótulos
    idênticos em maiúscula empilhados na mesma tela (Por área / E agora / Evolução). */
@@ -863,10 +856,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .pg-regua-esc{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--text3);}
 .pg-status{text-align:center;font-size:12px;font-weight:700;margin:6px 0 2px;padding:6px 10px;border-radius:10px;line-height:1.35;}
 .pg-status:empty{display:none;}
-.pg-status.ok{color:var(--green);background:var(--green-light);}
-.pg-status.atencao{color:var(--ember-text);background:var(--amber-light);}
-.pg-status.alerta{color:var(--red-dark);background:var(--red-light);}
-.pg-status.frag{color:var(--brass-txt);background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--border);}
+.pg-status.ok,.pg-status.atencao,.pg-status.frag{color:var(--brass-txt);background:var(--paper-2);box-shadow:inset 0 0 0 1px var(--border);}   /* b302 V7: as 3 faixas da projecao em latao (so o rotulo diferencia) */
 /* P1 — atividade: linha de meta + rótulos + consistência */
 .pg-chart-plot{position:relative;height:80px;margin-top:14px;}
 .pg-chart-plot .chart-bars{height:80px;margin-top:0;align-items:flex-end;}
@@ -1352,7 +1342,7 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .apl-trilho{position:relative;}   /* ancora das marcas de capitulo: so a faixa do seek, nao as abas acima */
 .apl-pt{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:6px 10px 8px;border:1px solid var(--w-14);border-radius:12px;background:transparent;color:var(--apl-fraco);font:inherit;text-align:left;cursor:pointer;}
 .apl-pt[aria-current="true"]{background:var(--apl-vidro);border-color:var(--apl-acc);color:var(--apl-fg);}
-.apl-pt-t{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;}
+.apl-pt-t{font-size:13px;font-weight:700;}
 .apl-pt-d{font-size:12px;font-variant-numeric:tabular-nums;color:var(--apl-fraco);}
 .apl-pt-b{display:block;width:100%;height:3px;border-radius:2px;background:var(--apl-trilha);overflow:hidden;}
 .apl-pt-b i{display:block;width:0;height:100%;background:var(--apl-acc);}
@@ -1455,7 +1445,7 @@ body.apl-trava{overflow:hidden;}
 .aula-info-bloco-t{font-size:13px;font-weight:800;margin-bottom:8px;}
 .aula-info-cards{display:flex;flex-direction:column;gap:8px;}
 .aula-k3-aviso{font-size:13px;line-height:1.4;color:var(--text2);margin-bottom:8px;}   /* b302 V5: aviso do K3 estava em .tela-h-sub (branco p/ cabecalho navy) e sumia no tema claro */
-.aula-sec-t{font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.2;color:var(--text);margin:18px 0 10px;}   /* b302 V5: titulo de bloco da tela da aula (Barlow, sem caixa alta); o .sec-title global nao muda */
+.aula-sec-t{margin:18px 0 10px;}   /* b302 V5: titulo de bloco da tela da aula (Barlow, sem caixa alta); desde o V7 o mesmo estilo vale para .sec-title e .pg-mod-h (regra agrupada acima) */
 .aula-capa-arte[hidden]{display:none;}
 .aula-info-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;}
 .aula-info-card--destaque{background:var(--amber-light);border-color:transparent;border-left:3px solid var(--amber);}
@@ -1468,7 +1458,7 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-t{display:block;font-size:15px;font-weight:700;}
 .aula-vis-sub{display:block;margin-top:2px;font-size:12.5px;color:var(--text3);}
 .aula-vis-ir{flex:none;font-size:22px;line-height:1;color:var(--text3);}
-/* b302 V5: UM botao secundario neutro com icone de traco para toda ponte por funcao (Praticar, Cards, Resumo, Aula, Mapa, Infografico). Cor por funcao aposentada: os --fn-* ficam no :root sem uso (V7 remove). Nunca vermelho; o primario e so a acao que o motor quer. */
+/* b302 V5: UM botao secundario neutro com icone de traco para toda ponte por funcao (Praticar, Cards, Resumo, Aula, Mapa, Infografico). Cor por funcao aposentada (tokens --fn-* removidos no V7). Nunca vermelho; o primario e so a acao que o motor quer. */
 .acao-chips{display:flex;flex-wrap:wrap;gap:8px;}
 .btn-fn{flex:1 1 0;min-width:96px;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:transform .12s var(--ease-out);}
 .btn-fn:active{transform:scale(.97);}
@@ -1623,7 +1613,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-ins,.pat-ov-ins{width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:var(--w-08);display:grid;place-items:center;}
 .pat-ins svg{width:36px;height:36px;}
 .pat-txt{flex:1;min-width:0;}
-.pat-k{font-size:var(--fs-mini);letter-spacing:1.2px;text-transform:uppercase;color:var(--w-90);font-weight:600;}
+.pat-k{font-size:var(--fs-mini);color:var(--w-90);font-weight:600;}
 .pat-n{font-family:var(--font-display);font-size:28px;font-weight:700;line-height:1.05;}
 .pat-link{background:none;color:var(--ember);font-size:12px;font-weight:700;padding:10px 6px;min-height:44px;}
 .pat-bar{height:8px;border-radius:99px;background:var(--w-14);margin-top:10px;overflow:hidden;}
@@ -1833,8 +1823,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .atu-acoes{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
 /* Selo dentro da linha/cabeçalho do tópico. stopPropagation (na função que o gera, não
    aqui) impede que o toque dispare a ação do tópico/acordeão por trás. */
-.atu-selo{display:inline-flex;align-items:baseline;gap:5px;margin-left:6px;padding:1px 8px;border-radius:20px;background:var(--amber-light);color:var(--amber);font-size:var(--fs-mini);font-weight:800;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;vertical-align:middle;}
-.atu-selo-sub{font-size:var(--fs-mini);font-weight:700;text-transform:none;letter-spacing:0;opacity:.85;}
+.atu-selo{display:inline-flex;align-items:baseline;margin-left:6px;padding:1px 8px;border-radius:20px;background:var(--paper-2);color:var(--brass-txt);box-shadow:inset 0 0 0 1px var(--border);font-size:var(--fs-mini);font-weight:700;}   /* b302 V7: indicador (nao botao), latao, sem caixa alta */
 /* B99 — folha de pagamento Pix. Reaproveita .rep-overlay/.rep-sheet do reportar erro.
    A ordem visual é pensada para o iPhone, que é a prioridade do projeto: quem paga
    está no MESMO aparelho e não consegue escanear a própria tela, então o copia-e-cola
@@ -2452,16 +2441,15 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 .lp-a2-exp b{color:var(--text);}
 .lp-a2-dominio{margin-top:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .lp-a2-dominio>span:first-child{font-size:var(--fs-mini);color:var(--text3);flex-basis:100%;}
-.lp-a2-dominio-track{flex:1;height:6px;border-radius:4px;background:var(--w-08);overflow:hidden;}
-.lp-a2-dominio-fill{height:100%;width:41%;border-radius:4px;background:var(--fire-line);transition:width var(--dur-slow) var(--ease-out);}
-.lp-a2-dominio-pct{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--ember);font-variant-numeric:tabular-nums;}
+.lp-a2-dominio-faixa{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text);}   /* b302 V7: demo mostra a celula/faixa escrita da rampa (como o app), nao barra com % */
+.lp-a2-dominio-faixa .terr-c{width:16px;height:16px;border-radius:3px;display:inline-block;transition:background var(--dur-base) var(--ease-out);}
 /* PV1/b240: erro treme o CARTÃO inteiro (não só a alternativa clicada) — dispara uma
    vez por passagem de scroll (guard em JS) e no clique errado. Curto e discreto.
    PV1/6: .treme-cartao é genérica — vitrine (.lp-a2-card) e quiz-body do app usam a mesma. */
 .treme-cartao{animation:tremerCartaoKf .4s ease;}
 @keyframes tremerCartaoKf{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
 @media(prefers-reduced-motion:reduce){
-  .lp-a2-exp,.lp-a2-dominio-fill{transition:none;}
+  .lp-a2-exp,.lp-a2-dominio-faixa .terr-c{transition:none;}
   .treme-cartao{animation:none;}
 }
 
@@ -2864,8 +2852,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           </div>
           <div class="lp-a2-dominio">
             <span>Domínio em Ferimentos, Hemorragia e Queimaduras</span>
-            <div class="lp-a2-dominio-track"><div class="lp-a2-dominio-fill" id="lp-a2-dominio-fill"></div></div>
-            <span class="lp-a2-dominio-pct" id="lp-a2-dominio-pct">41%</span>
+            <span class="lp-a2-dominio-faixa"><i class="terr-c f1" id="lp-a2-dominio-fill" aria-hidden="true"></i><b id="lp-a2-dominio-pct">Inicial</b></span>
           </div>
           <div class="lp-a2-dica" id="lp-a2-dica" aria-live="polite">Tente de novo</div>
         </div>
@@ -3657,6 +3644,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
               </div>
             </div>
           </div>
+          <div class="sec-title mt14">Todas as questões</div>
           <div class="area-list" id="area-list"></div>
         </div>
       </div>
@@ -5724,9 +5712,10 @@ function iniciarSessaoDoDia(){
 // Antes havia duas escalas para a mesma cor (área ≥80/60, tópico ≥70/45). Unificado
 // em 80/60 por decisão do João. Único ponto de verdade: qualquer render de domínio
 // (área, tópico, projeção) usa isto.
-const DOM_ESCALA=[{min:80,cor:'var(--green)',bg:'var(--green-light)',rot:'Dominado'},
-                  {min:60,cor:'var(--amber)',bg:'var(--amber-light)',rot:'Em construção'},
-                  {min:0 ,cor:'var(--red)'  ,bg:'var(--red-light)'  ,rot:'Frágil'}];
+// b302 V7: as 3 faixas em latao (so o rotulo escrito diferencia; sem vermelho/verde, igual ao .frag do V4).
+const DOM_ESCALA=[{min:80,cor:'var(--brass-txt)',bg:'var(--paper-2)',rot:'Dominado'},
+                  {min:60,cor:'var(--brass-txt)',bg:'var(--paper-2)',rot:'Em construção'},
+                  {min:0 ,cor:'var(--brass-txt)',bg:'var(--paper-2)',rot:'Frágil'}];
 function domFaixa(pct){return DOM_ESCALA.find(f=>pct>=f.min)||DOM_ESCALA[2];}
 function domCor(pct){return domFaixa(pct).cor;}
 // D7: a projeção é P(acertar), não domínio. Os limiares da escala passam pela MESMA probAcertoBKT
@@ -5975,6 +5964,11 @@ function terrPerfil(){return perfilTopicos(Date.now());}
 function terrPerfilMapa(perfil){const m={};(perfil||[]).forEach(x=>{m[x.t]=x;});return m;}
 function terrModelo(perfil){const m={};(perfil||[]).forEach(x=>{m[x.t]={x,f:terrFaixa(x),b:userStats.bkt&&userStats.bkt[x.t]};});return m;}
 // Mini-território reutilizável (hubs, V3): uma célula por tópico da área, só leitura. Recebe o perfil de terrPerfil()/patEstado().
+// "N de Y firmes" da area (mesma fonte dos hubs, linhaAreaHTML, e do veredito por area do Progresso). '' se a area nao tem topico no perfil.
+function terrFirmesTxt(area,perfil){
+  const d=(perfil||[]).filter(x=>x.area===area);
+  return d.length?d.filter(x=>x.pL>=PAT_FIRME).length+' de '+d.length+' firmes':'';
+}
 function terrMiniHTML(area,perfil){
   return '<span class="terr-mini" aria-hidden="true">'+(perfil||[]).filter(x=>x.area===area).map(x=>'<i class="terr-c '+terrFaixa(x).k+'"></i>').join('')+'</span>';
 }
@@ -6169,14 +6163,16 @@ function patCompartilhar(){
 function renderLegendaProgresso(){
   const el=document.getElementById('pg-legend-geral');
   if(!el)return;
-  const faixas=DOM_ESCALA.map(f=>'<span><i style="background:'+f.cor+'"></i>'+f.rot+' ('+(f.min===0?'abaixo de 60':f.min+(f.min<80?'–79':'+'))+'%)</span>').join('');
+  // b302 V7: swatch na rampa de dominio (Dominado=--dom-4, Em construcao=--dom-2 (mesma cor da faixa no Territorio), Fragil=--dom-1 com o anel do V4); o % escrito fica ate o joao decidir o anel de % (GALA-PCT-JOAO).
+  const _swDom={'Dominado':'background:var(--dom-4)','Em construção':'background:var(--dom-2)','Frágil':'background:var(--dom-1);box-shadow:inset 0 0 0 1.5px var(--dom-1-anel)'};
+  const faixas=DOM_ESCALA.map(f=>'<span><i style="'+_swDom[f.rot]+'"></i>'+f.rot+' ('+(f.min===0?'abaixo de 60':f.min+(f.min<80?'–79':'+'))+'%)</span>').join('');
   el.innerHTML=
      // B58 §4.6 / F2b: "o quanto você acerta" contradizia o tooltip (domínio NÃO é taxa de acerto);
      // e a legenda dizia "esfria sozinho" sem dizer QUANTO — agora diz.
-     '<span><i style="background:linear-gradient(90deg,var(--red),var(--amber),var(--green))"></i>Domínio: seu nível de hoje no conteúdo; sem revisão, cai pela metade a cada '+BKT_MV_PISO_D+' a '+BKT_MV_TETO_D+' dias (mais devagar quanto mais você já acertou)</span>'
+     '<span><i style="background:linear-gradient(90deg,var(--dom-1),var(--dom-2),var(--dom-3),var(--dom-4))"></i>Domínio: seu nível de hoje no conteúdo; sem revisão, cai pela metade a cada '+BKT_MV_PISO_D+' a '+BKT_MV_TETO_D+' dias (mais devagar quanto mais você já acertou)</span>'
     +'<span><i style="background:var(--blue)"></i>Cobertura: o quanto do edital você já viu</span>'
     +'<span><i class="pg-legend-line"></i>Evolução: seu acerto por semana</span>'
-    +'<span><i style="background:var(--green)"></i>Projeção: acertos esperados na cota da área</span>'
+    +'<span><i style="background:var(--brass)"></i>Projeção: acertos esperados na cota da área</span>'
     +faixas
     +'<span><i style="background:var(--text3)"></i>Cinza: amostra insuficiente, não é nota baixa</span>'
     +'<span style="flex-basis:100%;font-size:var(--fs-mini);color:var(--text3);">As cores por área (AT1–AT5) são identidade visual, não escala de desempenho.</span>';
@@ -9133,6 +9129,9 @@ document.addEventListener('scroll',_tontoRolou,{capture:true,passive:true});
       dica=document.getElementById('lp-a2-dica');
   if(!card||!errada||!certa)return;
   var DOM_INI=41,DOM_FIM=58;
+  // b302 V7: a demo mostra a faixa na rampa do app (Inicial <45, Em construcao <60), nao um % de dominio.
+  function domFaixaDemo(v){return v<45?['f1','Inicial']:['f2','Em construção'];}
+  function domMostrar(v){var f=domFaixaDemo(v);fill.className='terr-c '+f[0];pct.textContent=f[1];}
   // PM1/M6.5 — A2 jogável: quem toca/clica resolve na hora; quem não toca, o scroll
   // resolve sozinho como já fazia. resolvidoPeloToque trava o motor de scroll pra não
   // reescrever por cima do estado que a pessoa já viu (senão o próximo scroll "desfaz"
@@ -9149,8 +9148,7 @@ document.addEventListener('scroll',_tontoRolou,{capture:true,passive:true});
     errada.classList.remove('errada');
     certa.classList.add('correta');
     exp.classList.add('show');
-    fill.style.width=DOM_FIM+'%';
-    pct.textContent=DOM_FIM+'%';
+    domMostrar(DOM_FIM);
   }
   function tentarDeNovo(opt){
     opt.classList.add('errada');
@@ -9186,8 +9184,7 @@ document.addEventListener('scroll',_tontoRolou,{capture:true,passive:true});
     exp.classList.toggle('show',p>=0.72);
     var domP=Math.min(1,Math.max(0,(p-0.70)/0.30));
     var domVal=Math.round(DOM_INI+(DOM_FIM-DOM_INI)*domP);
-    fill.style.width=domVal+'%';
-    pct.textContent=domVal+'%';
+    domMostrar(domVal);
   });
 })();
 // M2 — driver único das cenas de partículas (A4 do M1, A3 do M2). Nunca scrub de scroll:
@@ -10397,7 +10394,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.441';
+const APP_VERSAO='v1.442';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11700,7 +11697,7 @@ function itemFolhaHTML({titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topic
 function linhaAreaHTML({a,meta,perfil,corpo,off}){
   const aInfo=AI[a]||{};
   const doArea=(perfil||[]).filter(x=>x.area===a);
-  const firmes=doArea.length?` · ${doArea.filter(x=>x.pL>=PAT_FIRME).length} de ${doArea.length} firmes`:'';
+  const firmes=terrFirmesTxt(a,perfil)?` · ${terrFirmesTxt(a,perfil)}`:'';
   const cab=`<div class="area-plaque" aria-hidden="true">${sanitize(String(a).replace(/\D/g,''))}</div>
         <div class="area-row-info">
           <div class="area-row-name">${sanitize(a)} · ${sanitize(aInfo.nome||'')}</div>
@@ -13170,8 +13167,10 @@ function blocoPraticarTopico(t){
   const n=Object.values(allQuestoes).filter(q=>q.topico===t).length;
   const praticar=n?acaoChipHTML('praticar','Praticar',`abrirIntro('topico','${t}')`,`Praticar ${sanitize(nomeTopico(t))}: ${n} ${n===1?'questão':'questões'}`,n):'';
   const aula=temAulaOuvir(t)?acaoChipHTML('aula','Aula',`abrirAulaDoTopico('${t}')`,'Ouvir a aula deste tópico'):'';
-  if(!praticar&&!aula)return '';
-  return `<div class="rede-topico rede-topico--resumo"><div class="acao-chips">${praticar}${aula}</div></div>`;
+  const upd=atualizacaoRecente(t);
+  if(!praticar&&!aula&&!upd)return '';
+  const mudou=upd?`<button type="button" class="btn-fn" onclick="abrirAtualizacao('${upd.id}')">${fnIcone('info')}<span>O que mudou</span></button>`:'';
+  return `<div class="rede-topico rede-topico--resumo"><div class="acao-chips">${praticar}${aula}${mudou}</div></div>`;
 }
 
 function maisResumos(){doseExtra.resumos+=dose('resumos');renderResumos();}
@@ -14942,7 +14941,8 @@ function atualizacaoRecente(t){
 function atuSeloHTML(t){
   const e=atualizacaoRecente(t);
   if(!e)return '';
-  return `<span class="atu-selo" role="button" tabindex="0" onclick="event.stopPropagation();abrirAtualizacao('${e.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();abrirAtualizacao('${e.id}')}">Atualizado <span class="atu-selo-sub">ver o que mudou</span></span>`;
+  // b302 V7: indicador, nao botao (a linha que o contem ja e role=button; botao aninhado e invalido). O acesso a "O que mudou" mora no item aberto: blocoPraticarTopico (resumo do topico).
+  return '<span class="atu-selo">Atualizado</span>';
 }
 function abrirAtualizacao(id){
   navTo('atualizacoes');
@@ -16287,7 +16287,7 @@ function calcVereditos(perfil){
       const v=dominioAreaBKT(k,perfil);
       if(v<fragV){fragV=v;fragA=k;}
     });
-    if(fragA!==null)porArea[fragA].push('a mais frágil: '+Math.round(fragV*100)+'% de domínio');
+    if(fragA!==null&&comEvid.length>1)porArea[fragA].push('a mais frágil das áreas'); // b302 V7: a contagem N de Y já está na linha da própria área (terrFirmesTxt); repetir aqui lia como segunda contagem
   }
   return porArea;
 }
@@ -16318,7 +16318,7 @@ function renderVereditos(){
       +'<span class="pg-veredito-main">'
         +'<span class="pg-veredito-nome">'+k+'</span>'
         +(temEv
-          ?('<span class="pg-veredito-dom" style="color:'+domCorV+'">'+domPct+'% de domínio</span>')
+          ?('<span class="pg-veredito-dom" style="color:'+domCorV+'">'+terrFirmesTxt(k,perfil)+'</span>')
           :('<span class="pg-veredito-dom pg-veredito-dom-vazio">estimativa inicial ('+nResp+'/'+MIN_RESP_CONF+')</span>'))
         +(vtxt?('<span class="pg-veredito-txt">'+sanitize(vtxt)+'</span>'):'')
       +'</span>'
@@ -16412,7 +16412,7 @@ function renderAreaDetalhe(k){
       +'<span class="pg-area-detalhe-nome">'+sanitize(a.nome)+'</span>'
     +'</div>'
     +'<div class="pg-area-detalhe-stats">'
-      +'<div class="pg-area-detalhe-stat"><span class="pg-area-detalhe-v" style="color:'+domCorV+'">'+(domPct!==null?domPct+'%':'—')+'</span><span class="pg-area-detalhe-l">domínio · '+posTxt+'</span></div>'
+      +'<div class="pg-area-detalhe-stat"><span class="pg-area-detalhe-v" style="color:'+domCorV+'">'+(domPct!==null?(terrFirmesTxt(k,perfil).replace(' firmes','')||'sem dados'):'—')+'</span><span class="pg-area-detalhe-l">firmes · '+posTxt+'</span></div>'
       +'<div class="pg-area-detalhe-stat"><span class="pg-area-detalhe-v">'+projTxt+'</span><span class="pg-area-detalhe-l">projeção na cota do edital</span></div>'
     +'</div>'
     +'<div class="pg-area-detalhe-line"><span class="pg-area-tag">Evolução</span>'+sparklineSVG(serie)+evoChip+'</div>'
@@ -16437,11 +16437,10 @@ function renderAgora(){
   if(!perfil.length){el.innerHTML='';return;}
   perfil.sort((a,b)=>a.pL-b.pL);
   const p=perfil[0];
-  const pct=Math.round(p.pL*100);
   const a=AI[p.area]||{};
   el.innerHTML='<div class="pg-mod-h">E agora?</div>'
     +'<div class="pg-agora-body">'
-      +'<div class="pg-agora-txt">Seu ponto mais frágil agora é <b style="color:'+a.txt+'">'+sanitize(p.nome)+'</b> ('+sanitize(a.nome||'')+' · '+pct+'% de domínio).</div>'
+      +'<div class="pg-agora-txt">Seu ponto mais frágil agora é <b style="color:'+a.txt+'">'+sanitize(p.nome)+'</b> ('+sanitize(a.nome||'')+' · nível '+terrFaixa(p).n.toLowerCase()+').</div>'
       +btnId('btn-primary','abrirTopico',p.t,'Praticar '+sanitize(p.nome)+' →','style="width:100%;margin-top:10px;"')
     +'</div>';
 }
