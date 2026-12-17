@@ -30,13 +30,16 @@
 <meta property="og:site_name" content="Prontidão · Bomrillaz"/>
 <meta property="og:title" content="Prontidão: sua preparação, medida por área e por tópico"/>
 <meta property="og:description" content="620 questões autorais, simulado no formato real (60Q · 14/8/14/12/12), flashcards com revisão espaçada, resumos, aulas em áudio com mapa mental, patente de domínio e um sistema que identifica seu ponto fraco e diz o que estudar. 7 dias grátis."/>
-<meta property="og:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/og-image.png"/>
+<meta property="og:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/arte/og.jpg"/>
+<meta property="og:image:type" content="image/jpeg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
 <meta property="og:url" content="https://bomrillaz.github.io/ctsp-estudos/"/>
 <meta property="og:locale" content="pt_BR"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Prontidão: Plataforma de Estudos"/>
 <meta name="twitter:description" content="620 questões autorais, simulado no formato real e diagnóstico automático do seu desempenho."/>
-<meta name="twitter:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/og-image.png"/>
+<meta name="twitter:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/arte/og.jpg"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com/firebasejs/ https://*.firebaseio.com; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com https://fcmregistrations.googleapis.com https://fcm.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; frame-src https://ctsp-estudos.firebaseapp.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -334,7 +337,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 
 /* Hero */
 .lp-hero{position:relative;background:var(--navy-deep);overflow:hidden;}
-.lp-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 28%;opacity:.5;}
+.lp-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:78% center;opacity:.85;}   /* b302 V9: hero_vitrine (mascote a direita, lado esquerdo escuro p/ o titulo) */
 .lp-hero-veu{position:absolute;inset:0;background:linear-gradient(180deg,var(--scrim) 0%,var(--sc-86) 55%,var(--navy-deep) 100%);}
 .lp-hero-in{position:relative;z-index:2;max-width:1080px;margin-inline:auto;padding:52px 20px 40px;}
 .lp-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ember);border:1px solid var(--em-40);border-radius:20px;padding:6px 14px;margin-bottom:20px;}
@@ -1201,6 +1204,8 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .fim-cascata{text-align:center;}
 /* medidas do slot do mascote: fim do Quiz (.fim-mascote) e fim dos Cards (.fim-inline-mascote, B4: no lugar do ícone; slot recriado a cada render, a pose é movida para ele) */
 .fim-mascote,.fim-inline-mascote{width:64px;height:64px;margin:0 auto 12px;}
+.fim-arte{display:block;width:160px;height:auto;margin:0 auto 8px;}
+.fim-arte.hidden{display:none;}
 .fim-mascote{display:block;
   opacity:0;transform:translateY(12px);animation:fimFade .28s var(--ease-out) forwards;}
 @keyframes fimFade{to{opacity:1;transform:translateY(0);}}
@@ -2721,8 +2726,9 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   <!-- ── HERO (texto, lido em paz — sem concorrência de movimento) ── -->
   <section class="lp-hero">
     <picture>
-      <source srcset="img/banner.webp" type="image/webp">
-      <img class="lp-hero-img" src="img/banner.jpg" alt="" onerror="this.style.display='none'">
+      <source type="image/avif" srcset="assets/arte/hero_vitrine-672.avif 672w, assets/arte/hero_vitrine-1344.avif 1344w" sizes="100vw">
+      <source type="image/webp" srcset="assets/arte/hero_vitrine-672.webp 672w, assets/arte/hero_vitrine-1344.webp 1344w" sizes="100vw">
+      <img class="lp-hero-img" src="assets/arte/hero_vitrine-672.webp" width="672" height="378" alt="" fetchpriority="high" decoding="async" onerror="this.style.display='none'">
     </picture>
     <div class="lp-hero-veu"></div>
     <div class="lp-hero-in">
@@ -4151,6 +4157,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 <div class="modal-overlay hidden" id="modal-fim" role="dialog" aria-modal="true" aria-labelledby="fim-title" onclick="fecharFim(event)">
   <div class="modal-box fim-cascata" onclick="event.stopPropagation()">
     <div class="fim-mascote" id="fim-mascote"></div>
+    <img class="fim-arte hidden" id="fim-arte" src="assets/arte/fim_sessao.webp" width="160" height="120" alt="" decoding="async" onerror="this.dataset.off='1';this.classList.add('hidden');var m=document.getElementById('fim-mascote');if(m)m.classList.remove('hidden')">
     <div class="modal-title fim-title" id="fim-title">Treino do dia concluído!</div>
     <div class="modal-sub fim-sub" id="fim-sub"></div>
     <div class="fim-stats">
@@ -10395,7 +10402,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.443';
+const APP_VERSAO='v1.444';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12415,6 +12422,7 @@ function mostrarFimSessao(){
   const extras=_linhasFimSessao(quizSessao);
   const ritmo=md?` Ritmo médio geral ${fmtRitmo(md)}/questão${md>TEMPO_PROVA_POR_Q?' (acima dos 3min da prova)':''}.`:'';
   mascoteFim(pct);
+  {const ar=g('fim-arte'),sl=g('fim-mascote');const dia=!!cfg.diario&&pct>=50&&!(ar&&ar.dataset&&ar.dataset.off);if(ar)ar.classList.toggle('hidden',!dia);if(dia&&sl)sl.classList.add('hidden');}   // b302 V9: na Sessao do dia com >=50% a arte fixa (aceno) ocupa o lugar do mascote animado; abaixo disso ou sem a imagem, o mascote de sempre
   g('fim-title').textContent=cfg.titulo;
   g('fim-sub').textContent=(subBase+extras+ritmo).trim();
   window._fimSessaoFns=cfg.extras.map(x=>x.fn);
