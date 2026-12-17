@@ -826,10 +826,8 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
    fechados; o tópico é que abre os itens. Um tópico aberto por vez. */
 .hub-topico{border-top:1px solid var(--line-soft);}
 .hub-topico:first-child{border-top:none;}
-.hub-topico-head{display:flex;align-items:center;gap:8px;width:100%;padding:11px 4px;background:none;border:none;cursor:pointer;text-align:left;border-radius:8px;transition:background .15s;}
+.hub-topico-head{cursor:pointer;border-radius:8px;transition:background .15s;}
 .hub-topico-head:focus-visible{background:var(--paper-2);}@media (hover:hover) and (pointer:fine){.hub-topico-head:hover{background:var(--paper-2);}}
-.hub-topico-nome{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--text2);overflow-wrap:anywhere;}
-.hub-topico-n{font-size:var(--fs-mini);font-weight:800;color:var(--text3);font-variant-numeric:tabular-nums;flex-shrink:0;}
 .hub-topico-chev{flex-shrink:0;color:var(--text3);transition:transform .2s;}
 .hub-topico.open .hub-topico-chev{transform:rotate(180deg);}
 .hub-topico-itens{display:none;padding:0 0 9px;}
@@ -1304,7 +1302,6 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .quiz-area-cta:active{background:var(--border);}
 
 /* ═══ AULAS (PJ18) ═══ */
-.aulas-list{display:flex;flex-direction:column;gap:10px;}
 .aulas-origem{font-size:12px;line-height:1.5;color:var(--text3);background:var(--paper-2);border-radius:10px;padding:10px 12px;margin-bottom:4px;}
 .aula-audio-box{margin-bottom:4px;}
 /* b293 UI-25: --apl-fg/--apl-vidro/fundo/borda ja usam tokens de marca (--on-solid, --w-12, --navy-2, --navy-deep, --w-08); --apl-fraco/-voz/-dim/-trilha sao brancos com alfa medidos sobre o navy: .7=8,8:1, .55=5,3:1 (texto), .4 trilha=3,5:1 (grafico >=3). Mudou o alfa, medir de novo. */
@@ -1484,57 +1481,27 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-ic{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
 .aula-vis-ic svg{width:24px;height:24px;}
 .aula-vis-tx{flex:1;min-width:0;}
-/* b299 v1.430 N1: pastilhas de formato no item e tiles grandes na tela da aula. Pastilha apagada = formato inexistente. */
-/* b301 N2: painel de comando das Aulas. Celular: grade 2x? de areas (cor da area); a area aberta ganha a faixa de azulejos na linha inteira logo abaixo, sem mover as outras. Desktop >=768: segue o mestre-detalhe do B57. */
-.area-cod{font-family:var(--font-display);font-weight:800;letter-spacing:.04em;color:var(--ar-t,var(--text2));margin-right:4px;}
-.aula-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
-.aula-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-height:88px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--ar,var(--line-soft));background:var(--ar-bg,var(--surface));color:var(--text);font:inherit;cursor:pointer;transition:transform .15s var(--ease-out);}
-.aula-tile:active{transform:scale(.97);}
-.aula-tile:focus-visible{outline:2px solid var(--ar,var(--text));outline-offset:2px;}
-.aula-tile-cod{font-family:var(--font-display);font-size:20px;font-weight:800;line-height:1;color:var(--ar-t,var(--text));}
-.aula-tile-nome{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.aula-tile-fmts{margin-top:auto;display:flex;gap:6px;font-size:12px;color:var(--text3);}
-.aula-tile-fmts svg{width:16px;height:16px;display:block;}
-.aula-tile--off{border-style:dashed;border-color:var(--line-soft);background:transparent;opacity:.5;cursor:default;}
-.aula-tile--off:active{transform:none;}
-.aula-area--off .area-row{opacity:.5;cursor:default;}
-.aula-area--off .area-row:active{transform:none;}
-.aula-folha-sub{font-size:12.5px;color:var(--text2);margin:-2px 6px 10px;}
-.folha-fmts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;}
-.folha-fmt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;border-radius:14px;border:1.5px solid var(--fc);background:var(--fc-bg);color:var(--fc-t);font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
-.folha-fmt svg{width:26px;height:26px;}
-.folha-fmt small{font-size:12px;font-weight:600;opacity:.85;}
-.folha-fmt:disabled{border-style:dashed;--fc:var(--text3);--fc-t:var(--text3);--fc-bg:transparent;opacity:.4;cursor:default;}
-.folha-fmt:focus-visible{outline:2px solid var(--fc);outline-offset:2px;}
-.aula-folha-corpo .rede-topico{margin:0;}
-@media (max-width:767px){
-  .aulas-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;row-gap:0;}
-  .aulas-list>.quiz-area-row{display:contents;}
-  .aulas-list .area-row{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;min-height:116px;background:var(--ar-bg,var(--surface));border:1.5px solid var(--ar,var(--line-soft));}
-  .aulas-list .area-row-name{font-size:13px;line-height:1.25;}
-  .aulas-list .area-row-info{flex:none;width:100%;}
-  .aulas-list .area-row .pg-area-chev{position:absolute;top:12px;right:12px;margin:0;}
-  .aulas-list .area-row{position:relative;}
-  .aulas-list .pg-area-row.quiz-area-row.open>.area-row{border-radius:16px;box-shadow:var(--shadow);}
-  .aulas-list .pg-area-row.quiz-area-row>.pg-area-topicos{grid-column:1/-1;border:1px solid var(--line-soft);border-radius:16px;margin:0 0 10px;padding:10px;}
-  /* ordem fixa: cada area tem linha propria (par k: cards na linha 2k-1, faixa de azulejos na 2k); abrir uma area nunca move as outras */
-  .aulas-list>.pg-area-row.quiz-area-row>.area-row{margin-bottom:10px;}
-  .aulas-list>.quiz-area-row:nth-child(1)>.area-row{grid-row:1;grid-column:1;}
-  .aulas-list>.quiz-area-row:nth-child(1)>.pg-area-topicos{grid-row:2;}
-  .aulas-list>.quiz-area-row:nth-child(2)>.area-row{grid-row:1;grid-column:2;}
-  .aulas-list>.quiz-area-row:nth-child(2)>.pg-area-topicos{grid-row:2;}
-  .aulas-list>.quiz-area-row:nth-child(3)>.area-row{grid-row:3;grid-column:1;}
-  .aulas-list>.quiz-area-row:nth-child(3)>.pg-area-topicos{grid-row:4;}
-  .aulas-list>.quiz-area-row:nth-child(4)>.area-row{grid-row:3;grid-column:2;}
-  .aulas-list>.quiz-area-row:nth-child(4)>.pg-area-topicos{grid-row:4;}
-  .aulas-list>.quiz-area-row:nth-child(5)>.area-row{grid-row:5;grid-column:1;}
-  .aulas-list>.quiz-area-row:nth-child(5)>.pg-area-topicos{grid-row:6;}
-  .aulas-list>.quiz-area-row:nth-child(6)>.area-row{grid-row:5;grid-column:2;}
-  .aulas-list>.quiz-area-row:nth-child(6)>.pg-area-topicos{grid-row:6;}
-}
-.fmt-pills{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
-.acao-chip.fmt-pill{flex:none;min-width:52px;min-height:44px;padding:0 12px;border-radius:999px;gap:6px;}
-.fmt-pill--off{--fc:var(--text3);--fc-t:var(--text3);--fc-bg:transparent;border-style:dashed;opacity:.4;cursor:default;}
+
+/* b302 V3: linha unica de area e de topico dos 4 hubs. Cor de area = so a borda esquerda (--ar); dominio = rampa --dom (terr-c). Botao de acao 40px neutro. */
+.area-row--hub{border-left:4px solid var(--ar,var(--line-soft));}
+.area-plaque{width:40px;height:40px;border-radius:11px;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:20px;font-weight:800;background:var(--paper-2);color:var(--text);}
+.area-row--hub .terr-mini{margin-top:6px;}
+.area-row--hub .terr-mini i{width:12px;height:12px;}
+.area-off .area-row{opacity:.5;cursor:default;}
+.area-off .area-row:active{transform:none;}
+.linha-topico{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 4px;border-top:1px solid var(--line-soft);cursor:pointer;text-align:left;}
+.pg-area-topicos>.linha-topico:first-child,.hub-topico>.linha-topico{border-top:none;}
+.linha-topico:focus-visible{background:var(--paper-2);outline:2px solid var(--text);outline-offset:-2px;}
+@media (hover:hover) and (pointer:fine){.linha-topico:hover{background:var(--paper-2);}}
+.linha-topico--off{opacity:.5;cursor:default;}
+.lt-cod{flex:none;min-width:36px;font-family:var(--font-display);font-size:14px;font-weight:800;color:var(--text2);}
+.lt-corpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.lt-nome{font-size:13px;font-weight:700;color:var(--text);overflow-wrap:anywhere;}
+.lt-meta{font-size:var(--fs-mini);color:var(--text3);}
+.lt-meta--pend{color:var(--amber);font-weight:800;}
+.lt-dom{flex:none;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+.lt-dom .terr-c{width:14px;height:14px;border-radius:3px;display:inline-block;}
+.lt-btn{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text2);display:grid;place-items:center;font-size:20px;line-height:1;}
 .item-fn{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--fc);background:var(--fc-bg);display:grid;place-items:center;}
 .item-fn svg{width:20px;height:20px;}
 .aula-vis-cartoes--grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
@@ -2185,15 +2152,14 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
      row-gap:0 é obrigatório: o painel gera linhas implícitas vazias e qualquer
      gap nelas viraria centenas de pixels de buraco. O respiro entre áreas vem
      do margin-bottom do cabeçalho. */
-  .area-list,.resumos-list,.aulas-list,.atu-list{display:grid;grid-template-columns:minmax(240px,320px) 1fr;column-gap:20px;row-gap:0;align-items:start;}
-  .area-list>.quiz-area-row,.resumos-list>.quiz-area-row,.aulas-list>.quiz-area-row,.atu-list>.quiz-area-row{display:contents;}
+  .area-list,.resumos-list,.atu-list{display:grid;grid-template-columns:minmax(240px,320px) 1fr;column-gap:20px;row-gap:0;align-items:start;}
+  .area-list>.quiz-area-row,.resumos-list>.quiz-area-row,.atu-list>.quiz-area-row{display:contents;}
   .quiz-area-row>.area-row{grid-column:1;margin-bottom:10px;}
   .pg-area-row.quiz-area-row.open>.area-row{border-radius:16px;box-shadow:var(--shadow);}
   .quiz-area-row>.pg-area-topicos{grid-column:2;grid-row:1/span 99;align-self:start;border:1px solid var(--line-soft);border-radius:16px;margin-top:0;padding:12px 14px 14px;position:sticky;top:16px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;}
   .hub-detalhe-vazio{display:flex;align-items:center;justify-content:center;grid-column:2;grid-row:1/span 99;align-self:start;min-height:200px;border:1px dashed var(--line-soft);border-radius:16px;color:var(--text3);font-size:13px;line-height:1.5;padding:24px;text-align:center;}
   .area-list:has(.quiz-area-row.open) .hub-detalhe-vazio,
   .resumos-list:has(.quiz-area-row.open) .hub-detalhe-vazio,
-  .aulas-list:has(.quiz-area-row.open) .hub-detalhe-vazio,
   .atu-list:has(.quiz-area-row.open) .hub-detalhe-vazio{display:none;}
   /* PJ18: infográfico em 2 colunas a partir daqui (1 coluna no celular, regra mobile-first). */
   .aula-info-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
@@ -2384,6 +2350,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   .resumo-list-item:hover,.padrao-card:hover,.foco-nota:hover,.foco-item:hover,
   .ver-progresso:hover{
     transform:translateY(-2px);box-shadow:var(--shadow-md);}
+  .area-off .area-row:hover{transform:none;box-shadow:var(--shadow);}
   .adapt-btn:hover,.diag-card:hover,.metas-head:hover{transform:translateY(-2px);}
   /* opção só reage no hover ANTES de responder (não sobrescreve certa/errada/selecionada) */
   .quiz-opt:not(.correta):not(.errada):not(.selected):hover{border-color:var(--navy);background:var(--paper-2);}
@@ -4065,16 +4032,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="sheet-handle"></div>
       <div class="apl-caps-cab"><div class="sheet-title" id="ajuda-t"></div><button type="button" class="apl-x" data-foco-inicial aria-label="Fechar" onclick="fecharAjuda()">&times;</button></div>
       <p class="ajuda-p" id="ajuda-p"></p>
-    </div>
-  </div>
-
-  <!-- b301 N2: folha de formatos do topico das Aulas (X, Esc via OVERLAYS_ATIVOS, clique fora) -->
-  <div class="sheet-overlay" id="aula-folha-overlay" aria-hidden="true" inert onclick="fecharFolhaAula(event)">
-    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="aula-folha-t" onclick="event.stopPropagation()">
-      <div class="sheet-handle"></div>
-      <div class="apl-caps-cab"><div class="sheet-title" id="aula-folha-t"></div><button type="button" class="apl-x" data-foco-inicial aria-label="Fechar" onclick="fecharFolhaAula()">&times;</button></div>
-      <div class="aula-folha-sub" id="aula-folha-sub"></div>
-      <div class="aula-folha-corpo" id="aula-folha-corpo" onclick="_folhaAulaClique(event)"></div>
     </div>
   </div>
 
@@ -6000,7 +5957,11 @@ function terrPainelHTML(){
     +'<div class="pg-terr-pm"><i class="terr-sw terr-c '+f.k+'"></i><span>'+f.n+' · '+meta+'</span></div>'
     +'<div class="pg-terr-pr"><span>'+terrProximo(x,f,m.b,agora)+'</span><button type="button" data-t="'+sanitize(x.t)+'" onclick="abrirIntro(\'topico\',this.dataset.t)">Praticar</button></div>';
 }
-// Mini-território reutilizável (hubs, V3): uma célula por tópico da área, só leitura. Recebe o perfil de patEstado().
+// b302 V3: fonte unica do perfil de dominio por topico (Territorio e os 4 hubs). Cada render chama 1x; terrPerfilMapa indexa por topico.
+function terrPerfil(){return perfilTopicos(Date.now());}
+function terrPerfilMapa(perfil){const m={};(perfil||[]).forEach(x=>{m[x.t]=x;});return m;}
+function terrModelo(perfil){const m={};(perfil||[]).forEach(x=>{m[x.t]={x,f:terrFaixa(x),b:userStats.bkt&&userStats.bkt[x.t]};});return m;}
+// Mini-território reutilizável (hubs, V3): uma célula por tópico da área, só leitura. Recebe o perfil de terrPerfil()/patEstado().
 function terrMiniHTML(area,perfil){
   return '<span class="terr-mini" aria-hidden="true">'+(perfil||[]).filter(x=>x.area===area).map(x=>'<i class="terr-c '+terrFaixa(x).k+'"></i>').join('')+'</span>';
 }
@@ -6044,8 +6005,7 @@ function renderTerritorio(){
   const est=patEstado();
   if(!est){el.classList.add('hidden');return;}
   el.classList.remove('hidden');
-  _terrMod={};
-  est.perfil.forEach(x=>{_terrMod[x.t]={x,f:terrFaixa(x),b:userStats.bkt&&userStats.bkt[x.t]};});
+  _terrMod=terrModelo(est.perfil);
   // seleção inicial: mantém a anterior; senão o ponto mais fraco já medido; senão o primeiro
   if(!_terrMod[_terrSel]){
     const vistos=est.perfil.filter(x=>x.n>0).sort((a,b)=>a.pL-b.pL);
@@ -10412,7 +10372,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.438';
+const APP_VERSAO='v1.439';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11707,18 +11667,52 @@ function fecharConfirm(e){if(e&&e.target!==e.currentTarget)return;document.getEl
 // ter sido revisado); Cards/Resumos calculam com pendente()/vencido() já existentes na função-mãe.
 // Os 2 call sites do Quiz carregam contagem, não estado, e ficam neutros.
 // PD1 (auditoria b184/b185): o ícone de 32px era igual ao da área-mãe, repetido em cada item sem
-// carregar informação própria. Removido; icBox/icon seguem chegando dos 4 call sites, ignorados.
+// carregar informação própria. Removido (b302 V3: os parâmetros icBox/icon também saíram da assinatura).
 // PE16: `topico` opcional — quando o call site passa o código do tópico, a própria
 // função anexa o selo "Atualizado" (fonte única, CLAUDE.md §10: consertar a fonte
 // compartilhada, nunca o call site). Ausente = comportamento igual a antes.
-// b299 v1.430: `pillsHTML` (pastilhas de formato, dentro da coluna do titulo, abaixo do sub) e `fn` (disco de funcao no lugar da seta: praticar/cards/resumo). Fonte unica do item dos 4 hubs.
-function itemFolhaHTML({icBox,icon,titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topico,tagHTML,pillsHTML,fn}){
+// b299 v1.430: `fn` (disco de funcao no lugar da seta: cards/resumo). b302 V3: sem pastilhas de formato; a linha de topico dos hubs e a linhaTopicoHTML, e este item serve ao 2o nivel de Cards/Resumos e a "Praticar toda a area".
+function itemFolhaHTML({titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topico,tagHTML,fn}){
   return `<div${id?` id="${id}"`:''} class="resumo-list-item${extraClass?' '+extraClass:''}" role="button" tabindex="0" onclick="${onclick}">
-        <div style="flex:1${minw0?';min-width:0':''}"><div style="font-size:13px;font-weight:700">${titulo}${topico?atuSeloHTML(topico):''}</div><div class="resumo-list-vence${subTom?' resumo-list-vence--'+subTom:''}">${sub}</div>${pillsHTML||''}</div>
+        <div style="flex:1${minw0?';min-width:0':''}"><div style="font-size:13px;font-weight:700">${titulo}${topico?atuSeloHTML(topico):''}</div><div class="resumo-list-vence${subTom?' resumo-list-vence--'+subTom:''}">${sub}</div></div>
         ${tagHTML||''}
         ${fn?`<span class="item-fn acao-chip--${fn}" aria-hidden="true">${fnIcone(fn)}</span>`:(seta?'<div style="color:var(--text3);font-size:18px">→</div>':'')}
       </div>`;
 }
+// b302 V3: UMA linha de area e UMA linha de topico para os 4 hubs (Quiz, Cards, Resumos, Aulas). Cor de area so como marcador (--ar na borda); dominio = rampa --dom (terrMiniHTML / celula da faixa).
+// `meta`, `sub` e `corpo` chegam JA sanitizados/montados pelo chamador. off=true: area sem conteudo, visivel e inerte.
+function linhaAreaHTML({a,meta,perfil,corpo,off}){
+  const aInfo=AI[a]||{};
+  const doArea=(perfil||[]).filter(x=>x.area===a);
+  const firmes=doArea.length?` · ${doArea.filter(x=>x.pL>=PAT_FIRME).length} de ${doArea.length} firmes`:'';
+  const cab=`<div class="area-plaque" aria-hidden="true">${sanitize(String(a).replace(/\D/g,''))}</div>
+        <div class="area-row-info">
+          <div class="area-row-name">${sanitize(a)} · ${sanitize(aInfo.nome||'')}</div>
+          <div class="area-row-meta">${meta}${off?'':firmes}</div>
+          ${off?'':terrMiniHTML(a,perfil)}
+        </div>`;
+  const est=`--ar:${aInfo.color||'var(--text3)'}`;
+  if(off)return `<div class="pg-area-row quiz-area-row area-off" data-area="${sanitize(a)}" style="${est}"><div class="area-row area-row--hub" aria-disabled="true">${cab}</div></div>`;
+  return `<div class="pg-area-row quiz-area-row" data-area="${sanitize(a)}" style="${est}">
+      <div class="area-row area-row--hub" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
+        ${cab}
+        <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="pg-area-topicos">${corpo}</div>
+    </div>`;
+}
+// opts: t, sub (HTML), subTom ('pend'), perfilMapa, attrs (role/tabindex/onclick/aria-expanded), classe, fim (HTML do botao 40px; vazio = linha inerte)
+function linhaTopicoHTML({t,sub,subTom,perfilMapa,attrs,classe,fim,off,id}){
+  const f=terrFaixa(perfilMapa&&perfilMapa[t]);
+  const nome=(TOPICOS[t]&&TOPICOS[t].n)||'';
+  return `<div${id?` id="${id}"`:''} class="linha-topico${classe?' '+classe:''}${off?' linha-topico--off':''}" ${off?'aria-disabled="true"':(attrs||'')}>
+    <span class="lt-cod">${sanitize(t)}</span>
+    <span class="lt-corpo"><span class="lt-nome">${sanitize(nome)}${atuSeloHTML(t)}</span><span class="lt-meta${subTom?' lt-meta--'+subTom:''}">${sub}</span></span>
+    <span class="lt-dom"><i class="terr-c ${f.k}" aria-hidden="true"></i><small>${f.n}</small></span>
+    ${off?'':`<span class="lt-btn" aria-hidden="true">${fim||'›'}</span>`}
+  </div>`;
+}
+const LT_CHEV='<svg class="hub-topico-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 // A2 (bloco 53): acordeão único por área — funde "Escolha uma área" + "Praticar por tópico".
 // Clique na linha da área só abre/fecha (toggleAreaTopicos, reaproveitado de Meu Progresso);
 // iniciar a área inteira é a 1ª linha de dentro ("Praticar toda a área").
@@ -11727,31 +11721,19 @@ function renderAreaList(){
   if(!list)return;
   const contQ={};
   Object.values(allQuestoes).forEach(q=>{if(q.topico)contQ[q.topico]=(contQ[q.topico]||0)+1;});
+  const perfil=terrPerfil(),pm=terrPerfilMapa(perfil);
   let html='';
   Object.entries(AI).forEach(([k,a])=>{
     const n=Object.values(allQuestoes).filter(q=>q.area===k).length;
     if(!n)return;
     const tops=Object.keys(TOPICOS).filter(t=>TOPICOS[t].a===k&&contQ[t])
       .sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
-    const icBox=`background:${a.bg};color:${a.txt}`;
     const topicosHTML=tops.map(t=>{
       const nt=contQ[t]||0;
-      return itemFolhaHTML({icBox,icon:a.icon,titulo:sanitize(nomeTopico(t)),topico:t,sub:`${nt} quest${nt!==1?'ões':'ão'}`,onclick:`abrirIntro('topico','${t}')`,seta:true,fn:'praticar'});
+      return linhaTopicoHTML({t,perfilMapa:pm,sub:`${nt} quest${nt!==1?'ões':'ão'}`,attrs:`role="button" tabindex="0" onclick="abrirIntro('topico','${t}')"`});
     }).join('');
-    html+=`<div class="pg-area-row quiz-area-row" data-area="${k}">
-      <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-        <div class="area-row-icon" style="${icBox}">${a.icon}</div>
-        <div class="area-row-info">
-          <div class="area-row-name">${k} · ${sanitize(a.nome||'')}</div>
-          <div class="area-row-meta">${n} quest${n!==1?'ões':'ão'}</div>
-        </div>
-        <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      <div class="pg-area-topicos">
-        ${itemFolhaHTML({icBox,icon:a.icon,titulo:'Praticar toda a área',sub:`${n} quest${n!==1?'ões':'ão'}`,onclick:`abrirIntro('quiz','${k}')`,extraClass:'quiz-area-cta',seta:true,fn:'praticar'})}
-        ${topicosHTML}
-      </div>
-    </div>`;
+    const corpo=itemFolhaHTML({titulo:'Praticar toda a área',sub:`${n} quest${n!==1?'ões':'ão'}`,onclick:`abrirIntro('quiz','${k}')`,extraClass:'quiz-area-cta',seta:true})+topicosHTML;
+    html+=linhaAreaHTML({a:k,meta:`${n} quest${n!==1?'ões':'ão'}`,perfil,corpo});
   });
   // No Quiz o tópico É a ação (praticar), não tem 3º nível a abrir — por isso
   // ele não usa hubTopicoHTML como Cards/Resumos.
@@ -12669,10 +12651,9 @@ function renderCardLista(){
   const now=Date.now();
   const pendente=fc=>{const uc=userCards[fc.id];return !uc||!uc.reps||(uc.next&&uc.next<=now);};
   const areas=Object.keys(AI).filter(a=>todos.some(fc=>(fc.a||fc.area)===a));
+  const perfil=terrPerfil(),pm=terrPerfilMapa(perfil);
   let html='';
   areas.forEach(a=>{
-    const aInfo=AI[a]||{};
-    const icBox=`background:${aInfo.bg};color:${aInfo.txt}`;
     const doArea=todos.filter(fc=>(fc.a||fc.area)===a);
     const nPend=doArea.filter(pendente).length;
     const tops=[...new Set(doArea.map(fc=>topicoDe(fc)))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
@@ -12683,21 +12664,11 @@ function renderCardLista(){
       let itens=`<div class="lista-topico lista-topico-acao" role="button" tabindex="0" onclick="revisarCardsDoTopico('${t}')">Estudar o tópico inteiro<span class="lt-acao">${doTopico.length} card${doTopico.length!==1?'s':''} →</span></div>`;
       doTopico.forEach(fc=>{
         const uc=userCards[fc.id];const rot=(uc&&uc.reps>0)?'Revisão':'Novo';
-        itens+=itemFolhaHTML({icBox,icon:aInfo.icon||'',titulo:sanitize(fc.f),sub:rot,subTom:pendente(fc)?'pend':null,onclick:`estudarCardUnico('${fc.id}')`,minw0:true,fn:'cards'});
+        itens+=itemFolhaHTML({titulo:sanitize(fc.f),sub:rot,subTom:pendente(fc)?'pend':null,onclick:`estudarCardUnico('${fc.id}')`,minw0:true,fn:'cards'});
       });
-      dentro+=hubTopicoHTML(sanitize(nomeTopico(t)),`${doTopico.length}${nPendT?` · ${nPendT} pend.`:''}`,itens,t);
+      dentro+=hubTopicoHTML({t,sub:`${doTopico.length} card${doTopico.length!==1?'s':''}${nPendT?` · ${nPendT} pend.`:''}`,subTom:nPendT?'pend':null,itensHTML:itens,perfilMapa:pm});
     });
-    html+=`<div class="pg-area-row quiz-area-row" data-area="${a}">
-      <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-        <div class="area-row-icon" style="${icBox}">${aInfo.icon||''}</div>
-        <div class="area-row-info">
-          <div class="area-row-name">${a} · ${sanitize(aInfo.nome||'')}</div>
-          <div class="area-row-meta">${doArea.length} card${doArea.length!==1?'s':''}${nPend?` · ${nPend} pendente${nPend!==1?'s':''}`:' · em dia'}</div>
-        </div>
-        <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      <div class="pg-area-topicos">${dentro}</div>
-    </div>`;
+    html+=linhaAreaHTML({a,meta:`${doArea.length} card${doArea.length!==1?'s':''}${nPend?` · ${nPend} pendente${nPend!==1?'s':''}`:' · em dia'}`,perfil,corpo:dentro});
   });
   return '<div class="sec-title mt14">Todos os flashcards</div><div class="resumos-list">'+html
     +'<div class="hub-detalhe-vazio">Escolha uma área ao lado para ver os tópicos e os cards.</div></div>';
@@ -13229,10 +13200,9 @@ function renderResumoLista(){
   const vencido=r=>{const ur=userStats['resumo_'+r.id];return !ur||!ur.next||ur.next<=now;};
   const areas=Object.keys(AI).filter(a=>RESUMOS_BANCO.some(r=>r.area===a));
   if(!areas.length)return '';
+  const perfil=terrPerfil(),pm=terrPerfilMapa(perfil);
   let html='';
   areas.forEach(a=>{
-    const aInfo=AI[a]||{};
-    const icBox=`background:${aInfo.bg};color:${aInfo.txt}`;
     const doArea=RESUMOS_BANCO.filter(r=>r.area===a);
     const nPend=doArea.filter(vencido).length;
     const tops=[...new Set(doArea.map(r=>topicoDe(r)))].sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
@@ -13245,21 +13215,11 @@ function renderResumoLista(){
         const ur=userStats['resumo_'+r.id];
         const ehNovoR2=!ur||!ur.reps; // igual ao selo Novo/Revisão de Cards (S47) — sem isso, resumo nunca lido aparecia como "Revisão: Hoje"
         const vence=ehNovoR2?'Novo':`Revisão: ${ur?.next?new Date(ur.next).toLocaleDateString('pt-BR'):'Hoje'}`;
-        itens+=itemFolhaHTML({icBox,icon:aInfo.icon,titulo:sanitize(r.titulo),sub:vence,subTom:vencido(r)?'pend':null,onclick:`mostrarResumoDirecto('${r.id}')`,minw0:true,tagHTML:resumoIncidenciaTag(r.topico),fn:'resumo'});
+        itens+=itemFolhaHTML({titulo:sanitize(r.titulo),sub:vence,subTom:vencido(r)?'pend':null,onclick:`mostrarResumoDirecto('${r.id}')`,minw0:true,tagHTML:resumoIncidenciaTag(r.topico),fn:'resumo'});
       });
-      dentro+=hubTopicoHTML(sanitize(nomeTopico(t)),`${doTopico.length}${nPendT?` · ${nPendT} a revisar`:''}`,itens,t);
+      dentro+=hubTopicoHTML({t,sub:`${doTopico.length} resumo${doTopico.length!==1?'s':''}${nPendT?` · ${nPendT} a revisar`:''}`,subTom:nPendT?'pend':null,itensHTML:itens,perfilMapa:pm});
     });
-    html+=`<div class="pg-area-row quiz-area-row" data-area="${a}">
-      <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-        <div class="area-row-icon" style="${icBox}">${aInfo.icon}</div>
-        <div class="area-row-info">
-          <div class="area-row-name">${a} · ${sanitize(aInfo.nome||'')}</div>
-          <div class="area-row-meta">${doArea.length} resumo${doArea.length!==1?'s':''}${nPend?` · ${nPend} a revisar`:' · em dia'}</div>
-        </div>
-        <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      <div class="pg-area-topicos">${dentro}</div>
-    </div>`;
+    html+=linhaAreaHTML({a,meta:`${doArea.length} resumo${doArea.length!==1?'s':''}${nPend?` · ${nPend} a revisar`:' · em dia'}`,perfil,corpo:dentro});
   });
   return '<div class="sec-title mt14">Todos os resumos</div><div class="resumos-list">'+html
     +'<div class="hub-detalhe-vazio">Escolha uma área ao lado para ver os tópicos e os resumos.</div></div>';
@@ -13426,21 +13386,19 @@ function _hubAulas(){
   const content=document.getElementById('aulas-content');
   if(!content)return;
   content.innerHTML=ajudaBtnLinha(aulasTopicos().some(t=>aulasDados()[t].audio)?'aulas-audio':'aulas-visual','Sobre as aulas')+renderAulaLista();
+  _marcarAulasBaixadas();   // b302 V3: assincrono (IndexedDB); o hub ja renderizou e a marca entra por baixo
 }
-// IndexedDB é assíncrono e navTo/renderAulas são SÍNCRONOS (§3.2 do plano) — o hub
-// renderiza normal e este loop entra por baixo, atualizando cada sub quando a leitura
-// volta. Checa a cada volta se ainda estamos na tela Aulas em modo hub antes de tocar
-// no DOM: se o usuário já abriu outro tópico ou saiu da tela, para sem erro.
+// "Baixada" no meta do topico (serve o modo viatura: saber quais aulas tocam sem rede). Fonte: _temAudioAulaCache, a mesma da tela da aula.
+// navTo/renderAulas sao SINCRONOS, entao o hub renderiza normal e este loop atualiza cada linha quando a leitura volta; para se o usuario saiu do hub.
 async function _marcarAulasBaixadas(){
   const topicos=aulasTopicos().filter(t=>aulasDados()[t].audio);
   const aulasAtiva=()=>aulasModo==='hub'&&document.getElementById('screen-aulas')?.classList.contains('active');
   for(const t of topicos){
     if(!aulasAtiva())return;
-    const info=aulasDados()[t].audio;
-    const baixada=await _temAudioAulaCache(_chaveAudioAula(t,info.av));
+    let baixada=false;
+    try{baixada=await _temAudioAulaCache(_chaveAudioAula(t,aulasDados()[t].audio.av));}catch(_){}
     if(!baixada||!aulasAtiva())continue;
-    const item=document.getElementById('aula-item-'+t);
-    const sub=item&&item.querySelector('.resumo-list-vence');
+    const sub=document.querySelector('#aula-item-'+t+' .lt-meta');
     if(sub&&!sub.textContent.endsWith('Baixada'))sub.textContent+=(sub.textContent?' · ':'')+'Baixada';
   }
 }
@@ -13458,80 +13416,30 @@ function voltarHubAulas(){
 }
 // Acordeão por área, igual ao Quiz (renderAreaList): o TÓPICO é a ação (abre a aula),
 // 1 nível só — Aulas não tem 3º nível como Cards/Resumos, então nada de hubTopicoHTML.
-// b299 v1.430 (N1): pastilha de formato no item do topico. Ausente = apagada (sem toque). Tocar abre o formato DIRETO (mapa/infografico);
-// o audio so toca direto se ja estiver baixado (senao abre a aula, onde o botao mostra o tamanho em MB antes de gastar dados moveis).
-function fmtPillHTML(fn,t,fmt,rot,existe,txt){
-  if(!existe)return `<span class="acao-chip fmt-pill fmt-pill--off acao-chip--${fn}" aria-hidden="true">${fnIcone(fn)}</span>`;
-  return `<button type="button" class="acao-chip acao-chip--${fn} fmt-pill" aria-label="${rot}" onclick="event.stopPropagation();abrirAulaFormato('${t}','${fmt}')">${fnIcone(fn)}${txt?`<span>${txt}</span>`:''}</button>`;
-}
-async function abrirAulaFormato(t,fmt){
-  if(!aulasDados()[t])return;
-  abrirAula(t);
-  if(fmt==='mapa'||fmt==='info'){abrirVisualizador(t,fmt);return;}
-  const a=aulasDados()[t].audio;
-  if(a&&await _temAudioAulaCache(_chaveAudioAula(t,a.av))&&aulaAtual===t)ouvirAula(t);
-}
-// b301 N2: folha de formatos. Fecha ao tocar em qualquer botao de dentro (delegacao): o clique do botao roda antes, a folha fecha depois.
-function abrirFolhaAula(t){
-  const item=aulasDados()[t],o=document.getElementById('aula-folha-overlay');
-  if(!item||!o||!TOPICOS[t])return;
-  const aInfo=AI[TOPICOS[t].a]||{};
-  document.getElementById('aula-folha-t').textContent=nomeTopico(t);
-  document.getElementById('aula-folha-sub').textContent=TOPICOS[t].a+' · '+(aInfo.nome||'');
-  const fmt=(fn,fmtId,rot,ok,sub)=>`<button type="button" class="folha-fmt acao-chip--${fn}"${ok?` onclick="abrirAulaFormato('${t}','${fmtId}')"`:' disabled'}>${fnIcone(fn)}<span>${rot}</span>${sub?`<small>${sub}</small>`:''}</button>`;
-  const min=item.audio&&item.audio.dur?Math.round(item.audio.dur/60)+' min':'';
-  document.getElementById('aula-folha-corpo').innerHTML=
-    '<div class="folha-fmts">'+fmt('aula','audio','Ouvir',!!item.audio,item.audio?min:'sem áudio')+fmt('mapa','mapa','Mapa',!!item.mapa,item.mapa?'':'sem mapa')+fmt('info','info','Infográfico',!!item.info,item.info?'':'sem infográfico')+'</div>'
-    +acoesRedeTopicoHTML(t,'pcr',false)
-    +`<button type="button" class="btn-weak btn-neutral" style="width:100%;margin-top:8px" onclick="abrirAula('${t}')">Abrir a aula completa</button>`;
-  o.classList.add('open');
-  if(item.audio)_temAudioAulaCache(_chaveAudioAula(t,item.audio.av)).then(ok=>{
-    const sm=document.querySelector('#aula-folha-corpo .folha-fmt.acao-chip--aula small');
-    if(ok&&sm&&o.classList.contains('open')&&document.getElementById('aula-folha-t').textContent===nomeTopico(t))sm.textContent=(sm.textContent?sm.textContent+' · ':'')+'baixada';
-  }).catch(()=>{});
-}
-function fecharFolhaAula(e){
-  if(e&&e.target!==e.currentTarget)return;
-  const o=document.getElementById('aula-folha-overlay');
-  if(o)o.classList.remove('open');
-}
-function _folhaAulaClique(e){if(e.target.closest&&e.target.closest('button'))fecharFolhaAula();}
 function renderAulaLista(){
   if(typeof AULAS==='undefined'||AULAS===null)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">Não foi possível carregar as aulas.<br><button class="fim-inline-link" onclick="location.reload()">Tentar de novo</button></div>';
   const topicos=aulasTopicos();
   if(!topicos.length)return '<div style="text-align:center;padding:16px;color:var(--text2);font-size:13px;">As aulas são publicadas tópico a tópico, e ainda não há nenhuma pronta.<br>Enquanto isso, estude pelos resumos (em Mais), pelos cards e pelas questões.</div>';
-  // b301 N2: as 5 areas SEMPRE aparecem (sem aula = apagada, "em breve"); dentro da area, todo topico do edital vira azulejo (sem aula = apagado).
+  // b302 V3: mesma linha de area/topico dos outros hubs. As 5 areas SEMPRE aparecem (sem aula = apagada, "Em breve", inerte);
+  // dentro da area, todo topico do edital tem linha (sem aula = apagada, "Em produção"). Tocar no topico abre a tela da aula; os formatos moram nela.
   const comAula=new Set(topicos);
+  const perfil=terrPerfil(),pm=terrPerfilMapa(perfil);
   let html='';
   Object.keys(AI).forEach(a=>{
-    const aInfo=AI[a]||{};
     const todos=Object.keys(TOPICOS).filter(t=>TOPICOS[t].a===a).sort((x,y)=>String(x).localeCompare(String(y),undefined,{numeric:true}));
     const n=todos.filter(t=>comAula.has(t)).length;
-    const estilo=`--ar:${aInfo.color||'var(--text3)'};--ar-t:${aInfo.txt||'var(--text2)'};--ar-bg:${aInfo.bg||'var(--bg)'}`;
-    const cab=`<div class="area-row-icon" style="background:${aInfo.bg};color:${aInfo.txt}">${aInfo.icon||''}</div>
-        <div class="area-row-info">
-          <div class="area-row-name"><span class="area-cod">${a}</span> ${sanitize(aInfo.nome||'')}</div>
-          <div class="area-row-meta">${n?n+' aula'+(n!==1?'s':''):'em breve'}</div>
-        </div>`;
-    if(!n){
-      html+=`<div class="pg-area-row quiz-area-row aula-area--off" data-area="${a}" style="${estilo}"><div class="area-row" aria-disabled="true">${cab}</div></div>`;
-      return;
-    }
-    const tiles=todos.map(t=>{
-      if(!comAula.has(t))return `<div class="aula-tile aula-tile--off" aria-disabled="true"><span class="aula-tile-cod">${sanitize(t)}</span><span class="aula-tile-nome">${sanitize(TOPICOS[t].n||'')}</span><span class="aula-tile-fmts">sem aula ainda</span></div>`;
-      const item=aulasDados()[t];
-      const ic=(fn,ok)=>ok?`<span class="acao-chip--${fn}">${fnIcone(fn)}</span>`:'';
-      return `<button type="button" class="aula-tile" id="aula-item-${t}" aria-label="${sanitize(nomeTopico(t))}: abrir formatos" onclick="abrirFolhaAula('${t}')"><span class="aula-tile-cod">${sanitize(t)}</span><span class="aula-tile-nome">${sanitize(TOPICOS[t].n||'')}</span><span class="aula-tile-fmts" aria-hidden="true">${ic('aula',item.audio)}${ic('mapa',item.mapa)}${ic('info',item.info)}</span></button>`;
+    if(!n){html+=linhaAreaHTML({a,meta:'Em breve',perfil,off:true});return;}
+    const corpo=todos.map(t=>{
+      if(!comAula.has(t))return linhaTopicoHTML({t,perfilMapa:pm,sub:'Em produção',off:true});
+      const item=aulasDados()[t],fm=[];
+      if(item.audio)fm.push(item.audio.dur?'Áudio '+Math.max(1,Math.round(item.audio.dur/60))+' min':'Áudio');
+      if(item.mapa)fm.push('Mapa');
+      if(item.info)fm.push('Infográfico');
+      return linhaTopicoHTML({t,id:'aula-item-'+t,perfilMapa:pm,sub:fm.join(' · '),attrs:`role="button" tabindex="0" onclick="abrirAula('${t}')"`});
     }).join('');
-    html+=`<div class="pg-area-row quiz-area-row" data-area="${a}" style="${estilo}">
-      <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-        ${cab}
-        <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      <div class="pg-area-topicos"><div class="aula-tiles">${tiles}</div></div>
-    </div>`;
+    html+=linhaAreaHTML({a,meta:n+' aula'+(n!==1?'s':''),perfil,corpo});
   });
-  return '<div class="aulas-list">'+html+'<div class="hub-detalhe-vazio">Escolha uma área ao lado para ver os tópicos.</div></div>';
+  return '<div class="resumos-list">'+html+'<div class="hub-detalhe-vazio">Escolha uma área ao lado para ver os tópicos.</div></div>';
 }
 function _detalheAula(t){
   const item=aulasDados()[t]||{};
@@ -15557,16 +15465,10 @@ function toggleAreaTopicos(el){
   el.setAttribute('aria-expanded',abrir?'true':'false');
 }
 
-// B57 — bloco de tópico fechado usado por Cards e Resumos. `nome` e `itensHTML`
-// já chegam sanitizados pelo chamador (é HTML montado, não texto de banco cru).
-// PE16: `topico` opcional (4º param) — mesma lógica de itemFolhaHTML, fonte única do selo.
-function hubTopicoHTML(nome,contaTxt,itensHTML,topico){
+// B57 — bloco de tópico fechado usado por Cards e Resumos. b302 V3: o cabeçalho é a linhaTopicoHTML (mesma dos outros hubs); `sub` e `itensHTML` chegam já sanitizados/montados. O selo Atualizado vem da própria linha.
+function hubTopicoHTML({t,sub,subTom,itensHTML,perfilMapa}){
   return '<div class="hub-topico">'
-    +'<div class="hub-topico-head" role="button" tabindex="0" aria-expanded="false" onclick="toggleTopicoItens(this)">'
-      +'<span class="hub-topico-nome">'+nome+(topico?atuSeloHTML(topico):'')+'</span>'
-      +'<span class="hub-topico-n">'+contaTxt+'</span>'
-      +'<svg class="hub-topico-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
-    +'</div>'
+    +linhaTopicoHTML({t,sub,subTom,perfilMapa,classe:'hub-topico-head',attrs:'role="button" tabindex="0" aria-expanded="false" onclick="toggleTopicoItens(this)"',fim:LT_CHEV})
     +'<div class="hub-topico-itens">'+itensHTML+'</div>'
   +'</div>';
 }
@@ -16791,7 +16693,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área, toque no tópico e a folha de formatos abre na mesma tela: Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula. Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -18391,7 +18293,7 @@ document.addEventListener('keydown',e=>{
   // dentro de modal também precisa responder) e devolve cedo, para o atalho
   // genérico de Enter não disparar junto e causar ação dupla.
   let cardFocado=e.target&&e.target.closest?e.target.closest('[role="button"][tabindex]'):null;
-  if(cardFocado&&e.target!==cardFocado&&e.target.closest('button,a[href]'))cardFocado=null;   // b299 v1.430: botao/link DENTRO do card (pastilha de formato) recebe o Enter/Espaco, nao o card
+  if(cardFocado&&e.target!==cardFocado&&e.target.closest('button,a[href]'))cardFocado=null;   // b299 v1.430: botao/link DENTRO do card recebe o Enter/Espaco, nao o card
   if(cardFocado&&(e.key==='Enter'||e.key===' '||e.key==='Spacebar')){
     e.preventDefault(); // Espaço não pode rolar a página
     cardFocado.click();
@@ -18486,7 +18388,6 @@ function fecharAjuda(e){
 }
 const OVERLAYS_ATIVOS=[
   {id:'ajuda-overlay',classe:'open',fechar:el=>fecharAjuda({target:el,currentTarget:el})},
-  {id:'aula-folha-overlay',classe:'open',fechar:el=>fecharFolhaAula({target:el,currentTarget:el})},
   {id:'onboard-gate',classe:'active',fechar:()=>fecharOnboard()},
   {id:'splash-screen',classe:'active',fechar:()=>fecharSplash()},
   {id:'conf-overlay',classe:'show',fechar:()=>_confFechar(null)},
