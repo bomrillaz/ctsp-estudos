@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Prontidão"/>
 <meta name="theme-color" content="#101B3D"/>
-<script>(function(){try{var p=localStorage.getItem('ctsp_theme')||'claro';var d=p==='escuro'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',d?'#0D1322':'#101B3D');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
+<script>(function(){try{var p=localStorage.getItem('ctsp_theme')||'claro';var d=p==='escuro'||(p==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');var m=document.querySelector('meta[name=\"theme-color\"]');if(m)m.setAttribute('content',d?'#090E1F':'#101B3D');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png"/>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"/>
 <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png"/>
@@ -56,8 +56,12 @@
   --red-solid:#D32412;--red-solid-rgb:211,36,18;
   --ember:#F0883C;--ember-deep:#C77B1D;--ember-text:#8F4A0E;
   --navy:#101B3D;--navy-2:#1B2A55;--navy-deep:#0B1430;
-  --paper:#F7F3EC;--paper-2:#EFE9DD;--surface:#FFFFFF;
-  --white:#FFFFFF;--bg:#EFE9DD;
+  --paper:#F7F3EC;--paper-2:#F1EFEA;--surface:#FFFFFF;
+  --white:#FFFFFF;--bg:#F1EFEA;
+  /* b302 V1 (direcao A Gala): latao = acento de progresso e patente (o ember fica para vitrine). --dom-1..4 = rampa de DOMINIO (uma matiz, faixas Inicial/Em construcao/Firme/Solido); --dom-nv = hachura de 'nunca visto' (use com --dom-nv-bg). Dominio nunca usa cor de area (--atN) nem --fn-*. Pares medidos em harness_b302_v1. */
+  --brass:#A8761F;--brass-txt:#7A520C;--on-brass:#090E1F;
+  --dom-1:#EFE3C8;--dom-2:#D9B66C;--dom-3:#A8761F;--dom-4:#5E3F08;--dom-nv:#B9B2A2;
+  --dom-nv-bg:repeating-linear-gradient(135deg,transparent 0 3px,var(--dom-nv) 3px 4px);
   --text:#1C2233;--text2:#5A6072;--text3:#64697A;
   --border:#E6DFD2;--line-soft:#EDE7DB;
   --green:#16713C;--green-light:#E9F4EC;
@@ -111,9 +115,11 @@
 }
 /* ── S30: Modo noturno ── */
 html[data-theme="dark"]{
-  --paper:#0D1322;--paper-2:#19233E;--surface:#141C33;--bg:#19233E;
-  --text:#EAECF4;--text2:#A7AEC5;--text3:#848DAD;
-  --border:#283354;--line-soft:#222C49;
+  --paper:#0C1228;--paper-2:#090E1F;--surface:#111933;--bg:#090E1F;
+  --brass:#E2B45C;--brass-txt:#EBC67C;--on-brass:#0E1838;
+  --dom-1:#3A3322;--dom-2:#7C6431;--dom-3:#C99D48;--dom-4:#F4D78F;--dom-nv:#5C6585;
+  --text:#EDEFF6;--text2:#B3BAD0;--text3:#8F98B3;
+  --border:#243052;--line-soft:#1B2644;
   --red:#F05B43;--red-dark:#FF9A86;--red-light:#3A1712;
   --green:#46C07A;--green-light:#11301F;
   --amber:#E8A04C;--amber-light:#33260F;
@@ -4385,7 +4391,7 @@ function aplicarTema(pref){
   const mq=window.matchMedia('(prefers-color-scheme: dark)');
   const dark=pref==='escuro'||(pref==='auto'&&mq.matches);
   document.documentElement.setAttribute('data-theme',dark?'dark':'light');
-  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dark?'#0D1322':'#101B3D');
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',dark?'#090E1F':'#101B3D');
   document.querySelectorAll('#theme-seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===pref));
   const bt=document.getElementById('tema-icone');if(bt)bt.innerHTML=dark?_ICONE_SOL:_ICONE_LUA;
   if(typeof _a4Recolorir==='function'&&_a4Recolorir)_a4Recolorir();
@@ -10280,7 +10286,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.436';
+const APP_VERSAO='v1.437';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
