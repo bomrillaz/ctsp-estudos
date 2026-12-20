@@ -768,6 +768,21 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .ver-progresso-t{font-size:14px;font-weight:700;color:var(--text);}
 .ver-progresso-s{font-size:13px;color:var(--text3);}
 .ver-progresso-arw{color:var(--text3);font-size:18px;flex-shrink:0;}
+/* b306 Inicio C: atalho no visual do cabecalho do Progresso (halo azul + fio de latao) e mini-paineis do Seu foco (.painel-c define o escopo escuro) */
+.ver-progresso.painel-c{background:radial-gradient(circle at 92% 0%,rgba(73,153,240,var(--chalo)) 0%,rgba(73,153,240,0) 55%),var(--cbg);box-shadow:var(--shadow-md),inset 0 -2px 0 var(--cfio);border:none;border-radius:18px;padding:15px 16px;}
+.ver-progresso.painel-c .ver-progresso-ic{background:var(--w-14);}
+.ver-progresso.painel-c .ver-progresso-t{font-family:var(--font-display);font-size:19px;color:#fff;}
+.ver-progresso.painel-c .ver-progresso-s{color:var(--w-90);}
+.vp-seg{display:flex;gap:3px;margin-top:8px;}
+.vp-seg:empty{display:none;}
+.vp-seg i{flex:1;height:5px;border-radius:3px;background:var(--w-22);}
+.vp-seg i.on{background:var(--brass);}
+.foco-nota.painel-c{position:relative;overflow:hidden;border-radius:14px;padding:12px 14px 12px 18px;gap:12px;}
+.fn-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acd);}
+.fn-k{display:block;font-family:var(--font-display);font-weight:700;font-size:12.5px;letter-spacing:.04em;color:var(--acd);}
+.foco-nota.painel-c .foco-nota-t{display:block;font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1.15;color:#fff;margin:1px 0 2px;}
+.foco-nota.painel-c .foco-nota-s{display:block;color:var(--w-85);}
+.foco-nota.painel-c .foco-nota-cta{color:var(--brass-txt);}
 /* Tela "Meu progresso" — placar, âncoras, módulos e lista unificada por área (S64) */
 .pg-placar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
 .pg-kpi{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);}
@@ -929,7 +944,6 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
   border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;max-width:100%;
   box-shadow:var(--shadow);transition:transform .18s var(--ease-out),border-color .18s;}
 .foco-nota:active{transform:scale(.985);}
-.foco-nota-pip{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--text3);}
 .foco-nota-info{flex:1;min-width:0;}
 .foco-nota-t{font-size:13px;font-weight:700;color:var(--text);overflow-wrap:anywhere;line-height:1.3;}
 .foco-nota-s{font-size:13px;color:var(--text2);overflow-wrap:anywhere;margin-top:1px;}
@@ -2074,6 +2088,13 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .obj-card-motivo{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.4;}
 .obj-card-dom{margin-top:8px;font-size:var(--fs-mini);font-weight:700;color:var(--text);}
 .obj-card .btn-bloco{margin-top:10px;}
+/* b306 Inicio C: Foco da semana na mesma lingua dos mini-paineis do Seu foco (painel navy, barra e rotulo na cor da area; titulo em Barlow; botao secundario em latao). */
+.obj-card.painel-c{position:relative;overflow:hidden;border:none;border-radius:14px;padding:14px 16px 14px 20px;}   /* border:none: o border-left latao do .obj-card antigo aparecia ao lado da barra da area */
+.obj-card.painel-c .obj-card-label{color:var(--w-85);font-weight:600;}
+.obj-card.painel-c .obj-card-area{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.15;color:#fff;margin:2px 0 0;}
+.obj-card.painel-c .obj-card-motivo{color:var(--w-85);font-size:13px;}
+.obj-card.painel-c .obj-card-dom{color:var(--brass-txt);}
+.obj-card.painel-c .btn-bloco{background:var(--w-14);color:var(--brass-txt);border:1px solid var(--brass);font-weight:700;}
 
 /* Botão voltar quiz */
 .btn-ghost-dark{background:var(--w-12);border:1px solid var(--w-18);color:white;box-shadow:none;}
@@ -2408,7 +2429,9 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   #screen-inicio .dash-body>.dash-col-r{flex:1;}
   /* na coluna estreita do desktop, empilha texto/seta em vez de espremer numa linha só */
   #screen-inicio .dash-body .dash-col-r>.ver-progresso{flex-direction:column;align-items:flex-start;gap:8px;}
-  #screen-inicio .dash-body .dash-col-r>.ver-progresso .ver-progresso-arw{align-self:flex-end;margin-top:-22px;}
+  #screen-inicio .dash-body .dash-col-r>.ver-progresso .ver-progresso-txt{align-self:stretch;}   /* b306: sem isso a fileira de segmentos (flex:1 sem largura propria) colapsa a 0 na coluna estreita */
+  #screen-inicio .dash-body .dash-col-r>.ver-progresso{position:relative;}
+  #screen-inicio .dash-body .dash-col-r>.ver-progresso .ver-progresso-arw{position:absolute;top:14px;right:16px;margin:0;align-self:auto;}   /* seta no canto: o margin-top:-22px antigo cairia em cima dos segmentos */
 }
 
 /* ── FASE 5 — POLIMENTO: hover só em ponteiro fino (toque não dispara) ── */
@@ -3603,9 +3626,9 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
        </div>
        <div class="dash-col-r">
         <!-- Painéis de análise migraram para a aba "Meu progresso" (bottom sheet "Mais"). -->
-        <button class="ver-progresso" onclick="navTo('progresso')">
+        <button class="ver-progresso painel-c" onclick="navTo('progresso')">
           <span class="ver-progresso-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
-          <span class="ver-progresso-txt"><span class="ver-progresso-t">Meu progresso</span><span class="ver-progresso-s">Domínio, cobertura, evolução e projeção</span></span>
+          <span class="ver-progresso-txt"><span class="ver-progresso-t">Meu progresso</span><span class="ver-progresso-s">Domínio, cobertura, evolução e projeção</span><span class="vp-seg" aria-hidden="true"></span></span>
           <span class="ver-progresso-arw">→</span>
         </button>
        </div>
@@ -3767,7 +3790,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="screen" id="screen-simulado">
       <div id="sim-home-view">
         <div class="sim-home">
-          <div class="tela-header tela-header--arte" data-arte="cab_geral" data-fx="0.77" data-fy="0.24">
+          <div class="tela-header tela-header--arte" data-arte="cab_simulado" data-fx="0.72" data-fy="0.25">
             <h2 class="tela-h-title">Simulado</h2>
             <div class="tela-h-sub">Escolha o modo de simulado</div>
           </div>
@@ -10274,7 +10297,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.446';
+const APP_VERSAO='v1.447';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10802,6 +10825,7 @@ function renderDashboard(){
   // BLOCO 34: uma só chamada substitui renderPontoFraco + card de vencidas +
   // card de erros. Tudo virou fila de notificações compactas.
   renderFilaFoco();
+  renderAtalhoProgresso();
 
   // S35 PRONT: projeção para a prova (agora dentro do acordeão)
   renderProntidao();
@@ -10913,8 +10937,8 @@ function renderFilaFoco(){
     if(!faltam)return;                              // b302 V8: tudo feito nao e 'pendente' (antes saia '0 de 3 pendentes')
     const fx=terrFaixa(p);   // b302 V4: dominio vira a celula da rampa (mesma fonte dos hubs), nunca porcentagem; ela substitui a bolinha vermelha
     notas.push({
-      cor:'var(--red)',dom:fx,
-      titulo:nomeTopico(p.t),
+      ak:TOPICOS[p.t]&&TOPICOS[p.t].a,k:((TOPICOS[p.t]&&TOPICOS[p.t].a)||'')+' · '+p.t,
+      titulo:(TOPICOS[p.t]&&TOPICOS[p.t].n)||p.t,
       sub:fx.n+' · '+faltam+' de '+etapas.length+(etapas.length===1?' item':' itens')+(faltam===1?' pendente':' pendentes'),
       cta:'Abrir',
       acao:'abrirFoco(\''+p.t+'\')'
@@ -10925,7 +10949,7 @@ function renderFilaFoco(){
   if(!notas.length){
     const {area,pct}=areaMaisFraca();
     if(area&&pct<80){
-      notas.push({cor:'var(--red)',titulo:AI[area].nome,sub:'sua área mais fraca até agora',
+      notas.push({ak:area,k:area,titulo:AI[area].nome,sub:'sua área mais fraca até agora',
         cta:'TREINAR',acao:"abrirIntro('quiz','"+area+"')"});
     }
   }
@@ -10933,7 +10957,7 @@ function renderFilaFoco(){
   // (2) Revisões vencidas — atravessa tópicos, então é ação direta, não Tela de Foco.
   const due=questoesDueHoje();
   if(due.length){
-    notas.push({cor:'var(--ember)',titulo:'Revisar hoje',
+    notas.push({k:'Revisão',titulo:'Revisar hoje',
       // F4-alívio (b163): backlog grande era anunciado como dívida ("60 questões vencidas").
       // O número não muda de valor, muda de papel: anuncia o LOTE que a ação entrega agora e
       // deixa o resto como fila, não como atraso acumulado. A palavra "vencida" sai daqui por
@@ -10953,7 +10977,7 @@ function renderFilaFoco(){
     return !h||!h.last||h.last<t0Hoje; // erro de hoje fica de fora até amadurecer
   }).length;
   if(erros){
-    notas.push({cor:'var(--red)',titulo:'Caderno de erros',
+    notas.push({k:'Erros',titulo:'Caderno de erros',
       sub:erros+(erros===1?' questão pendente':' questões pendentes')+' · prioriza as mais erradas',
       cta:'REFAZER',acao:"abrirIntro('erro')"});
   }
@@ -10962,15 +10986,26 @@ function renderFilaFoco(){
   bloco.classList.remove('hidden');
   const n=document.getElementById('foco-bloco-n');
   if(n)n.textContent=notas.length+(notas.length===1?' item':' itens');
+  // b306 Inicio C: mini-painel navy por item; cor da area (--atN-dk) ou latao p/ item transversal (sem area). Sem arte (o Faisca do topo e o unico personagem).
   fila.innerHTML=notas.map(o=>
-    `<div class="foco-nota" role="button" tabindex="0" onclick="${o.acao}">
-      ${o.dom?'':`<span class="foco-nota-pip" style="background:${o.cor}"></span>`}
+    `<div class="foco-nota painel-c" role="button" tabindex="0" onclick="${o.acao}" style="--acd:${/^AT[1-5]$/.test(o.ak||'')?'var(--'+o.ak.toLowerCase()+'-dk)':'var(--brass)'}">
+      <span class="fn-bar"></span>
       <span class="foco-nota-info">
+        <span class="fn-k">${sanitize(o.k||'')}</span>
         <span class="foco-nota-t">${sanitize(o.titulo)}</span>
         <span class="foco-nota-s">${sanitize(o.sub)}</span>
       </span>
-      <span class="foco-nota-cta">${o.cta}</span>
+      <span class="foco-nota-cta">${o.cta.charAt(0)+o.cta.slice(1).toLowerCase()} →</span>
     </div>`).join('');
+}
+// b306 Inicio C: atalho "Meu progresso" no visual do cabecalho do Progresso. Mesma fonte do Progresso (patEstado): 'N de Y topicos firmes · patente' + 1 segmento por topico. null (sem 20 respostas) = texto antigo, sem segmentos.
+function renderAtalhoProgresso(){
+  const b=document.querySelector('.ver-progresso');if(!b)return;
+  const s=b.querySelector('.ver-progresso-s'),g=b.querySelector('.vp-seg');
+  const est=patEstado(Date.now());
+  if(!est){s.textContent='Domínio, cobertura, evolução e projeção';if(g)g.innerHTML='';return;}
+  s.textContent=est.firmes+' de '+est.total+' tópicos firmes · '+est.rank.n;
+  if(g)g.innerHTML=est.perfil.map((x,i)=>'<i'+(i<est.firmes?' class="on"':'')+'></i>').join('');
 }
 
 // ── Tela de Foco ──────────────────────────────────────────────
@@ -16355,14 +16390,16 @@ function renderObjetivoSemana(){
   const medidos=perfil.filter(x=>x.n>0).sort((a,b)=>(a.pL-b.pL)||(b.n-a.n));
   const p=medidos[0]||perfil[0];
   const f=terrFaixa(p);   // b302 V4: mesma fonte e mesma celula dos hubs (terrFaixa sobre bktPLefetivo); nunca vira percentual
-  const a=AI[p.area]||{};
   const motivo=p.n===0
     ?'Assunto novo para você. Comece por aqui para o sistema mapear seu domínio.'
     :`Menor domínio estimado (BKT) entre seus tópicos, com base em ${p.n} resposta${p.n>1?'s':''}.${p.n<3?' Estimativa preliminar. Responda mais para confirmar.':''}`;
-  el.innerHTML=`<div class="obj-card">
+  const ak=/^AT[1-5]$/.test(p.area||'')?p.area:'';
+  el.innerHTML=`<div class="obj-card painel-c" style="--acd:${ak?'var(--'+ak.toLowerCase()+'-dk)':'var(--brass)'}">
+    <span class="fn-bar"></span>
     <div class="obj-card-label">Foco da semana · sistema definiu</div>
-    <div class="obj-card-area">${a.icon||''} ${sanitize(p.nome)}</div>
-    <div class="obj-card-motivo">${motivo} <span style="opacity:.7">(${p.t} · ${p.area})</span></div>
+    <span class="fn-k">${sanitize((p.area||'')+' · '+p.t)}</span>
+    <div class="obj-card-area">${sanitize(p.nome)}</div>
+    <div class="obj-card-motivo">${motivo}</div>
     <span class="lt-dom obj-card-dom">${f.n}</span>
     <button class="btn-weak btn-bloco" onclick="iniciarEstudoTopico('${p.t}')">Estudar este tópico agora →</button>
   </div>`;
