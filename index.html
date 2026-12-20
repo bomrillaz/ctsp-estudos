@@ -920,6 +920,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 /* Bloco 7 — pílula de largura total com alvo de toque de verdade. Nomeia o teto: os
    5 call sites que hoje fazem .btn-weak com style="width:100%" na mão (2542, 5942,
    6396, 6812, 6880) poderiam migrar pra cá, mas isso é escopo de outro bloco. */
+.fim-acoes .btn-weak{min-height:44px;padding-top:12px;padding-bottom:12px;}   /* b308: Praticar de novo / Voltar ao inicio dos fins de sessao a 44px (fonte unica do container) */
 .btn-weak.btn-bloco{display:block;width:100%;min-height:44px;padding:12px;border-radius:10px;font-size:13px;}
 /* S51 MOBILE-FIT (bloco31) — corrige ESTOURO HORIZONTAL do painel no celular.
    Causa: filho flex com `flex:1` mantém `min-width:auto` e não encolhe abaixo da
@@ -2176,7 +2177,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
    uma pilha de até 3 btn-weak cheios competindo com o CTA primário. Vira link de texto
    lado a lado, só "Fazer mais N" continua como botão (é a única ação secundária real). */
 .fim-inline-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:16px;margin-top:12px;}
-.fim-inline-link{background:none;border:none;color:var(--text3);font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px;}
+.fim-inline-link{background:none;border:none;color:var(--text3);font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 2px;min-height:44px;text-decoration:underline;text-underline-offset:2px;}
 .fim-inline-link:focus-visible{color:var(--text2);}@media (hover:hover) and (pointer:fine){.fim-inline-link:hover{color:var(--text2);}}
 .rep-overlay{position:fixed;inset:0;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;z-index:var(--z-modal);opacity:0;pointer-events:none;transition:opacity .2s;}
 .rep-overlay.show{opacity:1;pointer-events:auto;}
@@ -2980,7 +2981,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p>Você abre e já tem a sessão montada. A decisão de o que estudar sai das suas costas.</p>
         </div>
       </div>
-      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico: escolha a área, toque no tópico e abra Ouvir, Mapa, Infográfico ou Praticar. Há um modo viatura para ouvir no deslocamento. No fim de cada uma, um botão leva às questões do mesmo tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
+      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico: escolha a área, toque no tópico e abra Ouvir, Mapa, Infográfico ou Praticar. Há um modo viatura para ouvir no deslocamento e um interruptor para ligar ou desligar as perguntas durante a aula. No fim de cada uma, um botão leva às questões do mesmo tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
       <p class="lp-p">E você acompanha o seu domínio por uma patente, de Soldado a 2º Sargento, que sobe com o que você realmente domina e acompanha se ele cair. É simbólica: não é nota, não tem ranking e não prevê a prova. Antes de responder, você pode marcar Sei, Acho ou Chutei (opcional), e questão que você já respondeu hoje não volta nos sorteios.</p>
     </div>
   </section>
@@ -3223,7 +3224,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <ul>
           <li>Não reproduz a prova nem tem "questões que vão cair".</li>
           <li>Não promete aprovação. Nenhuma ferramenta séria promete.</li>
-          <li>Não é material oficial do CBMRS nem da banca, e não tem vínculo institucional com eles.</li>
+          <li>Não é material oficial do CBMRS nem da banca. Independente, sem vínculo com órgão público.</li>
         </ul>
         <p>O que ela faz é te treinar no padrão que a banca de fato usou nas provas de 2024 e 2025, medido questão a questão.</p>
       </div>
@@ -3362,7 +3363,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <img src="assets/cesar-coin.png" alt="" onerror="this.style.display='none'">
         <span>Prontidão <i>· por Bomrillaz</i></span>
       </div>
-      <p>Plataforma independente de estudos para o CTSP do CBMRS. Não é material oficial da Corporação nem da banca examinadora.</p>
+      <p>Plataforma independente de estudos para o CTSP do CBMRS. Não é material oficial da Corporação nem da banca examinadora. Independente, sem vínculo com órgão público.</p>
       <div class="planos-links">
         <button type="button" class="link-inline" onclick="abrirDoc('sobre')">Como foi feito</button>
         <button type="button" class="link-inline" onclick="abrirDoc('faq')">Perguntas frequentes</button>
@@ -6157,12 +6158,12 @@ function abrirPatente(modo,est,extra){
     linhas=[extra.ret.dias+(extra.ret.dias===1?' dia estudado':' dias estudados'),extra.ret.questoes+' questões respondidas',firmesTxt];
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
     set('pat-ov-p','Patente atual: '+est.rank.n+'.');
-    _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:'Meu mês de '+extra.mes.nome,div:est.rank.div,linhas:linhas.concat(['Patente: '+est.rank.n])};
+    _patStory={kicker:'PRONTIDÃO',titulo:'Meu mês de '+extra.mes.nome,div:est.rank.div,linhas:linhas.concat(['Patente: '+est.rank.n])};
   }else{
     linhas=[firmesTxt];
     set('pat-ov-t','Nova patente: '+est.rank.n);
     set('pat-ov-p','Seu domínio dos tópicos, pesado pela cota do edital, chegou a esta patente. Se o domínio cair, a patente acompanha.');
-    _patStory={kicker:'PRONTIDÃO · CTSP 2026',titulo:'Patente: '+est.rank.n,div:est.rank.div,linhas};
+    _patStory={kicker:'PRONTIDÃO',titulo:'Patente: '+est.rank.n,div:est.rank.div,linhas};
   }
   const l=document.getElementById('pat-ov-l');if(l)l.innerHTML=linhas.map(s=>'<li>'+sanitize(s)+'</li>').join('');
   const ins=document.getElementById('pat-ov-ins');if(ins)ins.innerHTML=patInsignia(est.rank.div);
@@ -10306,7 +10307,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.450';
+const APP_VERSAO='v1.452';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -14228,7 +14229,7 @@ function _playerAulaHTML(t){
       <button type="button" class="apl-btn" aria-label="Avançar ${AULA_PULO} segundos" onclick="aplPular(${AULA_PULO})">${_APL_IC.avanca}<span class="apl-pulo-n" aria-hidden="true">${AULA_PULO}</span></button>
       <button type="button" class="apl-btn apl-oculto" id="apl-caps-btn" aria-label="Capítulos" aria-haspopup="dialog" onclick="aplAbrirCaps()">${_APL_IC.lista}</button>
     </div>
-    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="viaturaResponder()" hidden></button></div>
+    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-pq-btn" aria-pressed="true" onclick="alternarPerguntasAula()" title="Liga ou desliga a pergunta de bolso no fim de cada capítulo">Perguntas durante a aula</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="viaturaResponder()" hidden></button><button type="button" class="apl-chip" id="apl-vt-d" onclick="viaturaDescartar()" hidden></button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
     <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}</div>
     <div class="apl-parte" id="apl-parte" hidden>
@@ -14502,6 +14503,10 @@ function _viaturaAtualizar0(){
   if(b){b.setAttribute('aria-pressed',on?'true':'false');b.textContent=on?'Modo viatura: ligado':'Modo viatura';}
   const q=document.getElementById('apl-vt-q'),n=viaturaGuardadas().length;
   if(q){q.hidden=!n;q.textContent=n?('Responder '+n+' pergunta'+(n!==1?'s':'')+' guardada'+(n!==1?'s':'')):'';}
+  const d=document.getElementById('apl-vt-d');
+  if(d){d.hidden=!n&&!_vtDesfazer;d.textContent=_vtDesfazer?'Desfazer':'Descartar guardadas';d.setAttribute('aria-label',_vtDesfazer?'Desfazer o descarte das perguntas guardadas':'Descartar as perguntas guardadas');}
+  const pq=document.getElementById('apl-pq-btn');
+  if(pq){const l=perguntasAulaLigada();pq.setAttribute('aria-pressed',l?'true':'false');pq.textContent='Perguntas durante a aula: '+(l?'ligadas':'desligadas');}
 }
 function alternarViatura(){
   try{localStorage.setItem('ctsp_viatura',viaturaLigada()?'0':'1');}catch(e){}
@@ -14509,6 +14514,33 @@ function alternarViatura(){
   _viaturaAtualizar();
   if(viaturaLigada()&&_pa&&_pa.a&&_pa.a.paused&&!_pa.a.ended){const r=_pa.a.play();if(r&&r.catch)r.catch(()=>{});}
 }
+// b308 (c1): interruptor da pergunta de bolso, independente do modo viatura. Padrao ctsp_viatura; '0' = desligado, ausente = ligado.
+function perguntasAulaLigada(){try{return localStorage.getItem('ctsp_perguntas_aula')!=='0';}catch(e){return true;}}
+function alternarPerguntasAula(){
+  try{localStorage.setItem('ctsp_perguntas_aula',perguntasAulaLigada()?'0':'1');}catch(e){}
+  _viaturaAtualizar();
+}
+// b308 (c2): descartar as guardadas, com Desfazer por 8s (so lista em memoria; nada vai ao banco).
+let _vtDesfazer=null,_vtDesfazerT=0;
+function viaturaDescartar(){
+  if(_vtDesfazer){_vtGravar(_vtDesfazer);_vtDesfazer=null;clearTimeout(_vtDesfazerT);_viaturaAtualizar();return;}
+  const a=_vtLer();if(!a.length)return;
+  _vtDesfazer=a;_vtGravar([]);
+  clearTimeout(_vtDesfazerT);_vtDesfazerT=setTimeout(()=>{_vtDesfazer=null;_viaturaAtualizar();},8000);
+  _viaturaAtualizar();
+}
+// b308 (c3): tela acesa enquanto a aula toca. Recurso opcional: ausente ou recusado nunca derruba o player.
+let _wakeLock=null,_wakeQuer=false;
+function _aplWake(on){
+  _wakeQuer=!!on;   // pedido em voo + pause antes de resolver: o .then solta o lock em vez de deixar a tela acesa
+  try{
+    if(!on){if(_wakeLock){const w=_wakeLock;_wakeLock=null;const r=w.release&&w.release();if(r&&r.catch)r.catch(()=>{});}return;}
+    if(_wakeLock||!navigator.wakeLock||!navigator.wakeLock.request)return;
+    const r=navigator.wakeLock.request('screen');
+    if(r&&r.then)r.then(w=>{if(!_wakeQuer){try{w.release();}catch(e){}return;}_wakeLock=w;if(w.addEventListener)w.addEventListener('release',()=>{if(_wakeLock===w)_wakeLock=null;});},()=>{});
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&_pa&&_pa.a&&!_pa.a.paused&&!_pa.a.ended)_aplWake(true);}catch(e){}});
 function viaturaResponder(){
   const ids=viaturaGuardadas();
   if(!ids.length){showToast('Nenhuma pergunta guardada.');_viaturaAtualizar();return;}
@@ -14546,6 +14578,7 @@ function _pbEscolher(t){
   return todas[0];
 }
 function _pbPodeAbrir(){
+  if(!perguntasAulaLigada())return false;   // b308 c1: interruptor desligado = nenhuma pergunta abre e nada e guardado
   return !!(_pa&&!_pb&&_pa.cartao<0&&currentUser&&dataLoaded&&userStats&&userStats.diagFeito);
 }
 function _pbVerificar(t){
@@ -14658,6 +14691,7 @@ function _aplEstado(){
   const p=_pa;
   if(!p)return;
   const tocando=!p.a.paused&&!p.a.ended;
+  _aplWake(tocando);   // b308 c3
   if(p.tocando!==tocando){
     p.tocando=tocando;
     const b=document.getElementById('apl-play');
@@ -14827,6 +14861,7 @@ function _aplPos(){
 function _aplDestruir(){
   const havia=!!_pa;   // b279: sem player aberto (navTo comum) não mexe na Media Session de ninguém
   if(_pa&&_pa.a)_pa.a.pause();
+  _aplWake(false);   // b308 c3
   _pa=null;
   if(document.body)document.body.classList.remove('apl-trava');   // tela cheia aberta + navTo: destrava o body (o #apl some com o innerHTML)
   aplFecharCaps();
@@ -16632,7 +16667,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (por enquanto nas aulas de T1.1 a T1.3).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois (dá para descartá-las). Se preferir nenhuma pergunta, desligue "Perguntas durante a aula". A tela fica acesa enquanto a aula toca. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -17328,7 +17363,7 @@ function _docRodape(){
 const DOCS={
   // contagem-varia, ver nota em :25
   sobre:{titulo:'Como este material foi feito',html:()=>`
-    <p>O <b>${EMPRESA.produto}</b> nasceu do estudo de um bombeiro para o CTSP. Não é material oficial da Corporação, não é endossado pelo CBMRS nem pela banca, e não tem qualquer vínculo institucional com eles.</p>
+    <p>O <b>${EMPRESA.produto}</b> nasceu do estudo de um bombeiro para o CTSP. Não é material oficial da Corporação, não é endossado pelo CBMRS nem pela banca. Independente, sem vínculo com órgão público.</p>
     <h3>De onde vem o conteúdo</h3>
     <ul>
       <li><b>620 questões autorais</b>, redigidas do zero para esta plataforma e conferidas contra a norma vigente: legislação, manuais e o programa do Edital 004/ABM-DENS/2025 e seu aditamento.</li>
@@ -17348,7 +17383,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (por enquanto nas aulas de T1.1 a T1.3); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Se eu faltar um dia, perco a sequência?</h3>
     <p>Uma falta isolada não zera a sequência: se você estudou nos dois dias antes e pulou só um, ela continua quando você voltar. Duas faltas seguidas recomeçam a contagem. A sequência é só um indicador de presença; o que mostra seu preparo é o domínio por tópico.</p>
     <h3>Para que servem “Sei”, “Acho” e “Chutei”?</h3>
@@ -17387,7 +17422,7 @@ const DOCS={
 
     <h3>1. O que a plataforma é</h3>
     <p>Um serviço de estudo por assinatura, com banco de questões comentadas, flashcards, resumos, aulas em áudio com infográfico e mapa mental, simulados e acompanhamento de desempenho, voltado a candidatos ao CTSP do CBMRS.</p>
-    <p><b>A plataforma não é material oficial do CBMRS nem da banca examinadora, não é endossada por eles e não possui vínculo institucional.</b> Nenhum resultado é prometido: a assinatura dá acesso à ferramenta, não a aprovação no concurso.</p>
+    <p><b>A plataforma não é material oficial do CBMRS nem da banca examinadora, não é endossada por eles. Independente, sem vínculo com órgão público.</b> Nenhum resultado é prometido: a assinatura dá acesso à ferramenta, não a aprovação no concurso.</p>
 
     <h3>2. Conta e acesso</h3>
     <ul>
