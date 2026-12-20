@@ -1,4 +1,4 @@
-/* Service Worker — Prontidão · CBMRS (Fase 2 + hotfix v1.106)
+/* Service Worker — Prontidão (Fase 2 + hotfix v1.106)
    REGRA DE OURO: só o APP (same-origin: index, assets) e os SCRIPTS ESTATICOS
    do Firebase SDK (gstatic /firebasejs/) passam pelo cache. TUDO que e Firebase DINAMICO
    (RTDB firebaseio.com, Auth googleapis.com, reCAPTCHA) passa DIRETO, sem intercept —
@@ -31,7 +31,7 @@ try {
   // não exibe nada sozinho — este handler é a ÚNICA exibição. Fim da notificação duplicada.
   firebase.messaging().onBackgroundMessage((payload) => {
     const d = (payload && payload.data) || {};
-    self.registration.showNotification(d.title || 'Prontidão · CBMRS', {
+    self.registration.showNotification(d.title || 'Prontidão', {
       body: d.body || '',
       icon: d.icon || 'assets/icon-192.png',
       badge: 'assets/icon-192.png',
@@ -52,7 +52,7 @@ self.addEventListener('notificationclick', (e) => {
   })());
 });
 
-const CACHE = 'ctsp-cache-v48';
+const CACHE = 'ctsp-cache-v49';
 const SAME = [
   './', 'index.html', 'manifest.webmanifest',
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
