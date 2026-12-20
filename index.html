@@ -86,6 +86,7 @@
   --w-06:rgba(255,255,255,.06);--w-07:rgba(255,255,255,.07);--w-13:rgba(255,255,255,.13);--w-16:rgba(255,255,255,.16);--w-20:rgba(255,255,255,.2);--w-22:rgba(255,255,255,.22);--w-25:rgba(255,255,255,.25);--w-28:rgba(255,255,255,.28);--w-32:rgba(255,255,255,.32);--w-35:rgba(255,255,255,.35);--w-40:rgba(255,255,255,.4);--w-45:rgba(255,255,255,.45);--w-50:rgba(255,255,255,.5);--w-55:rgba(255,255,255,.55);--w-58:rgba(255,255,255,.58);--w-62:rgba(255,255,255,.62);--w-75:rgba(255,255,255,.75);--w-78:rgba(255,255,255,.78);--w-80:rgba(255,255,255,.8);--w-82:rgba(255,255,255,.82);--w-85:rgba(255,255,255,.85);--w-88:rgba(255,255,255,.88);--w-90:rgba(255,255,255,.9);--w-92:rgba(255,255,255,.92);--w-94:rgba(255,255,255,.94);
   --em-00:rgba(240,136,60,0);--em-05:rgba(240,136,60,.05);--em-06:rgba(240,136,60,.06);--em-07:rgba(240,136,60,.07);--em-08:rgba(240,136,60,.08);--em-10:rgba(240,136,60,.1);--em-12:rgba(240,136,60,.12);--em-14:rgba(240,136,60,.14);--em-15:rgba(240,136,60,.15);--em-16:rgba(240,136,60,.16);--em-24:rgba(240,136,60,.24);--em-28:rgba(240,136,60,.28);--em-30:rgba(240,136,60,.3);--em-32:rgba(240,136,60,.32);--em-35:rgba(240,136,60,.35);--em-40:rgba(240,136,60,.4);--em-50:rgba(240,136,60,.5);--em-60:rgba(240,136,60,.6);
   --nv-05:rgba(16,27,61,.05);--nv-08:rgba(16,27,61,.08);--nv-10:rgba(16,27,61,.1);--nv-22:rgba(16,27,61,.22);--nv-25:rgba(16,27,61,.25);
+  --cbg:#101B3D;--cbg-0:rgba(16,27,61,0);--cbg-m:rgba(16,27,61,.55);--cring:transparent;--chalo:.55;--cfio:#E2B45C;   /* b306: fundo do painel escuro C (navy; no tema escuro um tom acima do fundo + contorno de 1px) */
   --sc-06:rgba(11,20,48,.06);--sc-18:rgba(11,20,48,.18);--sc-22:rgba(11,20,48,.22);--sc-25:rgba(11,20,48,.25);--sc-30:rgba(11,20,48,.3);--sc-35:rgba(11,20,48,.35);--sc-40:rgba(11,20,48,.4);--sc-45:rgba(11,20,48,.45);--sc-86:rgba(11,20,48,.86);--sc-94:rgba(11,20,48,.94);
   --bk-12:rgba(0,0,0,.12);--bk-15:rgba(0,0,0,.15);--bk-18:rgba(0,0,0,.18);--bk-22:rgba(0,0,0,.22);--bk-28:rgba(0,0,0,.28);--bk-30:rgba(0,0,0,.3);--bk-35:rgba(0,0,0,.35);--bk-50:rgba(0,0,0,.5);--bk-55:rgba(0,0,0,.55);--bk-60:rgba(0,0,0,.6);
   --ok-08:rgba(70,192,122,.08);--ok-12:rgba(70,192,122,.12);--ok-14:rgba(70,192,122,.14);--ok-32:rgba(70,192,122,.32);--ok-35:rgba(70,192,122,.35);
@@ -112,6 +113,7 @@
 }
 /* ── S30: Modo noturno ── */
 html[data-theme="dark"]{
+  --cbg:#121c3d;--cbg-0:rgba(18,28,61,0);--cbg-m:rgba(18,28,61,.55);--cring:var(--w-08);--chalo:.45;--cfio:#E2B45C;
   --paper:#0C1228;--paper-2:#090E1F;--surface:#111933;--bg:#090E1F;
   --brass:#E2B45C;--brass-txt:#EBC67C;--on-brass:#0E1838;
   --dom-1:#3A3322;--dom-1-anel:#8F7A45;--dom-2:#7C6431;--dom-3:#C99D48;--dom-4:#F4D78F;--dom-nv:#5C6585;
@@ -811,7 +813,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 /* A2 (bloco 53) — acordeão do Quiz: reaproveita .pg-area-row/.pg-area-topicos/toggleAreaTopicos, layout em coluna */
 .pg-area-row.quiz-area-row,.pg-area-row.hub-modos{display:block;padding:0;border-top:none;}
 .pg-area-row.quiz-area-row .area-row{margin-bottom:0;}
-.pg-area-row.quiz-area-row.open .area-row,.pg-area-row.hub-modos.open .area-row{border-radius:16px 16px 0 0;box-shadow:none;}
+.pg-area-row.quiz-area-row.open .area-row,.pg-area-row.hub-modos.open .area-row{border-radius:18px 18px 0 0;}
 .pg-area-row.quiz-area-row .area-row .pg-area-chev,.pg-area-row.hub-modos .area-row .pg-area-chev{margin-left:auto;color:var(--text3);flex-shrink:0;}
 .pg-area-row.quiz-area-row .pg-area-topicos,.pg-area-row.hub-modos .pg-area-topicos{background:var(--surface);border:1px solid var(--line-soft);border-top:none;border-radius:0 0 16px 16px;padding:8px 10px 10px;margin-top:-1px;}
 .pg-area-row.quiz-area-row .pg-area-topicos .resumo-list-item{margin-bottom:8px;}
@@ -1228,6 +1230,7 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .sim-home{padding:16px;background:transparent;}
 .sim-home h2{font-family:var(--font-display);font-size:26px;font-weight:700;margin-bottom:2px;color:var(--text);letter-spacing:.02em;}
 .sim-home p{font-size:13px;color:var(--text2);margin-bottom:18px;}
+.sim-home .tela-h-title{color:inherit;font-size:24px;margin-bottom:0;}   /* b306: .sim-home h2 pintava o titulo do cabecalho de --text (escuro sobre navy no tema claro) */
 .sim-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
 .sim-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .2s var(--ease-out),box-shadow .2s;}
 /* auditoria b138 — Simulado Real e Mini Simulado tinham peso visual idêntico apesar de não
@@ -1240,7 +1243,7 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .sim-card-icon svg{width:22px;height:22px;}
 .sim-card-info h3{font-size:14px;font-weight:700;margin-bottom:2px;}
 .sim-card-info p{font-size:12px;color:var(--text2);}
-.sim-hist-title{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:.13em;}
+.sim-hist-title{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:.02em;}   /* b306: sobretitulo sem caixa alta (Gala V7) */
 .sim-hist-item{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
 .sim-hist-date{font-size:12px;color:var(--text2);}
 .sim-hist-score{font-family:var(--font-display);font-size:18px;font-weight:700;}
@@ -1301,7 +1304,6 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .resumo-list-vence{font-size:var(--fs-mini);color:var(--text3);}
 .resumo-list-vence--pend{color:var(--amber);font-weight:800;}
 /* "Praticar toda a área" é a ação do painel, não mais um tópico igual aos de baixo */
-.quiz-area-cta{background:var(--paper-2);}
 .quiz-area-cta:active{background:var(--border);}
 
 /* ═══ AULAS (PJ18) ═══ */
@@ -1482,9 +1484,69 @@ body.apl-trava{overflow:hidden;}
 .aula-vis-tx{flex:1;min-width:0;}
 
 /* b302 V3: linha unica de area e de topico dos 4 hubs. Cor de area = so a borda esquerda (--ar); dominio = rampa --dom (terr-c). Botao de acao 40px neutro. */
-.area-row--hub{border-left:4px solid var(--ar,var(--line-soft));}
 .area-off .area-row{opacity:.5;cursor:default;}
 .area-off .area-row:active{transform:none;}
+/* b306 design C: painel escuro da marca com arte. Fonte unica de geometria (cards de area, cabecalhos de tela): o bloco .arte-c tem tamanho FIXO e fica ancorado a direita; a imagem escala pela ALTURA e e posicionada para o ROSTO (--fx,--fy, fracao da imagem) cair sempre em (--px,--py) do bloco. Largura da tela nao muda o enquadramento; o texto reserva --txt-r a direita (rosto inteiro, nunca sob o texto). */
+.arte-c{position:absolute;right:0;top:0;bottom:0;width:var(--aw);overflow:hidden;pointer-events:none;}
+.arte-c img{position:absolute;max-width:none;width:var(--iw);height:var(--ih);left:calc(var(--px) - var(--fx)*var(--iw));top:calc(var(--py) - var(--fy)*var(--ih));}
+.arte-c::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--cbg) 0%,var(--cbg) 24%,var(--cbg-m) 46%,var(--cbg-0) 74%);}   /* navy opaco ate a borda esquerda da imagem (fx baixo, ex. AT4): sem emenda visivel */
+.area-c{--aw:220px;--iw:438px;--ih:246px;--px:150px;--py:30px;--txt-r:112px;}
+.tela-header--arte{--aw:240px;--iw:427px;--ih:240px;--px:165px;--py:40px;--txt-r:112px;background:var(--cbg);box-shadow:var(--shadow-md);min-height:120px;padding-right:var(--txt-r);display:flex;flex-direction:column;justify-content:center;}
+.tela-header--progresso{background:radial-gradient(circle at 92% 0%,rgba(73,153,240,var(--chalo)) 0%,rgba(73,153,240,0) 55%),var(--cbg);box-shadow:var(--shadow-md),inset 0 -2px 0 var(--cfio);min-height:84px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;}   /* b306: Progresso = cabecalho SEM arte, mais baixo, halo azul no canto e fio de latao (decisao do Joao: variacao 2) */
+.tela-header--progresso::after{display:none;}
+.tela-header--progresso .tela-h-title{font-size:30px;}
+.tela-header--progresso .tela-h-sub{color:var(--w-90);}
+.tela-header--arte.sem-arte{padding-right:16px;min-height:0;}   /* painel navy C sem imagem (cabecalho do topico da aula) */
+#screen-aulas.aula-aberta>.resumos-screen>.tela-header--arte{display:none;}
+.tela-header--arte>.tela-h-title,.tela-header--arte>.tela-h-sub{position:relative;}
+.tela-header--arte .tela-h-sub{color:var(--w-82);}
+/* b306: escopo escuro (tokens do tema escuro valendo SO dentro do painel): o conteudo reaproveitado (regua de projecao, status, info-btn, acao do KPI) lê --text/--brass/--dom sem saber que o painel e navy nos dois temas. */
+.painel-c{--text:#EDEFF6;--text2:#B3BAD0;--text3:#9AA3BD;--border:#243052;--line-soft:var(--w-14);--surface:#111933;--paper-2:#090E1F;--brass:#E2B45C;--brass-txt:#EBC67C;--on-brass:#0E1838;--ember-text:#F0883C;--green:var(--green-fixo);--red:#F05B43;--dom-1:#3A3322;--dom-1-anel:#8F7A45;--dom-2:#7C6431;--dom-3:#C99D48;--dom-4:#F4D78F;--dom-nv:#5C6585;--dom-ti-1:#EDEFF6;--dom-ti-2:#FFFFFF;--dom-ti-3:#090E1F;--dom-ti-4:#090E1F;--dom-ti-nv:#B3BAD0;background:var(--cbg);color:var(--text);border:none;box-shadow:inset 0 0 0 1px var(--cring);}
+.pg-kpi.painel-c{border-radius:18px;padding:13px 14px;}
+.pg-kpi-n{font-size:12.5px;color:var(--text2);margin-top:5px;font-weight:600;}
+.pg-kpi-n:empty{display:none;}
+.area-row.area-c,.pg-veredito-row.area-c{position:relative;display:block;overflow:hidden;background:var(--cbg);color:var(--on-solid);border:none;border-radius:18px;padding:0;min-height:112px;}
+.area-row.area-c::after,.pg-veredito-row.area-c::after,.tela-header--arte::before,.tela-header--progresso::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--cring);pointer-events:none;z-index:3;}   /* contorno do tema escuro POR CIMA da arte (box-shadow do proprio card ficava sob a imagem) */
+.area-c .ac-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acd);z-index:2;}
+.area-c .area-row-info{position:relative;z-index:1;padding:14px var(--txt-r) 14px 18px;}
+.area-c .ac-k{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.04em;color:var(--acd);}
+.area-c .area-row-name{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.05;color:var(--on-solid);margin:2px 0 4px;}
+.area-c .area-row-meta{font-size:13px;color:var(--w-85);margin-top:0;}
+.area-c .ac-seg{display:flex;gap:3px;margin-top:9px;}
+.area-c .ac-seg i{flex:1;height:5px;border-radius:3px;background:var(--w-22);}
+.area-c .ac-seg i.on{background:var(--acd);}
+.area-c .pg-area-chev{position:absolute;right:12px;bottom:10px;width:26px;height:26px;padding:5px;box-sizing:border-box;border-radius:50%;background:rgba(9,14,31,.62);color:var(--on-solid);z-index:2;}
+.pg-area-row.quiz-area-row .area-row.area-c .pg-area-chev{margin-left:0;color:var(--on-solid);}
+.area-off .area-c .arte-c{opacity:.35;filter:grayscale(.6);}
+.quiz-area-cta{background:var(--ar,var(--paper-2));color:var(--ar-on,var(--text));}
+.quiz-area-cta .resumo-list-vence{color:inherit;opacity:.85;}
+html[data-theme="dark"] .quiz-area-cta{color:#090E1F;}
+.item-seta{color:var(--text3);font-size:18px;}
+.quiz-area-cta .item-seta{color:inherit;}   /* seta do botao: --text3 some sobre a cor da area */
+.pg-veredito-row.area-c{display:block;width:100%;min-height:96px;margin-bottom:9px;padding:0;border:none;text-align:left;--aw:200px;--iw:384px;--ih:216px;--px:140px;--py:22px;--txt-r:100px;transition:box-shadow .15s;}
+.pg-veredito-row.area-c:first-child{border-top:none;}
+.pg-veredito-row.area-c .area-row-info{display:block;padding:12px var(--txt-r) 12px 18px;}
+.pg-veredito-row.area-c .ac-k,.pg-veredito-row.area-c .area-row-name,.pg-veredito-row.area-c .area-row-meta{display:block;}
+.pg-veredito-row.area-c .area-row-name{font-size:20px;margin:1px 0 3px;}
+.pg-veredito-row.area-c .area-row-meta{font-size:12.5px;line-height:1.3;}
+.pg-veredito-row.area-c.sel{background:var(--cbg);box-shadow:0 0 0 2px var(--acd);}
+.pg-veredito-row.area-c:focus-visible{outline:2px solid var(--acd);outline-offset:2px;}
+/* b306: "Outros modos de treino" no mesmo painel escuro. Mantem .pg-area-row.hub-modos > .area-row (alvo do tour) e o acordeao; os 3 modos viram botoes lado a lado. */
+.pg-area-row.hub-modos .area-row{background:var(--cbg);color:var(--on-solid);border:none;border-radius:18px;box-shadow:inset 0 0 0 1px var(--cring);}
+.pg-area-row.hub-modos .area-row-name{color:var(--on-solid);font-size:16px;}
+.pg-area-row.hub-modos .area-row-meta{color:var(--w-80);}
+.pg-area-row.hub-modos .area-row-icon{background:var(--w-10);color:var(--on-solid);}
+.pg-area-row.hub-modos .area-row .pg-area-chev{color:var(--on-solid);}
+.pg-area-row.hub-modos .pg-area-topicos{background:var(--cbg);border:none;border-radius:0 0 18px 18px;box-shadow:inset 0 0 0 1px var(--cring);padding:2px 14px 14px;margin-top:-1px;}
+.pg-area-row.hub-modos .quick-grid{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.pg-area-row.hub-modos .quick-btn{background:var(--w-07);border:1px solid var(--w-16);box-shadow:none;padding:10px 6px;align-items:center;text-align:center;gap:3px;border-radius:12px;}
+.pg-area-row.hub-modos .quick-btn::after{display:none;}
+.pg-area-row.hub-modos .quick-btn-icon{background:none;color:var(--on-solid);width:28px;height:28px;}
+.pg-area-row.hub-modos .quick-btn-title{color:var(--on-solid);font-size:12.5px;}
+.pg-area-row.hub-modos .quick-btn-sub{color:var(--w-78);font-size:12px;line-height:1.25;}
+.pg-area-row.hub-modos .cod-wrap{border-top-color:var(--w-16);margin-bottom:0;}
+.pg-area-row.hub-modos .cod-label{color:var(--w-85);}
+.pg-area-row.hub-modos .cod-btn{background:var(--on-solid);color:#101B3D;}
 .linha-topico{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 4px;border-top:1px solid var(--line-soft);cursor:pointer;text-align:left;}
 .pg-area-topicos>.linha-topico:first-child,.hub-topico>.linha-topico{border-top:none;}
 .linha-topico:focus-visible{background:var(--paper-2);outline:2px solid var(--text);outline-offset:-2px;}
@@ -1906,8 +1968,6 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 /* Streak pill no hero */
 
 /* Quiz intercalado — cor consistente */
-.btn-intercalado{width:100%;padding:12px 14px;background:var(--surface);color:var(--text2);border:1.5px solid var(--line-soft);border-radius:14px;font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:all .2s var(--ease-out);box-shadow:none;}
-.btn-intercalado:active{transform:scale(.98);background:var(--paper-2);}
 .mt14{margin-top:14px;}
 
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
@@ -1941,33 +2001,32 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .btn-destrutivo{background:var(--red-light);color:var(--red);border:1.5px solid var(--red);border-radius:10px;padding:7px 13px;font-size:12px;font-weight:700;}
 
 /* ═══ ÍNDICE DE DOMÍNIO ═══ */
-/* F2a: o número vira o anel-herói do cartão de topo (.pg-hero-*, ver bloco P1/gauge
-   abaixo). .dominio-geral-pct segue existindo — mesmo tamanho/peso, agora dentro do
-   anel — para não duplicar a regra com sim-result-score (mesmo padrão visual, 46px). */
+/* F2a/b306: o número do domínio geral abre o painel escuro do topo (.pg-hero-*; o anel saiu no b306, vale o número + a fileira de segmentos).
+   .dominio-geral-pct segue existindo — mesmo peso, para não duplicar a regra com sim-result-score. */
 .dominio-geral-pct{font-family:var(--font-display);font-size:46px;font-weight:700;color:var(--text);line-height:1;letter-spacing:-.01em;}
 
-/* F2a — cartão-herói: anel de domínio + projeção em pontos, um cartão só (D3). */
-.pg-hero-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow);margin-bottom:16px;position:relative;margin-top:24px;} /* b260: o mascote senta na borda de cima do herói; o margin-top abre o vão para a pose não cobrir o cabeçalho (vale com e sem pose, como o #pg-vazio) */
-.pg-hero-ring-row{display:flex;align-items:center;gap:16px;}
-.pg-hero-ring{width:120px;height:120px;flex-shrink:0;}
-.pg-hero-info{flex:1;min-width:0;}
-.pg-hero-label{font-size:13px;color:var(--text2);font-weight:700;letter-spacing:.02em;}
-.pg-hero-faixa{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;}
+/* F2a — cartão-herói: domínio geral + projeção em pontos, um cartão só (D3). */
+.pg-hero-card{border-radius:18px;padding:18px 16px;margin-bottom:16px;position:relative;}   /* b306: painel escuro (.painel-c); sem vao p/ pose (o Faisca saiu do Progresso) */
+.pg-hero-card{overflow:hidden;}
+.pg-hero-top{min-width:0;}
+.pg-hero-main{position:relative;min-height:128px;padding-right:var(--txt-r);--aw:230px;--iw:427px;--ih:240px;--px:165px;--py:70px;--txt-r:112px;}   /* a fileira de segmentos fica FORA do .pg-hero-main: largura toda, abaixo da arte */
+.pg-hero-main>.arte-c{right:-16px;top:-18px;bottom:0;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);mask-image:linear-gradient(180deg,#000 72%,transparent);}   /* hero_vitrine: rosto em (px,py) do bloco; fade embaixo p/ nao cortar seco */
+.pg-hero-big{flex-wrap:wrap;}
+.pg-hero-main>*:not(.arte-c){position:relative;}   /* texto acima do gradiente da arte */
+.pg-hero-card .chart-wrap{margin-bottom:0;}
+.pg-hero-k{font-size:13px;color:var(--text2);font-weight:700;letter-spacing:.02em;}
+.pg-hero-big{display:flex;align-items:baseline;gap:8px;margin-top:4px;}
+.pg-hero-big .dominio-geral-pct{font-family:var(--font-display);font-size:58px;font-weight:700;line-height:.95;color:var(--text);}
+.pg-hero-lbl{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text);opacity:.9;}
+.pg-hero-faixa{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(226,180,92,.16);color:var(--brass-txt);font-weight:700;font-size:12.5px;}
+.pg-hero-faixa:empty{display:none;}
+.pg-hero-seg{display:flex;gap:3px;margin-top:12px;}
+.pg-hero-seg i{flex:1;height:6px;border-radius:3px;background:var(--w-20);}
+.pg-hero-seg i.on{background:var(--brass);}
 .pg-hero-div{height:1px;background:var(--line-soft);margin:16px 0;}
 
 /* F2a — cinco vereditos automáticos, cada linha também é a aba do mestre-detalhe (D2/D3). */
 .pg-vereditos-wrap{margin-bottom:2px;}
-.pg-vereditos-list{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);}
-.pg-veredito-row{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:11px 14px;background:none;border:none;border-top:1px solid var(--line-soft);cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:background .15s;}
-.pg-veredito-row:first-child{border-top:none;}
-.pg-veredito-row:focus-visible{background:var(--paper-2);}@media (hover:hover) and (pointer:fine){.pg-veredito-row:hover{background:var(--paper-2);}}
-.pg-veredito-row.sel{background:color-mix(in srgb,var(--ember) 8%,transparent);}
-.pg-veredito-ic{font-size:15px;flex-shrink:0;line-height:1;}
-.pg-veredito-main{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;}
-.pg-veredito-nome{font-size:12.5px;font-weight:800;color:var(--text);letter-spacing:.02em;}
-.pg-veredito-dom{font-size:12.5px;font-weight:700;}
-.pg-veredito-dom-vazio{color:var(--text3);font-weight:600;}
-.pg-veredito-txt{flex-basis:100%;font-size:var(--fs-mini);color:var(--text2);line-height:1.3;}
 
 /* F2a — Nível 2/3 do mestre-detalhe: painel da área selecionada. */
 .pg-area-detalhe{margin-top:10px;}
@@ -1989,6 +2048,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 
 /* F2a — estado vazio: calcProntidao()===null (nenhuma resposta ainda). */
 .pg-vazio-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:22px 18px;box-shadow:var(--shadow);text-align:center;position:relative;margin-top:56px;}
+.pg-vazio-card.painel-c{background:var(--cbg);border:none;border-radius:18px;box-shadow:inset 0 0 0 1px var(--cring);margin-top:0;}   /* b306: estado vazio no mesmo painel escuro do Progresso (sem vao p/ o Faisca que saiu) */
 .pg-vazio-title{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);}
 .pg-vazio-txt{font-size:12px;color:var(--text2);line-height:1.5;margin-top:8px;}
 
@@ -2161,7 +2221,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   .area-list,.resumos-list,.atu-list{display:grid;grid-template-columns:minmax(240px,320px) 1fr;column-gap:20px;row-gap:0;align-items:start;}
   .area-list>.quiz-area-row,.resumos-list>.quiz-area-row,.atu-list>.quiz-area-row{display:contents;}
   .quiz-area-row>.area-row{grid-column:1;margin-bottom:10px;}
-  .pg-area-row.quiz-area-row.open>.area-row{border-radius:16px;box-shadow:var(--shadow);}
+  .pg-area-row.quiz-area-row.open>.area-row{border-radius:18px;}
+  .pg-area-row.quiz-area-row>.area-row.area-c{margin-bottom:10px;}   /* b306: 813 zera a margem dentro da lista; no mestre-detalhe (display:contents) o respiro entre areas vem daqui */
   .quiz-area-row>.pg-area-topicos{grid-column:2;grid-row:1/span 99;align-self:start;border:1px solid var(--line-soft);border-radius:16px;margin-top:0;padding:12px 14px 14px;position:sticky;top:16px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;}
   .hub-detalhe-vazio{display:flex;align-items:center;justify-content:center;grid-column:2;grid-row:1/span 99;align-self:start;min-height:200px;border:1px dashed var(--line-soft);border-radius:16px;color:var(--text3);font-size:13px;line-height:1.5;padding:24px;text-align:center;}
   .area-list:has(.quiz-area-row.open) .hub-detalhe-vazio,
@@ -2173,12 +2234,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
      1040-1180px de largura (cartão-herói e KPIs com número pequeno perdido num retângulo
      enorme). "Por área" ganha o MESMO mestre-detalhe dos hubs acima (lista fixa à esquerda,
      painel da área selecionada fixo/scroll à direita — sempre existe 1 área selecionada,
-     nunca fica vazio). O cartão-herói passa a dividir anel/projeção em 2 colunas em vez de
+     nunca fica vazio). O cartão-herói passa a dividir domínio/projeção em 2 colunas em vez de
      empilhar, e os 2 KPIs ganham teto de largura pra não virar barra vazia. */
   .pg-area-grid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;column-gap:20px;align-items:start;}
   .pg-area-detalhe{margin-top:0;position:sticky;top:16px;max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px);overflow:auto;}
   .pg-hero-card{display:flex;align-items:stretch;gap:24px;}
-  .pg-hero-ring-row{flex:0 0 320px;}
+  .pg-hero-top{flex:0 0 440px;}
   .pg-hero-div{width:1px;height:auto;margin:0;flex-shrink:0;}
   #pg-projecao{flex:1;min-width:0;}
   .pg-placar{grid-template-columns:repeat(2,minmax(160px,240px));}
@@ -2565,11 +2626,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 #metas-card>.mascote-pose.indo{z-index:2;}
 /* P3b/B1: o aceno é de frente (a arte não espelha, igual à vitrine) */
 #metas-card>.mascote-pose.de-frente{transform:none;}
-/* b257 (MA1): mascote nos hubs de Quiz, Cards e Resumos. Mesmo assento da Home: sentado na borda de cima do .hub-inicio (filho absoluto: o rect do bloco nao muda). Entrada = caminhada de fora da tela (b260, _mascoteEntradaPassos); reduced-motion = quadro fixo. */
-.hub-inicio>.mascote-pose,#pg-agora>.mascote-pose,#pg-vazio>.mascote-pose,.pg-hero-card>.mascote-pose{position:absolute;right:14px;bottom:100%;margin-bottom:calc(-1px - var(--mascote-oy,0px));transform:scaleX(-1);}
-/* b258 (PG2): Meu progresso senta na borda do card do "E agora?" (ou do estado vazio); filho absoluto, o rect do card nao muda. Apontar = .indo/.de-frente como na Home. */
-#pg-agora>.mascote-pose.indo,#pg-vazio>.mascote-pose.indo,.pg-hero-card>.mascote-pose.indo{z-index:2;}
-#pg-agora>.mascote-pose.de-frente,#pg-vazio>.mascote-pose.de-frente,.pg-hero-card>.mascote-pose.de-frente{transform:none;}
 /* b261 (frente 4): marco de dias seguidos. O mascote comemora e bate continência; no mesmo instante o selo da sequência (#hdr-streak, o único
    contador de dias da Home) dá um pulso curto de brilho. Quem "fala" é a UI; sem confete. Reduced-motion: sem pulso (o JS nem põe a classe). */
 @keyframes streakPulso{0%{transform:scale(1);box-shadow:0 0 0 0 var(--em-60);}45%{transform:scale(1.14);box-shadow:0 0 0 8px var(--em-00);}100%{transform:scale(1);box-shadow:0 0 0 0 var(--em-00);}}
@@ -3589,7 +3645,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="screen" id="screen-quiz">
       <div id="quiz-home-view">
         <div class="quiz-home">
-          <div class="tela-header">
+          <div class="tela-header tela-header--arte" data-arte="cab_quiz" data-fx="0.72" data-fy="0.17">
             <h2 class="tela-h-title">Quiz</h2>
             <div class="tela-h-sub">Escolha uma área ou modo especial</div>
           </div>
@@ -3615,7 +3671,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
                já usa. Estado inicial (aberto/fechado) é decidido em renderQuizHub(). -->
           <div class="pg-area-row hub-modos" id="hub-modos">
             <div class="area-row" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
-              <div class="area-row-icon" style="background:var(--paper-2);color:var(--text2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></div>
+              <div class="area-row-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></div>
               <div class="area-row-info">
                 <div class="area-row-name">Outros modos de treino</div>
                 <div class="area-row-meta">Estudo Rápido, Treino Focado e Intercalado</div>
@@ -3635,8 +3691,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
                   <div class="quick-btn-title">Treino Focado</div>
                   <div class="quick-btn-sub">15 questões · pontos fracos</div>
                 </div>
+                <div class="quick-btn" onclick="abrirIntro('interleaving')">
+                  <div class="quick-btn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></div>
+                  <div class="quick-btn-title">Intercalado</div>
+                  <div class="quick-btn-sub">áreas misturadas</div>
+                </div>
               </div>
-              <button class="btn-intercalado" onclick="abrirIntro('interleaving')"><svg style="width:17px;height:17px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg> Intercalado: alternar entre áreas</button>
               <!-- BLOCO 34 (item 3): caminho SEM leitor de QR.
                    O ebook mandava "Quiz → <nome do tópico>", mas a aba Quiz só lista ÁREAS
                    e clicar numa área já dispara o quiz — esse caminho nunca existiu.
@@ -3695,7 +3755,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- CARDS -->
     <div class="screen" id="screen-cards">
       <div style="padding:14px 14px 0">
-        <div class="tela-header" style="margin-bottom:0">
+        <div class="tela-header tela-header--arte" data-arte="cab_cards" data-fx="0.74" data-fy="0.22" style="margin-bottom:0">
           <h2 class="tela-h-title">Flashcards</h2>
           <div class="tela-h-sub">Memorização rápida, frente e verso</div>
         </div>
@@ -3707,7 +3767,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="screen" id="screen-simulado">
       <div id="sim-home-view">
         <div class="sim-home">
-          <div class="tela-header">
+          <div class="tela-header tela-header--arte" data-arte="cab_geral" data-fx="0.77" data-fy="0.24">
             <h2 class="tela-h-title">Simulado</h2>
             <div class="tela-h-sub">Escolha o modo de simulado</div>
           </div>
@@ -3764,7 +3824,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- RESUMOS -->
     <div class="screen" id="screen-resumos">
       <div class="resumos-screen">
-        <div class="tela-header">
+        <div class="tela-header tela-header--arte" data-arte="cab_resumos" data-fx="0.74" data-fy="0.17">
           <h2 class="tela-h-title">Resumos</h2>
           <div class="tela-h-sub">Revisão espaçada por dificuldade</div>
         </div>
@@ -3810,7 +3870,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- AULAS — áudio (partes do RTDB), infográfico e mapa mental por tópico -->
     <div class="screen" id="screen-aulas">
       <div class="resumos-screen">
-        <div class="tela-header">
+        <div class="tela-header tela-header--arte" data-arte="cab_aulas" data-fx="0.75" data-fy="0.15">
           <h2 class="tela-h-title">Aulas</h2>
           <div class="tela-h-sub">Áudio, infográfico e mapa mental por tópico</div>
         </div>
@@ -3865,7 +3925,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- MEU PROGRESSO — painéis de análise (migraram da home) -->
     <div class="screen" id="screen-progresso">
       <div style="padding:14px 14px 0">
-        <div class="tela-header">
+        <div class="tela-header tela-header--progresso">
           <h2 class="tela-h-title">Meu progresso</h2>
           <div class="tela-h-sub">Domínio, cobertura, evolução e projeção para a prova</div>
         </div>
@@ -3874,7 +3934,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <!-- F2a — estado vazio: usuário sem NENHUMA resposta ainda (calcProntidao()===null).
              Antes disso a tela mostrava cinco barras cinzas e 0% — lido como "domínio zero",
              não como "sem dado ainda". renderDominio() alterna este bloco com #pg-conteudo. -->
-        <div id="pg-vazio" class="pg-vazio-card hidden">
+        <div id="pg-vazio" class="pg-vazio-card painel-c hidden">
           <div class="pg-vazio-title">Ainda não há o que medir</div>
           <div class="pg-vazio-txt">Domínio, cobertura e projeção só aparecem depois das primeiras respostas.<br><span id="pg-vazio-qtd"></span></div>
           <button class="btn-primary" type="button" onclick="abrirIntro('diagnostico')" style="width:100%;margin-top:12px;">Fazer o nivelamento →</button>
@@ -3882,22 +3942,17 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         </div>
 
         <div id="pg-conteudo">
-          <!-- CARTÃO-HERÓI (D3/1a) — domínio geral em anel + projeção em pontos, um cartão
+          <!-- CARTÃO-HERÓI (D3/1a) — domínio geral (número + segmentos) + projeção em pontos, um cartão
                só: duas unidades diferentes (% de domínio × pontos da prova), a mesma origem
                (dominioAreaBKT, fonte única desde o F2b). -->
-          <div class="pg-hero-card">
-            <div class="pg-hero-ring-row">
-              <div class="pg-hero-ring ring-container">
-                <svg class="ring-svg" width="120" height="120" viewBox="0 0 120 120">
-                  <circle class="ring-bg" cx="60" cy="60" r="50" stroke-width="10"/>
-                  <circle class="ring-fg" id="pg-hero-ring-fg" cx="60" cy="60" r="50" stroke-width="10" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
-                </svg>
-                <div class="ring-center"><div class="dominio-geral-pct" id="dominio-geral-num">0%</div></div>
+          <div class="pg-hero-card painel-c">
+            <div class="pg-hero-top">
+              <div class="pg-hero-main" data-arte="hero_vitrine" data-fx="0.8" data-fy="0.344">
+              <div class="pg-hero-k">Domínio geral <span class="info-btn" onclick="showInfo('dominio')" aria-label="O que é domínio geral">?</span></div>
+              <div class="pg-hero-big"><span class="dominio-geral-pct" id="dominio-geral-num">0</span><span class="pg-hero-lbl" id="dominio-geral-lbl">de domínio geral</span></div>
+              <div class="pg-hero-faixa" id="dominio-geral-faixa"></div>
               </div>
-              <div class="pg-hero-info">
-                <div class="pg-hero-label"><span id="dominio-geral-lbl">de domínio geral</span> <span class="info-btn" onclick="showInfo('dominio')" aria-label="O que é domínio geral">?</span></div>
-                <div class="pg-hero-faixa" id="dominio-geral-faixa"></div>
-              </div>
+              <div class="pg-hero-seg" id="pg-hero-seg" aria-hidden="true"></div>
             </div>
             <div class="pg-hero-div"></div>
             <div id="pg-projecao">
@@ -3929,8 +3984,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 
           <!-- PLACAR + SUBLINE — abaixo do herói, sem repetir domínio/projeção (D3). -->
           <div class="pg-placar pg-placar-2">
-            <div class="pg-kpi"><div class="pg-kpi-v" id="kpi-cobertura">—</div><div class="pg-kpi-l">Cobertura do edital <span class="info-btn" onclick="showInfo('cobertura')" aria-label="O que é cobertura do edital">?</span></div><div class="pg-kpi-acao-slot" id="acao-cobertura"></div></div>
-            <div class="pg-kpi"><div class="pg-kpi-v"><span id="kpi-acuracia">—</span><span class="pg-kpi-delta" id="kpi-acuracia-delta"></span></div><div class="pg-kpi-l">Acurácia geral <span class="info-btn" onclick="showInfo('acuracia')" aria-label="O que é acurácia geral">?</span></div><div class="pg-kpi-acao-slot" id="acao-acuracia"></div></div>
+            <div class="pg-kpi painel-c"><div class="pg-kpi-v" id="kpi-cobertura">—</div><div class="pg-kpi-n" id="kpi-cobertura-n"></div><div class="pg-kpi-l">Cobertura do edital <span class="info-btn" onclick="showInfo('cobertura')" aria-label="O que é cobertura do edital">?</span></div><div class="pg-kpi-acao-slot" id="acao-cobertura"></div></div>
+            <div class="pg-kpi painel-c"><div class="pg-kpi-v"><span id="kpi-acuracia">—</span><span class="pg-kpi-delta" id="kpi-acuracia-delta"></span></div><div class="pg-kpi-n" id="kpi-acuracia-n"></div><div class="pg-kpi-l">Acurácia geral <span class="info-btn" onclick="showInfo('acuracia')" aria-label="O que é acurácia geral">?</span></div><div class="pg-kpi-acao-slot" id="acao-acuracia"></div></div>
           </div>
           <div class="pg-subline">
             <span><b id="kpi-respondidas">0</b> respondidas</span>
@@ -8164,7 +8219,7 @@ function mascoteReacaoHome(o){
 function _mascoteChave(nome){return 'ctsp_mascote_'+nome+'_'+((typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'');}
 function _mascoteLer(nome){try{return localStorage.getItem(_mascoteChave(nome))||'';}catch(e){return '';}}
 function _mascoteGravar(nome,v){try{localStorage.setItem(_mascoteChave(nome),v);}catch(e){}}
-var _mascoteSeqTm=0,_mascoteSeqId=0,_mascoteSeqAtiva=false,_mascoteSeqP=null; // _mascoteSeqP = a pose que a sequência está conduzindo (Home ou hub)
+var _mascoteSeqTm=0,_mascoteSeqId=0,_mascoteSeqAtiva=false,_mascoteSeqP=null; // _mascoteSeqP = a pose que a sequência está conduzindo (so a da Home desde o b306)
 function _mascoteReduzido(){return typeof movimentoReduzido==='function'?movimentoReduzido():matchMedia('(prefers-reduced-motion:reduce)').matches;}
 function _mascoteSentada(p){var a=p.acao();return a==='borda'||a==='cochilar_borda'||a==='sentar_borda';} // sentar_borda (descendo ao assento) também: a reação que chega no meio dele passa por `levantar` em vez de saltar para de pé
 function _mascoteAgendarCochilo(p){
@@ -8227,7 +8282,7 @@ function _mascoteHomeBorda(p){
 // fn(p) (b256) roda no início do passo, já depois do espelhamento; devolver número = vale como msLaco, false = pula o passo.
 function _mascoteHomeSeq(p,passos,fim){
   clearTimeout(_mascoteCochiloTm);clearTimeout(_mascoteSeqTm);
-  if(_mascoteSeqP&&_mascoteSeqP!==p)_mascoteHomeSoltar(_mascoteSeqP); // b258: a sequência anterior era de outra pose (Home x Progresso)
+  if(_mascoteSeqP&&_mascoteSeqP!==p)_mascoteHomeSoltar(_mascoteSeqP); // b258: a sequência anterior era de outra pose (defensivo: desde o b306 so existe a da Home)
   _mascoteSeqP=p;
   _mascoteHomeSoltar(p); // interrompeu uma caminhada: volta ao card antes da próxima sequência
   var id=++_mascoteSeqId,i=0;
@@ -8398,25 +8453,18 @@ function mascoteHome(acordar){
     _mascoteHomeReagir(p,r.acao,entra,!!r.marco);
     return;
   }
-  if((novo||acordar||estavaOculto)&&!(_mascoteSeqAtiva&&_mascoteSeqP===p))_mascoteHomeAssentar(p,entra); // sequência do hub (Progresso) em curso não conta: o navTo roda isto antes do mascoteTela que a cancela
+  if((novo||acordar||estavaOculto)&&!(_mascoteSeqAtiva&&_mascoteSeqP===p))_mascoteHomeAssentar(p,entra); // sequência da Home em curso não conta: o navTo roda isto antes do mascoteTela que a cancela
 }
-// b261: tonto no app. Só com a pose SENTADA e à vista (borda/cochilo), na Home ou num hub vivo (a pose some no estudo: questão, card
-// aberto e resumo aberto não têm pose), sem sequência em curso (entrada, reação, descida do Progresso têm prioridade) e sem tour.
-// levantar -> tonto -> tonto_fim -> sentar_borda; no hub volta pelo fecho do hub (cochilo próprio, sem reação nem vigia do Progresso).
+// b261: tonto no app. Só na Home, com a pose SENTADA e à vista (borda/cochilo), sem sequência em curso (entrada, reação têm prioridade) e sem tour.
+// levantar -> tonto -> tonto_fim -> sentar_borda. (b306: os hubs não têm mais pose.)
 function mascoteTontoApp(){
   if(!mascoteLigado()||_mascoteReduzido()||document.hidden||_tutorialBloqueiaMascote()||_mascoteSeqAtiva||typeof Mascote==='undefined')return false;
-  var sc=document.querySelector('.screen.active'),tela=sc?sc.id.replace('screen-',''):'',p=null,fim=null;
+  var sc=document.querySelector('.screen.active'),tela=sc?sc.id.replace('screen-',''):'',p=null;
   if(tela==='inicio'){p=_mascoteHomeP;if(p&&p.el.classList.contains('hidden'))p=null;}
-  else if(_mascoteHubViva(tela)){
-    p=_mascoteHubP;var id=_mascoteHubSeq;
-    fim=_mascoteHubFim(p,id,true);
-  }
-  var dp=p&&p===_mascoteHubP&&_mascoteHubDePe(tela);   // b305: hubs de botao: ele ja esta de pe (parado/cochilar), sem levantar nem sentar_borda
-  if(!p||(dp?(p.acao()!=='parado'&&p.acao()!=='cochilar'):(p.acao()!=='borda'&&p.acao()!=='cochilar_borda')))return false;
+  if(!p||(p.acao()!=='borda'&&p.acao()!=='cochilar_borda'))return false;
   var r=p.el.getBoundingClientRect(),hd=document.getElementById('app-header'),topo=hd?hd.getBoundingClientRect().bottom:0;
   if(!(r.width>0&&r.bottom>topo&&r.top<innerHeight))return false; // fora da tela o motor nem anima (o aoFim não vem): só com ele à vista
-  clearTimeout(_mascoteHubCochiloTm);
-  _mascoteHomeSeq(p,dp?[['tonto',MASCOTE_TONTO_MS],['tonto_fim']]:[['levantar'],['tonto',MASCOTE_TONTO_MS],['tonto_fim'],['sentar_borda']],fim);
+  _mascoteHomeSeq(p,[['levantar'],['tonto',MASCOTE_TONTO_MS],['tonto_fim'],['sentar_borda']]);
   return true;
 }
 // Fim de sessão: >=70% comemora, 50-69% continência, abaixo disso só parado (nunca triste).
@@ -8437,211 +8485,30 @@ function mascoteFim(pct){
   _mascoteFimTocar(p,acao);
 }
 
-// b257 (MA1) — mascote nos HUBS de Quiz, Cards e Resumos. NUNCA na questao, no card virando nem no resumo aberto: nessas telas
-// o proprio render do estudo apaga o .hub-inicio (e a pose junto) e o runner do Quiz esconde o #quiz-home-view; a pose so volta
-// quando o hub renderiza de novo. UMA pose, movida de hub em hub. Entra ~1,5 s depois de a tela abrir (sem atrasar o navTo, que
-// segue sincrono); trocar de tela antes disso cancela a entrada. Reduced-motion: sem espera e sem sequencia (quadro fixo).
-var _mascoteProgBaixo=false,_mascoteProgTm=0,_mascoteProgRaf=0,_mascoteProgId=0;
-var MASCOTE_HUB_MS=1500,MASCOTE_HUB_REACAO_MS=600,_mascoteHubP=null,_mascoteHubTm=0,_mascoteHubCochiloTm=0,_mascoteHubReacaoTm=0,_mascoteHubTela='',_mascoteHubPend='',_mascoteHubSeq=0;
-// Ancora por tela: devolve o .hub-inicio SE a tela esta no hub (ou null). Tela fora da tabela = sem mascote.
-var MASCOTE_HUB={
-  quiz:function(){var v=document.getElementById('quiz-home-view');return v&&!v.classList.contains('hidden')?document.getElementById('quiz-meta-cta'):null;},
-  cards:function(){return cardsModo==='hub'?document.querySelector('#cards-body>.hub-inicio'):null;},
-  resumos:function(){return resumosModo==='hub'?document.querySelector('#resumos-content>.hub-inicio'):null;},
-  // b258 (PG2): Meu progresso senta no card do "E agora?" (só com conteúdo: o card vazio é display:none via :empty e uma pose o
-  // faria aparecer em branco) ou, sem nenhuma resposta, no card do estado vazio.
-  // b260: com conteúdo ele chega EM CIMA, na borda do 1º card (o herói: anel de domínio + projeção); só desce ao "E agora?"
-  // (#pg-agora) quando o usuário rola até lá (_mascoteProgressoVigiar/Descer). _mascoteProgBaixo = já desceu nesta visita.
-  progresso:function(){
-    var v=document.getElementById('pg-vazio');if(v&&!v.classList.contains('hidden'))return v;
-    var a=document.getElementById('pg-agora');
-    if(_mascoteProgBaixo){if(a&&a.querySelector('.pg-agora-body'))return a;_mascoteProgBaixo=false;} // o corpo sumiu: volta ao herói e a flag não fica presa
-    var c=document.getElementById('pg-conteudo');
-    return c&&!c.classList.contains('hidden')?c.querySelector('.pg-hero-card'):null;
-  }
-};
+// b306 (design C): o Faisca pixel SAIU dos hubs de Quiz, Cards, Resumos e Progresso (cabecalhos e paineis ganharam arte com
+// personagem; dois mascotes na mesma tela). Ele segue na Home (#metas-card) e no fim de sessao/Cards. Sem ancora de hub.
 // Tour aberto, ou agendado (1º acesso: o tour abre ~600 ms depois do primeiro render da Home): mascote quieto e sem reacao do dia.
 // O agendamento e um PRAZO (ms epoch), nao um booleano: se o initApp lancar ou o setTimeout do tour nunca rodar, o prazo vence sozinho
 // em ~5 s e o mascote volta a reagir (um flag solto ficaria preso a sessao inteira).
 var _tutorialAgendadoAte=0,TUTORIAL_AGENDA_TETO_MS=5000;
 function _tourAberto(){var m=document.getElementById('modal-tutorial');return !!(m&&!m.classList.contains('hidden'));}
 function _tutorialBloqueiaMascote(){return Date.now()<_tutorialAgendadoAte||_tourAberto();}
-function _mascoteHubAncora(tela){
-  var f=MASCOTE_HUB[tela],sc=document.getElementById('screen-'+tela);
-  if(!f||!sc||!sc.classList.contains('active')||!mascoteLigado()||_tutorialBloqueiaMascote())return null;
-  return f();
-}
-function _mascoteHubOcultar(){
-  clearTimeout(_mascoteHubTm);clearTimeout(_mascoteHubCochiloTm);clearTimeout(_mascoteHubReacaoTm);_mascoteHubSeq++;_mascoteHubTela='';_mascoteHubPend='';
-  _mascoteProgressoParar();_mascoteProgBaixo=false;
-  if(_mascoteSeqP&&_mascoteSeqP===_mascoteHubP)_mascoteHomeCancelar(); // reação do Progresso no meio: larga a pose (fixed/.indo) antes de esconder
-  if(_mascoteHubP)_mascoteHubP.el.classList.remove('de-frente');
-  if(_mascoteHubP)_mascoteHubP.el.classList.add('hidden');
-}
-// Fecho do hub (fonte única): solta a pose da sequência e volta à borda. Devolve o aoFim para o _mascoteHomeSeq.
-function _mascoteHubFim(p,id,semReacao){
-  return function(){_mascoteHomeSoltar(p);p.el.classList.remove('de-frente');_mascoteHubBorda(p,id,semReacao);};
-}
-// b305: Quiz/Cards/Resumos ancoram no topo do botao da Sessao (nao e um card com borda para sentar: as pernas caiam sobre o botao e a pose boiava).
-// Nesses hubs ele fica DE PE, com os pes na borda de cima do bloco (--mascote-oy=0). Progresso segue sentado na borda do card do heroi.
-function _mascoteHubDePe(tela){return tela==='quiz'||tela==='cards'||tela==='resumos';}
-function _mascoteHubBorda(p,id,semReacao){
-  if(id!==_mascoteHubSeq)return;
-  var dp=_mascoteHubDePe(_mascoteHubTela);
-  p.base(dp?'parado':'borda');p.tocar(dp?'parado':'borda');
-  _mascoteHubCochiloTm=setTimeout(function(){var c=dp?'cochilar':'cochilar_borda';p.base(c);p.tocar(c);},MASCOTE_COCHILO_MS);
-  if(_mascoteHubTela==='progresso'&&!semReacao)_mascoteHubReacaoTm=setTimeout(function(){
-    var v=document.getElementById('pg-vazio');
-    if(v&&!v.classList.contains('hidden'))_mascoteProgressoReagir(p,id); // sem resposta nenhuma: o único card é o vazio, aponta o nivelamento
-    else _mascoteProgressoVigiar(p,id);                                    // com conteúdo: fica em cima até o "E agora?" entrar na tela
-  },MASCOTE_HUB_REACAO_MS);
-}
-function _mascoteHubEntrar(tela,id){
-  _mascoteHubPend='';
-  var a=_mascoteHubAncora(tela);if(!a)return;
-  if(!_mascoteHubP)_mascoteHubP=Mascote.criarPose(a,{sprite:MASCOTE_APP_FOLHA});
-  var p=_mascoteHubP;
-  if(p.el.parentNode!==a)a.appendChild(p.el);
-  _mascoteHubTela=tela;
-  p.el.classList.remove('hidden');
-  if(_mascoteReduzido()){var a0=_mascoteHubDePe(tela)?'parado':'borda';p.base(a0);p.tocar(a0);return;}
-  p.base('parado');
-  _mascoteHomeSeq(p,_mascoteEntradaPassos().concat(_mascoteHubDePe(tela)?[]:[['sentar_borda']]),_mascoteHubFim(p,id));
-}
-function _mascoteHubAgendar(tela){
-  if(!MASCOTE_HUB[tela]||typeof Mascote==='undefined'||_mascoteHubPend===tela||!_mascoteHubAncora(tela))return;
-  clearTimeout(_mascoteHubTm);
-  _mascoteHubPend=tela;
-  var id=++_mascoteHubSeq;
-  if(_mascoteReduzido())_mascoteHubEntrar(tela,id);
-  else _mascoteHubTm=setTimeout(function(){_mascoteHubEntrar(tela,id);},MASCOTE_HUB_MS);
-}
-// Fim do _navToInner (e setMascote/fecharTutorial): esconde a pose da tela anterior e agenda a entrada na nova (s omitido = tela ativa).
+// Fim do _navToInner (e setMascote/fecharTutorial): cada navTo e uma visita nova para o tonto; saiu da Home no meio da entrada/reacao: larga o fixed e volta ao assento.
 function mascoteTela(s){
   if(s==null){var ac=document.querySelector('.screen.active');s=ac?ac.id.replace('screen-',''):'';}
-  _tontoTelaFeito=false;_tontoPico=false; // b261: cada navTo é uma visita nova para o tonto
-  _mascoteHubOcultar();
-  if(s!=='inicio'&&_mascoteHomeP&&_mascoteSeqP===_mascoteHomeP){_mascoteHomeCancelar();_mascoteHomeBorda(_mascoteHomeP);} // b260: saiu da Home no meio da entrada/reação: larga o fixed e volta ao assento (a tela está escondida; sem pose órfã rodando)
-  _mascoteHubAgendar(s);
+  _tontoTelaFeito=false;_tontoPico=false;
+  if(s!=='inicio'&&_mascoteHomeP&&_mascoteSeqP===_mascoteHomeP){_mascoteHomeCancelar();_mascoteHomeBorda(_mascoteHomeP);}
 }
-// MP (ae): reduced-motion ligado NO MEIO de uma sequência (Home ou hub): sem rAF o aoFim não vem mais e _mascoteSeqAtiva
-// ficaria presa até navegar. Um listener só, para qualquer pose; só age com sequência em curso. saveData não emite evento:
-// segue lido a cada decisão (como já era).
+// MP (ae): reduced-motion ligado NO MEIO de uma sequência da Home: sem rAF o aoFim não vem mais e _mascoteSeqAtiva
+// ficaria presa até navegar. Só age com sequência em curso. saveData não emite evento: segue lido a cada decisão.
 function _mascoteReduzidoMudou(){
   if(!_mascoteSeqAtiva||!_mascoteSeqP||!_mascoteReduzido())return;
-  var p=_mascoteSeqP,hub=p===_mascoteHubP;
+  var p=_mascoteSeqP;
   _mascoteHomeCancelar();
   p.el.classList.remove('de-frente');
-  if(hub){clearTimeout(_mascoteHubCochiloTm);clearTimeout(_mascoteHubReacaoTm);_mascoteProgressoParar();var a1=_mascoteHubDePe(_mascoteHubTela)?'parado':'borda';p.base(a1);p.tocar(a1);} // igual à entrada do hub sob reduced-motion: quadro fixo
-  else _mascoteHomeBorda(p);
+  _mascoteHomeBorda(p);
 }
 try{var _mqMascote=matchMedia('(prefers-reduced-motion:reduce)');if(_mqMascote.addEventListener)_mqMascote.addEventListener('change',_mascoteReduzidoMudou);else if(_mqMascote.addListener)_mqMascote.addListener(_mascoteReduzidoMudou);}catch(e){}
-// A pose esta de fato visivel neste hub? (consultar ANTES do render do hub: o render apaga o .hub-inicio e a pose vai junto)
-function _mascoteHubViva(tela){var p=_mascoteHubP;return !!p&&_mascoteHubTela===tela&&p.el.isConnected&&!p.el.closest('.hidden');}
-// Fim do render do hub (renderQuizHub/_hubCards/_hubResumos): pose viva = re-ancora no .hub-inicio novo (re-render por listener
-// do RTDB nao pode derrubar nem reiniciar o mascote); sem pose viva (voltou do estudo, ou 1ª vez) = agenda a entrada.
-function mascoteHubRender(tela,viva){
-  if(viva){
-    var a=_mascoteHubAncora(tela);
-    if(a&&_mascoteHubP.el.parentNode!==a)a.appendChild(_mascoteHubP.el);
-    return;
-  }
-  _mascoteHubAgendar(tela);
-}
-
-// b258 (PG2) — Meu progresso. 1x por dia (chave propria 'progresso', por uid), ja sentado, o mascote levanta e aponta o botao do
-// "E agora?" (sem nenhuma resposta: "Fazer o nivelamento"). Reusa o gesto de apontar da Home (_mascoteApontar). Sem texto novo: o texto
-// ja esta no card. Aborta pela rolagem do .app-content (so enquanto anda, igual a Home). Reduced-motion nunca chega aqui (sem sequencia).
-function _mascoteBotaoProgresso(){
-  return document.querySelector('#pg-vazio:not(.hidden) .btn-primary')||document.querySelector('#pg-agora .btn-primary');
-}
-function _mascoteProgressoReagir(p,id){
-  var hoje=diaLocal();
-  if(id!==_mascoteHubSeq||_mascoteHubTela!=='progresso'||_mascoteReduzido()||document.hidden||_tutorialBloqueiaMascote()||!_mascoteDadosProntos()||_mascoteLer('progresso')===hoje)return;
-  if(_mascoteSeqAtiva)return; // b261: outra sequência em curso (ex.: o tonto) tem a vez; a marca do dia não é gasta e ele só aponta na próxima visita
-  if(!_mascoteBotaoProgresso()||!_mascoteHubViva('progresso'))return;
-  _mascoteGravar('progresso',hoje);
-  clearTimeout(_mascoteHubCochiloTm);
-  var s=_mascoteSentada(p)?[['levantar']]:[];
-  _mascoteHomeSeq(p,s.concat(_mascoteApontar(_mascoteBotaoProgresso,function(){return p.el.parentNode;}),[['sentar_borda']]));
-}
-// b260: com conteúdo, o mascote fica EM CIMA (borda do herói) e só DESCE ao "E agora?" quando ele aparece inteiro na tela (com o vão da pose
-// acima), fazendo lá o gesto de apontar do dia (1x/dia, marca 'progresso'). Apontar do dia já consumido = fica em cima e não vigia nada
-// (escolha mais simples: nada de descer sem apontar). Desce uma vez por visita; voltar a subir a página não o leva de volta.
-function _mascoteCardVisivel(el){
-  if(!el)return false;
-  var r=el.getBoundingClientRect(),hd=document.getElementById('app-header'),nv=document.getElementById('bottom-nav');
-  var topo=hd?hd.getBoundingClientRect().bottom:0,base=innerHeight;
-  if(nv){var nr=nv.getBoundingClientRect();if(nr.top>innerHeight/2)base=nr.top;}
-  return r.width>0&&r.height>0&&r.top-64>=topo&&r.top+96<=base;
-}
-function _mascoteProgressoParar(){
-  clearTimeout(_mascoteProgTm);cancelAnimationFrame(_mascoteProgRaf);_mascoteProgRaf=0;
-  document.removeEventListener('scroll',_mascoteProgressoRolou,true);
-}
-function _mascoteProgressoRolou(ev){
-  var t=ev&&ev.target;
-  if(t&&t!==document&&t!==document.body&&t!==document.scrollingElement&&!(t.classList&&t.classList.contains('app-content')))return; // carrossel/lista interna não conta; o scroller pode ser o .app-content, o body ou o documento
-  if(_mascoteProgRaf)return;
-  _mascoteProgRaf=requestAnimationFrame(function(){_mascoteProgRaf=0;_mascoteProgressoChecar();});
-}
-function _mascoteProgressoChecar(){
-  var p=_mascoteHubP,id=_mascoteProgId;
-  if(!p||id!==_mascoteHubSeq||_mascoteHubTela!=='progresso'||!_mascoteHubViva('progresso')){_mascoteProgressoParar();return;}
-  if(_mascoteSeqAtiva||document.hidden||_tutorialBloqueiaMascote()||!_mascoteDadosProntos())return; // ocupado, tour ou carga incompleta: tenta na próxima rolagem
-  if(!_mascoteCardVisivel(document.getElementById('pg-agora')))return;
-  _mascoteProgressoParar();
-  _mascoteProgressoDescer(p,id);
-}
-function _mascoteProgressoVigiar(p,id){
-  _mascoteProgressoParar();
-  if(id!==_mascoteHubSeq||_mascoteHubTela!=='progresso'||_mascoteReduzido()||_mascoteProgBaixo||_mascoteLer('progresso')===diaLocal())return;
-  _mascoteProgId=id;
-  document.addEventListener('scroll',_mascoteProgressoRolou,true);
-  _mascoteProgTm=setTimeout(_mascoteProgressoChecar,0); // o "E agora?" já pode estar na tela (PC, tela alta): desce já
-}
-function _mascoteProgressoDescer(p,id){
-  var hoje=diaLocal(),ag=document.getElementById('pg-agora');
-  if(id!==_mascoteHubSeq||_mascoteHubTela!=='progresso'||_mascoteReduzido()||!ag||!_mascoteDadosProntos()||_mascoteLer('progresso')===hoje)return;
-  if(!_mascoteBotaoProgresso()||!_mascoteHubViva('progresso'))return;
-  _mascoteGravar('progresso',hoje);
-  clearTimeout(_mascoteHubCochiloTm);
-  // Pose em cima FORA da tela (a página rolou até o "E agora?"): não dá para vê-lo descer, e fora da tela o motor nem anima (o aoFim
-  // não vem). Então muda de card já e ENTRA andando pela borda no assento novo, igual à entrada da tela. À vista (PC), desce correndo.
-  var pr0=p.el.getBoundingClientRect(),hd0=document.getElementById('app-header'),topo0=hd0?hd0.getBoundingClientRect().bottom:0;
-  if(!(pr0.bottom>topo0&&pr0.top<innerHeight)){
-    _mascoteProgBaixo=true;
-    if(p.el.parentNode!==ag)ag.appendChild(p.el);
-    _mascoteHomeSoltar(p);
-    _mascoteHomeSeq(p,_mascoteEntradaPassos().concat(_mascoteApontar(_mascoteBotaoProgresso,function(){return p.el.parentNode;}),[['sentar_borda']]),
-      _mascoteHubFim(p,id,true));
-    return;
-  }
-  var s=_mascoteSentada(p)?[['levantar']]:[],start=null;
-  function alvo(){var r=ag.getBoundingClientRect();return {x:r.right-14-64,y:r.top+1-64};} // de pé na borda de cima do card, canto direito (o mesmo assento)
-  s.push(['correr',1,function(p){ // desce andando pela tela (fixed) até o assento do "E agora?"; sem aborto por rolagem: o destino é lido ao vivo
-    p.tocar('parado');
-    var pr=p.el.getBoundingClientRect(),a=alvo(),st=p.el.style;
-    if(!(pr.width>0))return false;
-    start={x:pr.left,y:pr.top};
-    p.el.classList.toggle('de-frente',a.x-pr.left>4);
-    st.position='fixed';st.left=pr.left+'px';st.top=pr.top+'px';st.right='auto';st.bottom='auto';st.margin='0';
-    p.el.classList.add('indo');
-    return _mascoteMover(p,function(){return start;},alvo,MASCOTE_IR_PX_S,MASCOTE_ENTRADA_TETO_MS);
-  }]);
-  s.push(['parado',1,function(p){ // chegou: o card novo é o assento; solta o fixed no mesmo ponto
-    _mascoteProgBaixo=true;
-    if(p.el.parentNode!==ag)ag.appendChild(p.el);
-    _mascoteHomeSoltar(p);p.el.classList.remove('de-frente');
-  }]);
-  _mascoteHomeSeq(p,s.concat(_mascoteApontar(_mascoteBotaoProgresso,function(){return p.el.parentNode;}),[['sentar_borda']]),
-    _mascoteHubFim(p,id,true));
-}
-// Fim do renderDominio (os dois ramos). `viva` foi lida ANTES do render: o renderAgora reescreve o #pg-agora e leva a pose junto.
-function mascoteProgressoRender(viva){
-  if(!_mascoteHubAncora('progresso')){if(viva)_mascoteHubOcultar();return;}
-  mascoteHubRender('progresso',viva);
-}
 
 // B4: fim dos flashcards (_estudoCards, única chamada de fimInlineHTML dos Cards). Meta de cards do dia
 // batida (flashcards avaliados hoje >= dose('cards'), a mesma regra do diaCompleto) -> comemora; senão continência
@@ -10407,7 +10274,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.445';
+const APP_VERSAO='v1.446';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10719,7 +10586,7 @@ function animateScreenEntrance(sc){
   // pega esses itens ocultos também, e o índice do stagger (i*55ms) infla até a
   // 2ª/3ª área começar a aparecer só segundos depois — different por área conforme
   // o acervo, sem padrão. Só o cabeçalho da área (visível) deve entrar na conta.
-  const items=[...sc.querySelectorAll('.area-row,.quick-btn,.sim-card,.resumo-list-item,.padrao-card,.user-head,.obj-card,.adapt-btn,.diag-card:not(.hidden),.metas-card,#foco-bloco,.ver-progresso,.btn-intercalado,.sim-hist-item')]
+  const items=[...sc.querySelectorAll('.area-row,.quick-btn,.sim-card,.resumo-list-item,.padrao-card,.user-head,.obj-card,.adapt-btn,.diag-card:not(.hidden),.metas-card,#foco-bloco,.ver-progresso,.sim-hist-item')]
     .filter(el=>!el.closest('.pg-area-topicos'));
   items.forEach((el,i)=>{
     el.style.opacity='0';
@@ -10893,6 +10760,7 @@ function renderDashboard(){
   // Placar da tela "Meu progresso" (S64): acurácia geral + contadores + delta honesto.
   {const el=document.getElementById('kpi-respondidas');if(el)el.textContent=total;}
   {const el=document.getElementById('kpi-acuracia');if(el)el.textContent=total>0?pct+'%':'—';}
+  {const el=document.getElementById('kpi-acuracia-n');if(el)el.textContent=total>0?(userStats.correct||0).toLocaleString('pt-BR')+' de '+total.toLocaleString('pt-BR')+' certas':'';}   // b306: contagem embaixo do %, mesma fonte (correct/total do pct)
   {const el=document.getElementById('kpi-acuracia-delta');if(el){const dd=deltaAcuraciaGeral();
     if(dd===null||dd===0){el.textContent='';el.className='pg-kpi-delta';}
     else{el.textContent=(dd>0?'▲':'▼')+Math.abs(dd)+'pp';el.className='pg-kpi-delta '+(dd>0?'up':'down');}}}
@@ -11703,29 +11571,58 @@ function itemFolhaHTML({titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topic
   return `<div${id?` id="${id}"`:''} class="resumo-list-item${extraClass?' '+extraClass:''}" role="button" tabindex="0" onclick="${onclick}">
         <div style="flex:1${minw0?';min-width:0':''}"><div style="font-size:13px;font-weight:700">${titulo}${topico?atuSeloHTML(topico):''}</div><div class="resumo-list-vence${subTom?' resumo-list-vence--'+subTom:''}">${sub}</div></div>
         ${tagHTML||''}
-        ${fn?`<span class="item-fn" aria-hidden="true">${fnIcone(fn)}</span>`:(seta?'<div style="color:var(--text3);font-size:18px">→</div>':'')}
+        ${fn?`<span class="item-fn" aria-hidden="true">${fnIcone(fn)}</span>`:(seta?'<div class="item-seta">→</div>':'')}
       </div>`;
 }
-// b302 V3: UMA linha de area e UMA linha de topico para os 4 hubs (Quiz, Cards, Resumos, Aulas). Cor de area so como marcador (--ar na borda); dominio = rampa --dom (terrMiniHTML / celula da faixa).
+// b306 design C: card escuro da marca com arte por area. Ponto focal do rosto por area (fracao da imagem), ver CSS .arte-c.
+const AREA_FOCO={AT1:[.27,.15],AT2:[.255,.15],AT3:[.27,.19],AT4:[.235,.24],AT5:[.33,.22]};
+// Texto do botao "Praticar toda a area" no tema claro (contraste >=4,5:1 sobre --atN): branco so onde passa, senao navy. No escuro o CSS forca navy.
+const AREA_ON_CLARO={AT1:'#fff',AT2:'#101B3D',AT3:'#101B3D',AT4:'#101B3D',AT5:'#fff'};
+// <picture> AVIF/WebP da arte; onerror esconde so a imagem (card segue navy). Fora do SHELL do sw.js.
+function arteHTML(nome,foco,lazy){
+  const u='assets/arte/'+nome;
+  return `<picture><source type="image/avif" srcset="${u}-672.avif 672w, ${u}-1344.avif 1344w" sizes="440px"><source type="image/webp" srcset="${u}-672.webp 672w, ${u}-1344.webp 1344w" sizes="440px"><img src="${u}-672.webp" width="672" height="378" alt="" ${lazy===false?'':'loading="lazy" '}decoding="async" style="--fx:${foco[0]};--fy:${foco[1]}" onerror="this.style.display='none'"></picture>`;
+}
+// Fileira de segmentos: 1 por topico da area, firmes acesos (mesma regra de terrFirmesTxt). Decorativa: o numero ja esta no texto.
+function terrSegHTML(area,perfil,tag){
+  tag=tag||'div';   // 'span' quando o pai e <button>/<span> (HTML valido: so conteudo de fraseado)
+  const d=(perfil||[]).filter(x=>x.area===area);
+  if(!d.length)return '';
+  const f=d.filter(x=>x.pL>=PAT_FIRME).length;
+  return '<'+tag+' class="ac-seg" aria-hidden="true">'+d.map((_,i)=>'<i'+(i<f?' class="on"':'')+'></i>').join('')+'</'+tag+'>';
+}
+// b302 V3 / b306: UMA linha de area e UMA linha de topico para os 4 hubs (Quiz, Cards, Resumos, Aulas). Dominio = rampa --dom (terrMiniHTML / celula da faixa).
 // `meta`, `sub` e `corpo` chegam JA sanitizados/montados pelo chamador. off=true: area sem conteudo, visivel e inerte.
 function linhaAreaHTML({a,meta,perfil,corpo,off}){
   const aInfo=AI[a]||{};
-  const doArea=(perfil||[]).filter(x=>x.area===a);
   const firmes=terrFirmesTxt(a,perfil)?` · ${terrFirmesTxt(a,perfil)}`:'';
-  const cab=`<div class="area-row-info">
-          <div class="area-row-name">${sanitize(a)} · ${sanitize(aInfo.nome||'')}</div>
+  const ak=/^AT[1-5]$/.test(a)?a:'';
+  const acd=ak?`var(--${ak.toLowerCase()}-dk)`:'var(--text3)';
+  const arte=ak?`<span class="arte-c" aria-hidden="true">${arteHTML('capa_'+ak.toLowerCase(),AREA_FOCO[ak])}</span>`:'';
+  const cab=`<span class="ac-bar"></span>${arte}<div class="area-row-info">
+          <div class="ac-k">${sanitize(a)}</div>
+          <div class="area-row-name">${sanitize(aInfo.nome||'')}</div>
           <div class="area-row-meta">${meta}${off?'':firmes}</div>
+          ${off?'':terrSegHTML(a,perfil)}
         </div>`;
-  const est=`--ar:${aInfo.color||'var(--text3)'}`;
-  if(off)return `<div class="pg-area-row quiz-area-row area-off" data-area="${sanitize(a)}" style="${est}"><div class="area-row area-row--hub" aria-disabled="true">${cab}</div></div>`;
+  const est=`--ar:${aInfo.color||'var(--text3)'};--acd:${acd};--ar-on:${AREA_ON_CLARO[ak]||'#fff'}`;
+  if(off)return `<div class="pg-area-row quiz-area-row area-off" data-area="${sanitize(a)}" style="${est}"><div class="area-row area-row--hub area-c" aria-disabled="true">${cab}</div></div>`;
   return `<div class="pg-area-row quiz-area-row" data-area="${sanitize(a)}" style="${est}">
-      <div class="area-row area-row--hub" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
+      <div class="area-row area-row--hub area-c" onclick="toggleAreaTopicos(this)" role="button" tabindex="0" aria-expanded="false">
         ${cab}
         <svg class="pg-area-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
       </div>
       <div class="pg-area-topicos">${corpo}</div>
     </div>`;
 }
+// b306: arte dos cabecalhos de tela (.tela-header--arte, data-arte/fx/fy). Mesma geometria dos cards (.arte-c). Sem arte (onerror) fica navy puro.
+function montarArtesCabecalho(){
+  document.querySelectorAll('.tela-header--arte[data-arte],.pg-hero-main[data-arte]').forEach(h=>{
+    if(h.querySelector('.arte-c'))return;
+    h.insertAdjacentHTML('afterbegin',`<span class="arte-c" aria-hidden="true">${arteHTML(h.dataset.arte,[+h.dataset.fx,+h.dataset.fy])}</span>`);
+  });
+}
+montarArtesCabecalho();
 // opts: t, sub (HTML), subTom ('pend'), perfilMapa, attrs (role/tabindex/onclick/aria-expanded), classe, fim (HTML do botao 40px; vazio = linha inerte)
 function linhaTopicoHTML({t,sub,subTom,perfilMapa,attrs,classe,fim,off,id}){
   const f=terrFaixa(perfilMapa&&perfilMapa[t]);
@@ -11800,7 +11697,6 @@ function _ctaSessaoDoDia(classeBtn){
     : `<div class="hub-ok">✓ Sessão do dia concluída</div><button class="btn-weak" style="width:100%" onclick="abrirIntro('meta',1)">Responder mais assim mesmo</button>`;
 }
 function renderQuizHub(){
-  const mh=_mascoteHubViva('quiz');
   sincronizarDiagCard();   // FEAT-01 · b173: card de nivelamento, agora morador desta tela
   const cta=document.getElementById('quiz-meta-cta');
   if(!cta)return;
@@ -11812,7 +11708,6 @@ function renderQuizHub(){
        <div class="hub-hint">${restam} ${restam===1?'item restante':'itens restantes'}.</div>
        <div style="margin-top:10px">${_ctaSessaoDoDia('btn-weak')}</div>`;
     _setHubModosAberto(false);
-    mascoteHubRender('quiz',mh);
     return;
   }
   cta.innerHTML = _ctaSessaoDoDia('btn-primary');
@@ -11821,7 +11716,6 @@ function renderQuizHub(){
   // render, de propósito — sem persistir escolha manual (upgrade, se pedido: flag em
   // memória, nunca em RTDB, §2 do CLAUDE.md).
   _setHubModosAberto(treinoFeitoHoje());
-  mascoteHubRender('quiz',mh);
 }
 function _setHubModosAberto(aberto){
   const row=document.getElementById('hub-modos');
@@ -12527,7 +12421,6 @@ function renderCards(){
 }
 // Hub: tela de entrada (meta do dia + índice). Não joga o usuário direto no conteúdo.
 function _hubCards(){
-  const mh=_mascoteHubViva('cards');
   updateBadges();
   const hj=entradaHojeLer();   // MOT-11c
   const acervo=cardsPendentes(null).todos.length;
@@ -12541,7 +12434,6 @@ function _hubCards(){
        <div class="hub-hint">${resta>0?resta+' card'+(resta!==1?'s':'')+' hoje':'Estudo avulso abaixo'}<button type="button" class="ajuda-btn" aria-label="Como estudar cards" onclick="abrirAjuda('cards',event)">?</button></div>`
     : `<div class="hub-ok">✓ Sessão do dia concluída</div>${acervo>0?`<button class="btn-weak" style="width:100%" onclick="iniciarMetaCards()">Revisar mais assim mesmo</button>`:`<div class="hub-hint">Tudo revisado. Fixe com questões na Sessão do dia.</div>`}`;
   body.innerHTML=`<div class="hub-inicio" role="status">${cta}</div>`+renderCardLista();
-  mascoteHubRender('cards',mh);
 }
 function iniciarMetaCards(){cardsModo='estudo';cardsUnico=false;cardsFiltroTopico=null;cardsFiltroSt=null;_estudoCards();irAoTopoDoConteudo();}
 function voltarHubCards(){cardsModo='hub';cardsUnico=false;renderCards();irAoTopoDoConteudo();}
@@ -13057,7 +12949,6 @@ function renderResumos(){
 // resumir/reler tem utilidade baixa). Continua acessível como consulta; a CTA daqui vira
 // prática secundária ("ler pendentes"), nunca o botão primário de estilo meta/quota.
 function _hubResumos(){
-  const mh=_mascoteHubViva('resumos');
   updateBadges();
   const acervo=resumosPendentes().length;
   const fila=resumosDose();
@@ -13069,7 +12960,6 @@ function _hubResumos(){
         ? `<div class="hub-ok">✓ Resumos em dia</div><button class="btn-weak" style="width:100%" onclick="iniciarMetaResumos()">Ler mais assim mesmo</button>`
         : `<div class="hub-ok">✓ Resumos em dia</div><div class="hub-hint">Próximas revisões já agendadas. Fixe com questões na Sessão do dia.</div>`);
   content.innerHTML=`<div class="hub-inicio" role="status">${cta}</div>`+renderResumoLista();
-  mascoteHubRender('resumos',mh);
 }
 function iniciarMetaResumos(){resumosModo='estudo';resumosUnico=false;_estudoResumos();irAoTopoDoConteudo();}
 function voltarHubResumos(){_resumoSeq=null;resumosModo='hub';resumosUnico=false;renderResumos();irAoTopoDoConteudo();}
@@ -13407,7 +13297,9 @@ function aulasDados(){return (typeof AULAS!=='undefined'&&AULAS)?AULAS:{};}
 // lixo/typo no bloco publicado) e pelo menos um formato (áudio, infográfico ou mapa).
 function aulasTopicos(){const a=aulasDados();return Object.keys(a).filter(t=>TOPICOS[t]&&(a[t].audio||a[t].mapa||a[t].info));}
 function renderAulas(){
-  if(aulasModo==='detalhe'&&aulaAtual&&aulasDados()[aulaAtual])_detalheAula(aulaAtual);
+  const det=aulasModo==='detalhe'&&aulaAtual&&!!aulasDados()[aulaAtual];
+  const sc=document.getElementById('screen-aulas');if(sc)sc.classList.toggle('aula-aberta',det);   // b306: com a aula aberta so o cabecalho do topico aparece; o "Aulas" com arte e do hub
+  if(det)_detalheAula(aulaAtual);
   else _hubAulas();
 }
 function _hubAulas(){
@@ -13480,7 +13372,7 @@ function _detalheAula(t){
     ${trAula?`<div class="rede-topico"><div class="aula-k3-aviso">${_textosAulaPendente(trAula).aviso}</div><button type="button" class="${item.audio?'btn-weak btn-neutral':'btn-primary'}" onclick="seguirTreinoAposAula()">${_textosAulaPendente(trAula).btn}</button></div>`:''}
     ${ajudaBtnLinha(item.audio?'aulas-audio':'aulas-visual','Sobre esta aula')}
     ${/^AT[1-5]$/.test(area||'')?`<picture class="aula-capa-arte"><source type="image/avif" srcset="assets/arte/capa_${area.toLowerCase()}-672.avif 672w, assets/arte/capa_${area.toLowerCase()}-1344.avif 1344w" sizes="(min-width:768px) 640px, 100vw"><source type="image/webp" srcset="assets/arte/capa_${area.toLowerCase()}-672.webp 672w, assets/arte/capa_${area.toLowerCase()}-1344.webp 1344w" sizes="(min-width:768px) 640px, 100vw"><img src="assets/arte/capa_${area.toLowerCase()}-672.webp" width="672" height="378" alt="" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></picture>`:''}
-    <div class="tela-header">
+    <div class="tela-header tela-header--arte sem-arte">
       <h2 class="tela-h-title">${sanitize(nomeTopico(t))}</h2>
       <div class="tela-h-sub">${area?sanitize(area+' · '+(aInfo.nome||'')):''}</div>
     </div>`;
@@ -16150,7 +16042,6 @@ function respondeuNaSemanaAtual(k){
   return h.some(x=>x.s===s&&x.areas&&x.areas[k]);
 }
 function renderDominio(){
-  const mascViva=_mascoteHubViva('progresso'); // antes de alternar o vazio e de o renderAgora reescrever o card
   // F2a — estado vazio: sem NENHUMA resposta ainda (calcProntidao()===null) não é
   // "domínio 0%", é "nada pra medir". Antes disso a tela mostrava cinco barras cinzas.
   const prontoNulo=calcProntidao()===null;
@@ -16161,7 +16052,6 @@ function renderDominio(){
   if(prontoNulo){
     const qEl=document.getElementById('pg-vazio-qtd');
     if(qEl)qEl.textContent=Object.keys(allQuestoes).length+' questões · '+Object.keys(allFlashcards).length+' flashcards · '+RESUMOS_BANCO.length+' resumos esperando';
-    mascoteProgressoRender(mascViva);
     return;
   }
   const dom=calcDominio(); // sobrevive pela cobertura e pelo "por quê" (quiz/cards/resumos) — não pelo campo dominio
@@ -16175,56 +16065,32 @@ function renderDominio(){
   let _cobV=0,_cobT=0;Object.values(dom).forEach(d=>{_cobV+=(d.cobVistos||0);_cobT+=(d.cobTotal||0);});
   const cobGeral=_cobT>0?Math.round(_cobV/_cobT*100):null;
   {const el=document.getElementById('kpi-cobertura');if(el)el.textContent=cobGeral===null?'—':cobGeral+'%';}
-  // F2a: herói virou anel — número, faixa nomeada e cor vêm da mesma escala DOM_ESCALA da
-  // barra de área (domFaixa/domCor). O CSS de .ring-fg já faz a transição suave sozinho.
-  // PM1/M5 (B1): no PRIMEIRO render da sessão, número e anel partem do valor da ÚLTIMA
-  // vez (localStorage POR UID, mesmo padrão de chaveEspelho() — aparelho compartilhado
-  // ou troca de conta não vaza o domínio de outra pessoa; só apresentação, nunca grava
-  // no RTDB nem mexe no cálculo do BKT). Sem valor guardado (1º acesso/outro
-  // aparelho/deslogado), cai no comportamento de sempre (animateCount/CSS partem de
-  // 0). Renders seguintes na mesma sessão já usam data-cv do próprio animateCount,
-  // este bloco não repete.
+  {const el=document.getElementById('kpi-cobertura-n');if(el)el.textContent=_cobT>0?_cobV.toLocaleString('pt-BR')+' de '+_cobT.toLocaleString('pt-BR')+' vistos':'';}   // b306: contagem embaixo do %, mesma fonte (_cobV/_cobT)
+  // b306 design C: o anel virou "N" grande + fileira de segmentos (1 por topico, firmes acesos). Mesma fonte do numero (perfil, PAT_FIRME).
+  // O anel e o valor guardado por aparelho (ctsp_dom_geral_) sairam junto: eram so apresentacao da animacao do arco.
   {
     const numEl=document.getElementById('dominio-geral-num');
     const faixaEl=document.getElementById('dominio-geral-faixa');
-    const ringEl=document.getElementById('pg-hero-ring-fg');
-    const circ=314.16; // 2·π·50 — mesmo raio do .ring-svg de 120px usado no app (sim-result-ring)
+    const segEl=document.getElementById('pg-hero-seg');
+    const lb=document.getElementById('dominio-geral-lbl');
     if(geral===null){
-      if(numEl){numEl.textContent='ainda medindo';numEl.removeAttribute('data-cv');numEl.style.color='';}
-      {const lb=document.getElementById('dominio-geral-lbl');if(lb)lb.textContent='de domínio geral';}
+      if(numEl){numEl.textContent='ainda medindo';numEl.removeAttribute('data-cv');}
+      if(lb)lb.textContent='';
       if(faixaEl)faixaEl.textContent='';
-      if(ringEl){ringEl.style.stroke='var(--text3)';ringEl.style.strokeDashoffset=String(circ);}
+      if(segEl)segEl.innerHTML='';
     }else{
       const fx=domFaixa(geral);
-      const _pf=perfil.filter(x=>AI[x.area]),_nf=_pf.filter(x=>x.pL>=PAT_FIRME).length,fr=_pf.length?Math.round(_nf/_pf.length*100):0;   // b302 V8: arco = firmes/total, mesma fonte do número
-      const primeiroRenderDaSessao=numEl&&!numEl.hasAttribute('data-cv');
-      let domAnterior=null;
-      if(primeiroRenderDaSessao){
-        try{const v=localStorage.getItem('ctsp_dom_geral_'+(currentUser?currentUser.uid:'anon'));if(v!==null&&!isNaN(+v))domAnterior=+v;}catch(e){}
-      }
-      if(numEl){   // b302 V8 (GALA-PCT-JOAO): "N de Y firmes" no lugar de "N%"; o arco segue o domínio geral
-        numEl.style.color=fx.cor;numEl.removeAttribute('data-cv');numEl.textContent=_nf;
-        const lb=document.getElementById('dominio-geral-lbl');if(lb)lb.textContent='de '+_pf.length+' tópicos firmes';
-      }
+      const _pf=perfil.filter(x=>AI[x.area]),_nf=_pf.filter(x=>x.pL>=PAT_FIRME).length;   // b302 V8: "N de Y firmes", mesma fonte da area (terrFirmesTxt)
+      if(numEl){numEl.removeAttribute('data-cv');numEl.textContent=_nf;}
+      if(lb)lb.textContent='de '+_pf.length+' tópicos firmes';
       if(faixaEl)faixaEl.textContent=fx.rot;
-      if(ringEl){
-        ringEl.style.stroke=fx.cor;
-        if(domAnterior!==null){
-          ringEl.style.transition='none';
-          ringEl.style.strokeDashoffset=String(circ*(1-domAnterior/100));
-          void ringEl.offsetWidth; // força reflow — sem isto o browser funde os dois sets e não anima
-          ringEl.style.transition='';
-        }
-        ringEl.style.strokeDashoffset=String(circ*(1-fr/100));
-      }
-      try{localStorage.setItem('ctsp_dom_geral_'+(currentUser?currentUser.uid:'anon'),String(fr));}catch(e){}
+      if(segEl)segEl.innerHTML=_pf.map((_,i)=>'<i'+(i<_nf?' class="on"':'')+'></i>').join('');
     }
   }
   renderPlacarAcoes(); // antes dos outros: se um deles lançar, as ações não ficam velhas
   renderVereditos();
   renderAgora();
   renderEvolucaoGeral();
-  mascoteProgressoRender(mascViva);
 }
 
 // PG1 (b258): cada número do placar de "Meu progresso" aponta UMA ação de estudo (feed forward,
@@ -16324,17 +16190,16 @@ function renderVereditos(){
     const nResp=respostasAreaBKT(k,perfil);
     const temEv=nResp>=MIN_RESP_CONF;
     const sel=pgAreaSel===k;
-    const domPct=temEv?Math.round(dominioAreaBKT(k,perfil)*100):null;
-    const domCorV=domPct!==null?domCor(domPct):'var(--text3)';
     const vtxt=(vereditos[k]||[]).join(' · ');
-    return '<button type="button" class="pg-veredito-row'+(sel?' sel':'')+'" id="pg-tab-'+k+'" role="tab" aria-selected="'+sel+'" aria-controls="pg-area-detalhe" data-area="'+k+'" onclick="selecionarAreaPg(\''+k+'\')">'
-      +'<span class="pg-veredito-ic" style="color:'+a.txt+'">'+a.icon+'</span>'
-      +'<span class="pg-veredito-main">'
-        +'<span class="pg-veredito-nome">'+k+'</span>'
-        +(temEv
-          ?('<span class="pg-veredito-dom" style="color:'+domCorV+'">'+terrFirmesTxt(k,perfil)+'</span>')
-          :('<span class="pg-veredito-dom pg-veredito-dom-vazio">estimativa inicial ('+nResp+'/'+MIN_RESP_CONF+')</span>'))
-        +(vtxt?('<span class="pg-veredito-txt">'+sanitize(vtxt)+'</span>'):'')
+    const ak=/^AT[1-5]$/.test(k)?k:'';
+    return '<button type="button" class="pg-veredito-row area-c'+(sel?' sel':'')+'" id="pg-tab-'+k+'" role="tab" aria-selected="'+sel+'" aria-controls="pg-area-detalhe" data-area="'+k+'" style="--acd:var(--'+k.toLowerCase()+'-dk)" onclick="selecionarAreaPg(\''+k+'\')">'
+      +'<span class="ac-bar"></span>'
+      +(ak?'<span class="arte-c" aria-hidden="true">'+arteHTML('capa_'+k.toLowerCase(),AREA_FOCO[k])+'</span>':'')
+      +'<span class="area-row-info">'
+        +'<span class="ac-k">'+k+'</span>'
+        +'<span class="area-row-name">'+sanitize(a.nome)+'</span>'
+        +'<span class="area-row-meta">'+(temEv?terrFirmesTxt(k,perfil):'estimativa inicial ('+nResp+'/'+MIN_RESP_CONF+')')+(vtxt?' · '+sanitize(vtxt):'')+'</span>'
+        +(temEv?terrSegHTML(k,perfil,'span'):'')
       +'</span>'
     +'</button>';
   }).join('');
@@ -16710,7 +16575,7 @@ const TOUR_PASSOS=[
   {tela:'quiz',sel:'#diag-card',quando:diagCardAtivo,titulo:'Comece por aqui',
    texto:'Antes de tudo, faça o simulado de nivelamento: 15 questões pelas 5 áreas. É com ele que o app descobre seu nível e passa a montar as filas de estudo em cima do que VOCÊ erra, não de um plano genérico. Leva poucos minutos e só se faz uma vez.'},
   // b179 (P12): os dois passos abaixo apontavam para dentro do acordeão "Outros modos de
-  // treino" (.quick-grid e .btn-intercalado), que agora nasce FECHADO na maior parte dos
+  // treino" (.quick-grid, com Intercalado como 3o botao desde o b306), que agora nasce FECHADO na maior parte dos
   // casos — alvo com rect 0x0 é descartado em silêncio (_tourAlvos). Fundidos num só,
   // apontando pro cabeçalho do acordeão, que está sempre visível.
   {tela:'quiz',sel:'#hub-modos .area-row',titulo:'Outros modos de treino',
@@ -16982,8 +16847,8 @@ function iniciarTutorial(){
   // #metas-card (A1 Parte 2 do b155), que morreu junto com a saída do #diag-card do
   // painel. _navToInner('inicio') logo acima já renderiza o painel.
   const m=document.getElementById('modal-tutorial');if(m)m.classList.remove('hidden');
-  // b259: mascote da Home e do hub saem de cena (hidden, nunca display no card); fecharTutorial devolve as duas
-  _mascoteHomeCancelar();if(_mascoteHomeP)_mascoteHomeP.el.classList.add('hidden');_mascoteHubOcultar();
+  // b259: mascote da Home sai de cena (hidden, nunca display no card); fecharTutorial devolve
+  _mascoteHomeCancelar();if(_mascoteHomeP)_mascoteHomeP.el.classList.add('hidden');
   // b123: o banner precisa EXISTIR e ser mensurável antes do filtro, senão o passo
   // "Instalar e ser avisado" nem entra na lista — avaliarConviteInstalar() já garante
   // display:'' nas plataformas elegíveis. simplify: o class-add manual de tour-ativo/
@@ -17020,7 +16885,7 @@ function fecharTutorial(e){
   try{localStorage.setItem('tutorialVisto','1');}catch(_){}
   const _tf=typeof _focoDevolvivel==='function'?_focoDevolvivel(_tourFocoAnterior):_tourFocoAnterior;if(_tf&&_tf.focus){try{_tf.focus();}catch(_){}}
   _tourFocoAnterior=null;
-  mascoteHome(false);mascoteTela();                // b257: com o tour fechado, a reacao do dia (Home) e a pose do hub voltam
+  mascoteHome(false);mascoteTela();                // b257: com o tour fechado, a reacao do dia (Home) volta
 }
 
 // Gatilho automatico do 1o acesso. Chamada de DOIS pontos de entrada distintos --
