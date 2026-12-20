@@ -1514,6 +1514,15 @@ body.apl-trava{overflow:hidden;}
 #screen-aulas.aula-aberta>.resumos-screen>.tela-header--arte{display:none;}
 .tela-header--arte>.tela-h-title,.tela-header--arte>.tela-h-sub{position:relative;}
 .tela-header--arte .tela-h-sub{color:var(--w-82);}
+/* b308 design C: cabecalho de ABA (Quiz, Flashcards, Simulado, Resumos, Aulas). Encostado nas bordas (margem negativa = padding do container, --tp), sem canto arredondado, mais alto, titulo e arte maiores: nao parece mais um card de area. Fonte unica: classe nova, nunca por call site. */
+.tela-header--aba{--tp:16px;--aw:336px;--iw:598px;--ih:336px;--px:231px;--py:56px;--txt-r:150px;margin:calc(-1*var(--tp)) calc(-1*var(--tp)) 16px;border-radius:0;min-height:176px;padding:24px 18px 24px 20px;padding-right:var(--txt-r);}
+.tela-header--aba .tela-h-title{font-size:34px;line-height:1;}
+.tela-header--aba .tela-h-sub{font-size:14px;margin-top:6px;}
+@media (min-width:768px){
+  .tela-header--aba{--aw:408px;--iw:726px;--ih:408px;--px:280px;--py:68px;--txt-r:190px;min-height:220px;padding:30px 28px 30px 30px;padding-right:var(--txt-r);}
+  .tela-header--aba .tela-h-title{font-size:44px;}
+  .tela-header--aba .tela-h-sub{font-size:15px;}
+}
 /* b306: escopo escuro (tokens do tema escuro valendo SO dentro do painel): o conteudo reaproveitado (regua de projecao, status, info-btn, acao do KPI) lê --text/--brass/--dom sem saber que o painel e navy nos dois temas. */
 .painel-c{--text:#EDEFF6;--text2:#B3BAD0;--text3:#9AA3BD;--border:#243052;--line-soft:var(--w-14);--surface:#111933;--paper-2:#090E1F;--brass:#E2B45C;--brass-txt:#EBC67C;--on-brass:#0E1838;--ember-text:#F0883C;--green:var(--green-fixo);--red:#F05B43;--dom-1:#3A3322;--dom-1-anel:#8F7A45;--dom-2:#7C6431;--dom-3:#C99D48;--dom-4:#F4D78F;--dom-nv:#5C6585;--dom-ti-1:#EDEFF6;--dom-ti-2:#FFFFFF;--dom-ti-3:#090E1F;--dom-ti-4:#090E1F;--dom-ti-nv:#B3BAD0;background:var(--cbg);color:var(--text);border:none;box-shadow:inset 0 0 0 1px var(--cring);}
 .pg-kpi.painel-c{border-radius:18px;padding:13px 14px;}
@@ -2317,7 +2326,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
      (padding:16px;background:transparent) de .resumos-screen/.padroes-screen acima, mas nunca
      ganhou a largura de leitura — o Histórico ficava esticado até a borda do .screen (1040px),
      com "data · questões" na esquerda e o "score %" perdido lá longe na direita. */
-  #screen-simulado .sim-home{max-width:720px;margin-inline:auto;}
+  #screen-simulado .sim-home>*:not(.tela-header--aba){max-width:720px;margin-inline:auto;}   /* b308: o cabecalho de aba fica na largura total, igual as outras abas; o conteudo segue em 720 */
   /* FASE 5 (modais) — no desktop, diálogo centrado em vez de bottom-sheet */
   .modal-overlay,.rep-overlay{align-items:center;}
   .modal-box{border-radius:24px;max-width:460px;}
@@ -3668,7 +3677,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="screen" id="screen-quiz">
       <div id="quiz-home-view">
         <div class="quiz-home">
-          <div class="tela-header tela-header--arte" data-arte="cab_quiz" data-fx="0.72" data-fy="0.17">
+          <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_quiz" data-fx="0.72" data-fy="0.17">
             <h2 class="tela-h-title">Quiz</h2>
             <div class="tela-h-sub">Escolha uma área ou modo especial</div>
           </div>
@@ -3777,8 +3786,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 
     <!-- CARDS -->
     <div class="screen" id="screen-cards">
-      <div style="padding:14px 14px 0">
-        <div class="tela-header tela-header--arte" data-arte="cab_cards" data-fx="0.74" data-fy="0.22" style="margin-bottom:0">
+      <div>
+        <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_cards" data-fx="0.74" data-fy="0.22" style="--tp:0px;margin-bottom:0">
           <h2 class="tela-h-title">Flashcards</h2>
           <div class="tela-h-sub">Memorização rápida, frente e verso</div>
         </div>
@@ -3790,7 +3799,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="screen" id="screen-simulado">
       <div id="sim-home-view">
         <div class="sim-home">
-          <div class="tela-header tela-header--arte" data-arte="cab_simulado" data-fx="0.72" data-fy="0.25">
+          <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_simulado" data-fx="0.72" data-fy="0.25">
             <h2 class="tela-h-title">Simulado</h2>
             <div class="tela-h-sub">Escolha o modo de simulado</div>
           </div>
@@ -3847,7 +3856,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- RESUMOS -->
     <div class="screen" id="screen-resumos">
       <div class="resumos-screen">
-        <div class="tela-header tela-header--arte" data-arte="cab_resumos" data-fx="0.74" data-fy="0.17">
+        <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_resumos" data-fx="0.74" data-fy="0.17">
           <h2 class="tela-h-title">Resumos</h2>
           <div class="tela-h-sub">Revisão espaçada por dificuldade</div>
         </div>
@@ -3893,7 +3902,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- AULAS — áudio (partes do RTDB), infográfico e mapa mental por tópico -->
     <div class="screen" id="screen-aulas">
       <div class="resumos-screen">
-        <div class="tela-header tela-header--arte" data-arte="cab_aulas" data-fx="0.75" data-fy="0.15">
+        <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_aulas" data-fx="0.75" data-fy="0.15">
           <h2 class="tela-h-title">Aulas</h2>
           <div class="tela-h-sub">Áudio, infográfico e mapa mental por tópico</div>
         </div>
@@ -10297,7 +10306,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.449';
+const APP_VERSAO='v1.450';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
