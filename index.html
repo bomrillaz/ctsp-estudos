@@ -10297,7 +10297,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.448';
+const APP_VERSAO='v1.449';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11610,7 +11610,7 @@ function itemFolhaHTML({titulo,sub,subTom,onclick,extraClass,seta,minw0,id,topic
       </div>`;
 }
 // b306 design C: card escuro da marca com arte por area. Ponto focal do rosto por area (fracao da imagem), ver CSS .arte-c.
-const AREA_FOCO={AT1:[.27,.15],AT2:[.255,.15],AT3:[.27,.19],AT4:[.235,.24],AT5:[.33,.22]};
+const AREA_FOCO={AT1:[.264,.17],AT2:[.261,.187],AT3:[.27,.174],AT4:[.2635,.24],AT5:[.25,.194]};   // b307: remedido (rosto da AT5 caia ~35px a esquerda e o da AT4 ~12px a direita no iPhone); centro da cabeca na mesma mira (--px,--py)
 // Texto do botao "Praticar toda a area" no tema claro (contraste >=4,5:1 sobre --atN): branco so onde passa, senao navy. No escuro o CSS forca navy.
 const AREA_ON_CLARO={AT1:'#fff',AT2:'#101B3D',AT3:'#101B3D',AT4:'#101B3D',AT5:'#fff'};
 // <picture> AVIF/WebP da arte; onerror esconde so a imagem (card segue navy). Fora do SHELL do sw.js.
