@@ -771,7 +771,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 /* b306 Inicio C: atalho no visual do cabecalho do Progresso (halo azul + fio de latao) e mini-paineis do Seu foco (.painel-c define o escopo escuro) */
 .ver-progresso.painel-c{background:radial-gradient(circle at 92% 0%,rgba(73,153,240,var(--chalo)) 0%,rgba(73,153,240,0) 55%),var(--cbg);box-shadow:var(--shadow-md),inset 0 -2px 0 var(--cfio);border:none;border-radius:18px;padding:15px 16px;}
 .ver-progresso.painel-c .ver-progresso-ic{background:var(--w-14);}
-.ver-progresso.painel-c .ver-progresso-t{font-family:var(--font-display);font-size:19px;color:#fff;}
+.ver-progresso.painel-c .ver-progresso-t{font-family:var(--font-display);font-size:19px;color:var(--white);}
 .ver-progresso.painel-c .ver-progresso-s{color:var(--w-90);}
 .vp-seg{display:flex;gap:3px;margin-top:8px;}
 .vp-seg:empty{display:none;}
@@ -780,7 +780,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .foco-nota.painel-c{position:relative;overflow:hidden;border-radius:14px;padding:12px 14px 12px 18px;gap:12px;}
 .fn-bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acd);}
 .fn-k{display:block;font-family:var(--font-display);font-weight:700;font-size:12.5px;letter-spacing:.04em;color:var(--acd);}
-.foco-nota.painel-c .foco-nota-t{display:block;font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1.15;color:#fff;margin:1px 0 2px;}
+.foco-nota.painel-c .foco-nota-t{display:block;font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1.15;color:var(--white);margin:1px 0 2px;}
 .foco-nota.painel-c .foco-nota-s{display:block;color:var(--w-85);}
 .foco-nota.painel-c .foco-nota-cta{color:var(--brass-txt);}
 /* Tela "Meu progresso" — placar, âncoras, módulos e lista unificada por área (S64) */
@@ -2091,7 +2091,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 /* b306 Inicio C: Foco da semana na mesma lingua dos mini-paineis do Seu foco (painel navy, barra e rotulo na cor da area; titulo em Barlow; botao secundario em latao). */
 .obj-card.painel-c{position:relative;overflow:hidden;border:none;border-radius:14px;padding:14px 16px 14px 20px;}   /* border:none: o border-left latao do .obj-card antigo aparecia ao lado da barra da area */
 .obj-card.painel-c .obj-card-label{color:var(--w-85);font-weight:600;}
-.obj-card.painel-c .obj-card-area{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.15;color:#fff;margin:2px 0 0;}
+.obj-card.painel-c .obj-card-area{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.15;color:var(--white);margin:2px 0 0;}
 .obj-card.painel-c .obj-card-motivo{color:var(--w-85);font-size:13px;}
 .obj-card.painel-c .obj-card-dom{color:var(--brass-txt);}
 .obj-card.painel-c .btn-bloco{background:var(--w-14);color:var(--brass-txt);border:1px solid var(--brass);font-weight:700;}
@@ -10297,7 +10297,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.447';
+const APP_VERSAO='v1.448';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
