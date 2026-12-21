@@ -1746,6 +1746,8 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .terr-sw{display:inline-block;width:16px;height:16px;border-radius:4px;flex:none;}
 .pg-terr.terr-sem>.terr-leg,.pg-terr.terr-sem>.terr-leg-n,.pg-terr.terr-sem>.pg-terr-g,.pg-terr.terr-sem>.pg-terr-p{display:none;}
 .pg-terr:not(.terr-sem)>.terr-vazio{display:none;}
+#quiz-status-badge{margin:0 0 8px;}   /* b308: selo alinhado a margem esquerda de "Questao X de N" e do enunciado (os selos de cards seguem inline) */
+.vazio-erros-arte{display:block;width:100%;height:auto;border-radius:12px;}
 .terr-vazio-i11{display:block;width:160px;height:auto;margin:12px auto 0;}
 .terr-vazio-t{margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--text2);}
 .terr-vazio-g .pg-terr-t{display:block;pointer-events:none;}
@@ -10308,7 +10310,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.453';
+const APP_VERSAO='v1.454';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11837,9 +11839,16 @@ function iniciarEstudoRapido(){
   navTo('quiz');renderQuizQ();
 }
 
+// b308: estado vazio do Modo Erro (fonte unica dos 2 pontos de entrada: iniciarModoErro e refazerErrosDoSimulado). Reusa o modal-intro em modo consulta (reabertura): fechar nao inicia sessao.
+function vazioErrosMostrar(){
+  const u='assets/arte/cab_erros';
+  _introSetReabertura(true);
+  _introRenderizar('Caderno de erros vazio','Você não tem erros pendentes. Bom sinal.',[],'Entendi');
+  document.getElementById('intro-body').innerHTML=`<picture><source type="image/avif" srcset="${u}-672.avif 672w, ${u}-1344.avif 1344w" sizes="440px"><source type="image/webp" srcset="${u}-672.webp 672w, ${u}-1344.webp 1344w" sizes="440px"><img class="vazio-erros-arte" src="${u}-672.webp" width="672" height="378" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"></picture>`;
+}
 function iniciarModoErro(){
   const erradas=Object.values(allQuestoes).filter(q=>questaoNoCaderno(q.id));
-  if(!erradas.length){showToast('Você não tem erros pendentes. Bom sinal.');return;}
+  if(!erradas.length){vazioErrosMostrar();return;}
   // S35: prioriza as mais erradas (count desc), depois mais recentes; intercala tópicos
   const hist=userStats.erroHistorico||{};
   erradas.sort((a,b)=>{
@@ -15300,7 +15309,7 @@ function toggleSimRevisao(){
 // entrada do Modo Erro (nudge da Home e "Revisar mais erros" do Quiz), que continuam
 // abrindo o caderno global de propósito.
 function refazerErrosDoSimulado(){
-  if(!simRevisao.length){showToast('Você não tem erros pendentes. Bom sinal.');return;}
+  if(!simRevisao.length){vazioErrosMostrar();return;}
   const erradas=simRevisao.map(it=>it.q);
   trocarSessaoAtiva(()=>{
     quizQueue=interleavePorTopico(erradas);quizArea='ERRO';quizModoErro=true;quizIdx=0;quizSessao={c:0,t:0};
