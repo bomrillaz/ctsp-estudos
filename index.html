@@ -5564,6 +5564,7 @@ function _introRenderizar(titulo,sub,itens,btnTxt){
   g('intro-sub').textContent=sub;
   g('intro-body').innerHTML=itens.map(([t,d])=>`<div style="display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)"><span style="color:var(--red);font-weight:800;flex-shrink:0">›</span><span><b style="font-size:14px">${sanitize(t)}</b><br><span style="font-size:12.5px;color:var(--text2)">${sanitize(d)}</span></span></div>`).join('');
   g('intro-start').textContent=btnTxt;
+  g('intro-fechar').style.display='';   // b308: o estado vazio do Modo Erro esconde "Fechar"; qualquer outra intro volta com ele
   g('modal-intro').classList.remove('hidden');
 }
 // Fonte única de quem controla o texto do botão secundário ("Agora não"/"Fechar") —
@@ -10310,7 +10311,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.454';
+const APP_VERSAO='v1.455';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11844,6 +11845,7 @@ function vazioErrosMostrar(){
   const u='assets/arte/cab_erros';
   _introSetReabertura(true);
   _introRenderizar('Caderno de erros vazio','Você não tem erros pendentes. Bom sinal.',[],'Entendi');
+  document.getElementById('intro-fechar').style.display='none';
   document.getElementById('intro-body').innerHTML=`<picture><source type="image/avif" srcset="${u}-672.avif 672w, ${u}-1344.avif 1344w" sizes="440px"><source type="image/webp" srcset="${u}-672.webp 672w, ${u}-1344.webp 1344w" sizes="440px"><img class="vazio-erros-arte" src="${u}-672.webp" width="672" height="378" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'"></picture>`;
 }
 function iniciarModoErro(){
@@ -12606,7 +12608,7 @@ function renderCard(){
   body.innerHTML=`
     ${origemReforco==='quiz'?`<button onclick="voltarAoQuizDoReforco()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">← Voltar à questão</button>`:`<button onclick="voltarHubCards()" style="width:100%;margin-bottom:10px;padding:9px;background:var(--bg);border-radius:10px;font-size:13px;font-weight:700;color:var(--text2)">← Flashcards</button>`}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <span style="font-size:13px;color:var(--text2)">${remaining} card${remaining!==1?'s':''} restante${remaining!==1?'s':''} <span class="q-badge ${ehNovo?'badge-nova':'badge-rev'}">${ehNovo?'NOVO':'REVISÃO'}</span></span>
+      <span style="font-size:13px;color:var(--text2)">${remaining} card${remaining!==1?'s':''} restante${remaining!==1?'s':''} <span class="q-badge ${ehNovo?'badge-nova':'badge-rev'}">${ehNovo?'Novo':'Revisão'}</span></span>
       <span style="font-size:var(--fs-mini);font-weight:700;color:var(--text3)">Toque para virar</span>
     </div>
     ${acervo>cardQueue.length?`<div style="font-size:var(--fs-mini);color:var(--text3);margin:-6px 0 10px">Dose de hoje · ${cardQueue.length} de ${acervo} pendentes</div>`:''}
@@ -13058,7 +13060,7 @@ function _estudoResumos(){
     <div class="resumo-card">
       <div class="resumo-card-top">
         <span class="resumo-area-tag" style="background:${aInfo.bg};color:${aInfo.txt}">${aInfo.icon} ${r.area}</span>
-        <span class="q-badge ${ehNovoR?'badge-nova':'badge-rev'}">${ehNovoR?'NOVO':'REVISÃO'}</span>
+        <span class="q-badge ${ehNovoR?'badge-nova':'badge-rev'}">${ehNovoR?'Novo':'Revisão'}</span>
         ${resumoIncidenciaTag(r.topico,true)}
       </div>
       ${resumoIncidenciaNota(r.topico)}
@@ -15228,7 +15230,7 @@ async function encerrarSimulado(){
 
   // Áreas
   const areasEl=document.getElementById('sim-result-areas');
-  areasEl.innerHTML='<div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">DESEMPENHO POR ÁREA</div>';
+  areasEl.innerHTML='<div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">Desempenho por área</div>';
   ['AT1','AT2','AT3','AT4','AT5'].forEach(k=>{
     const v=byArea[k];if(!v)return;
     const p=Math.round(v.c/v.t*100);
