@@ -10311,7 +10311,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.455';
+const APP_VERSAO='v1.456';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13879,11 +13879,15 @@ function _mapaAvaliar(lembrou){
 // um cartão repete o texto do ramo (legível em 375px: o mapa mantém a visão do todo). Só exposição: não toca BKT, FSRS,
 // RTDB nem campo novo. Mexer na câmera (arrastar, pinçar, roda, setas, zoom, tocar noutro ramo) solta o seguimento
 // (o destaque e o cartão continuam; a câmera e a abertura de ramos param) e o botão "Seguir narração" religa.
+// b309: capitulos[i].sub=[[t0,ramo],...] (opcional) troca o ramo DENTRO do capítulo; ramo -1 = nenhum até a próxima marca.
 // Ramo do capítulo: capitulos[i].ramo (índice do ramo de 1º nível) ou, sem o campo, o próprio índice SÓ quando há tantos
 // capítulos quanto ramos (T1.1 a T1.3); senão nada acende. Modo Completar: desligada (acender/abrir revelaria o que o
 // aluno tenta lembrar). Pergunta de bolso aberta (_pb): congela junto com o áudio. Teto: 1 ramo por vez, mapa lido de _vis.dado.
-function _vivaRamoDoCap(caps,i,nRamos){
+function _vivaRamoDoCap(caps,i,nRamos,t){
   const c=caps&&caps[i];if(!c||!(nRamos>0))return -1;
+  if(Array.isArray(c.sub)&&typeof t==='number'){   // b309: capítulo que cobre mais de um ramo: sub=[[t0,ramo],...] ordenado; vale a última marca já alcançada
+    for(let k=c.sub.length-1;k>=0;k--){const m=c.sub[k];if(t>=m[0]){if(m[1]<nRamos)return m[1];break;}}
+  }
   if(Number.isInteger(c.ramo)&&c.ramo>=0&&c.ramo<nRamos)return c.ramo;
   return caps.length===nRamos&&i<nRamos?i:-1;
 }
@@ -13961,7 +13965,7 @@ function _vivaSync(forcar){
   }
   v.on=true;
   const t=p.a.currentTime||0,c=Math.max(0,_idxPorTempo(p.caps,t));
-  const r=_vivaRamoDoCap(p.caps,c,Array.isArray(_vis.dado.filhos)?_vis.dado.filhos.length:0);
+  const r=_vivaRamoDoCap(p.caps,c,Array.isArray(_vis.dado.filhos)?_vis.dado.filhos.length:0,t);
   const pct=r<0?0:_vivaPct(p.caps,c,t,_aplDur(p));
   if(pct!==v.pct&&v.bar){v.bar.style.setProperty('--pg',String(pct/100));}
   v.pct=pct;
@@ -14172,7 +14176,7 @@ function _metaAulaValida(m){
     .map(f=>({t0:f.t0,t1:f.t1,voz:f.voz==='A'?'A':'I',txt:f.txt})).sort((x,y)=>x.t0-y.t0);
   const caps=(Array.isArray(m.capitulos)?m.capitulos:[])
     .filter(c=>c&&typeof c.titulo==='string'&&c.titulo&&Number.isFinite(c.t0)&&c.t0>=0)
-    .map(c=>({t0:c.t0,titulo:c.titulo,ramo:Number.isInteger(c.ramo)&&c.ramo>=0?c.ramo:null})).sort((x,y)=>x.t0-y.t0);   // b295 Aula viva: ramo = índice do ramo de 1º nível do mapa (opcional)
+    .map(c=>({t0:c.t0,titulo:c.titulo,ramo:Number.isInteger(c.ramo)&&c.ramo>=0?c.ramo:null,sub:Array.isArray(c.sub)?c.sub.filter(mk=>Array.isArray(mk)&&typeof mk[0]==='number'&&Number.isInteger(mk[1])&&mk[1]>=-1).sort((x,y)=>x[0]-y[0]):null})).sort((x,y)=>x.t0-y.t0);   // b295 Aula viva: ramo = índice do ramo de 1º nível do mapa (opcional)
   if(!falas.length&&!caps.length)return null;
   const dur=Number.isFinite(m.dur)&&m.dur>0?m.dur:0;
   // b280: início de cada parte da narração no áudio concatenado ([0, ...]). Sem o campo (ou <2 partes) = aula de 1 parte, player inalterado.
