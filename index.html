@@ -10311,7 +10311,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.456';
+const APP_VERSAO='v1.457';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -10838,7 +10838,8 @@ function renderDashboard(){
 
   // BLOCO 34: uma só chamada substitui renderPontoFraco + card de vencidas +
   // card de erros. Tudo virou fila de notificações compactas.
-  renderFilaFoco();
+  const _focoLista=focoTopicosLista();   // b310: calculada 1x e passada aos dois blocos (focoConcluido grava ao reabrir)
+  renderFilaFoco(_focoLista);
   renderAtalhoProgresso();
 
   // S35 PRONT: projeção para a prova (agora dentro do acordeão)
@@ -10867,7 +10868,7 @@ function renderDashboard(){
   renderDominio();
   try{renderPatente();renderTerritorio();}catch(e){console.warn('patente',e);} // b298: isolada, não derruba o painel
   try{renovarTokenPush();}catch(e){}   // b298 NOTIF: renovação silenciosa do token, 1x por sessão
-  renderObjetivoSemana();
+  renderObjetivoSemana(_focoLista);
   renderLegendaProgresso();
 }
 
@@ -10936,19 +10937,27 @@ function focoConcluido(t,pLAtual){
   return true;
 }
 
-function renderFilaFoco(){
-  const bloco=document.getElementById('foco-bloco');
-  const fila=document.getElementById('foco-fila');
-  if(!bloco||!fila)return;
-  const notas=[];
-
-  // (1) Tópicos fracos pelo BKT — cada um abre a Tela de Foco.
+// b310: fonte ÚNICA dos tópicos que o "Seu foco" lista. O "Foco da semana" (renderObjetivoSemana) exclui todos os daqui.
+function focoTopicosLista(){
+  const out=[];
   topicosFracos(FOCO_MAX_NOTAS).forEach(p=>{
     if(focoConcluido(p.t,p.pL))return;
     const etapas=focoTodasEtapas(p.t);
     if(!etapas.length)return;                       // tópico sem material nenhum
     const faltam=etapas.filter(e=>!e.feito).length;
     if(!faltam)return;                              // b302 V8: tudo feito nao e 'pendente' (antes saia '0 de 3 pendentes')
+    out.push({p,etapas,faltam});
+  });
+  return out;
+}
+function renderFilaFoco(lista){
+  const bloco=document.getElementById('foco-bloco');
+  const fila=document.getElementById('foco-fila');
+  if(!bloco||!fila)return;
+  const notas=[];
+
+  // (1) Tópicos fracos pelo BKT — cada um abre a Tela de Foco.
+  (lista||focoTopicosLista()).forEach(({p,etapas,faltam})=>{
     const fx=terrFaixa(p);   // b302 V4: dominio vira a celula da rampa (mesma fonte dos hubs), nunca porcentagem; ela substitui a bolinha vermelha
     notas.push({
       ak:TOPICOS[p.t]&&TOPICOS[p.t].a,k:((TOPICOS[p.t]&&TOPICOS[p.t].a)||'')+' · '+p.t,
@@ -13375,7 +13384,7 @@ async function _marcarAulasBaixadas(){
     let baixada=false;
     try{baixada=await _temAudioAulaCache(_chaveAudioAula(t,aulasDados()[t].audio.av));}catch(_){}
     if(!baixada||!aulasAtiva())continue;
-    const sub=document.querySelector('#aula-item-'+t+' .lt-meta');
+    const sub=document.getElementById('aula-item-'+t)?.querySelector('.lt-meta');
     if(sub&&!sub.textContent.endsWith('Baixada'))sub.textContent+=(sub.textContent?' · ':'')+'Baixada';
   }
 }
@@ -16439,7 +16448,7 @@ function renderEvolucaoGeral(){
   el.innerHTML=sparklineSVG(serieSemanalGeral());
 }
 
-function renderObjetivoSemana(){
+function renderObjetivoSemana(lista){
   const el=document.getElementById('dash-objetivo');
   if(!el)return;
   // F3.5 — foco por TÓPICO via BKT (perfilTopicos), mais granular que por área.
@@ -16447,12 +16456,15 @@ function renderObjetivoSemana(){
   if(!perfil.length){el.innerHTML='';return;}
   // Pior tópico: menor pL; desempate prioriza os com mais evidência (n maior).
   // b302 V4: nunca visto (n=0) tem pL=prior, nao dominio medido: so entra se nao houver nenhum topico medido.
-  const medidos=perfil.filter(x=>x.n>0).sort((a,b)=>(a.pL-b.pL)||(b.n-a.n));
-  const p=medidos[0]||perfil[0];
+  // b310: nao repete NENHUM topico do "Seu foco" (focoTopicosLista); sem outro topico, o card nasce vazio (tour descarta alvo 0x0).
+  const noFoco=new Set((lista||focoTopicosLista()).map(x=>x.p.t));
+  const medidos=perfil.filter(x=>x.n>0&&!noFoco.has(x.t)).sort((a,b)=>(a.pL-b.pL)||(b.n-a.n));
+  const p=medidos[0]||perfil.find(x=>x.n===0&&!noFoco.has(x.t));
+  if(!p){el.innerHTML='';return;}
   const f=terrFaixa(p);   // b302 V4: mesma fonte e mesma celula dos hubs (terrFaixa sobre bktPLefetivo); nunca vira percentual
   const motivo=p.n===0
     ?'Assunto novo para você. Comece por aqui para o sistema mapear seu domínio.'
-    :`Menor domínio estimado (BKT) entre seus tópicos, com base em ${p.n} resposta${p.n>1?'s':''}.${p.n<3?' Estimativa preliminar. Responda mais para confirmar.':''}`;
+    :`Próximo tópico fraco fora do Seu foco (domínio estimado pelo BKT), com base em ${p.n} resposta${p.n>1?'s':''}.${p.n<3?' Estimativa preliminar. Responda mais para confirmar.':''}`;
   const ak=/^AT[1-5]$/.test(p.area||'')?p.area:'';
   el.innerHTML=`<div class="obj-card painel-c" style="--acd:${ak?'var(--'+ak.toLowerCase()+'-dk)':'var(--brass)'}">
     <span class="fn-bar"></span>
@@ -16660,7 +16672,7 @@ const TOUR_PASSOS=[
   {tela:'inicio',sel:'#foco-bloco',titulo:'Seu foco',
    texto:'Quando um tópico fica para trás, ele aparece aqui com resumo, flashcards e questões numa lista só. Você roda tudo em sequência, sem voltar ao painel entre um item e outro.'},
   {tela:'inicio',sel:'#dash-objetivo',titulo:'Foco da semana',
-   texto:'O tópico de menor domínio estimado no momento, com a faixa de domínio e o motivo do sistema ter escolhido ele. Vem com botão para começar por aí. Vai mudando conforme você responde.'},
+   texto:'O próximo tópico fraco, fora do Seu foco, com a faixa de domínio e o motivo do sistema ter escolhido ele. Vem com botão para começar por aí. Vai mudando conforme você responde.'},
   {tela:'inicio',sel:'.ver-progresso',titulo:'Meu progresso',
    texto:'Seu raio-x: domínio por área, cobertura do edital, evolução no tempo e projeção para a prova. É onde você confere se o seu estudo está indo no rumo certo.'},
   // ── Quiz: 3 passos porque e a tela com mais caminho de entrada ──
