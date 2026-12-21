@@ -1110,8 +1110,8 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .modal-title{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:.02em;}
 .modal-sub{font-size:13px;color:var(--text2);margin-bottom:20px;}
 
-.quiz-header{background:linear-gradient(160deg,var(--navy-2),var(--navy));padding:14px 16px;color:white;position:relative;}
-.quiz-header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--fire-line);opacity:.85;}
+.quiz-header{background:var(--cbg);padding:14px 16px;color:white;position:relative;}   /* b308 design C: mesmo painel navy dos cabecalhos de tela */
+.quiz-header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cfio);opacity:.9;}
 .quiz-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .quiz-area-tag{background:var(--em-15);border:1px solid var(--em-35);color:var(--ember);border-radius:20px;padding:4px 12px;font-size:var(--fs-mini);font-weight:700;}
 /* A4 (b155, achado do code-review): .quiz-header é SEMPRE chrome escuro (navy fixo,
@@ -1128,9 +1128,9 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .quiz-prog{flex:1;height:4px;background:var(--w-18);border-radius:2px;overflow:hidden;}
 .quiz-prog-fill{height:100%;background:var(--fire-line);border-radius:2px;transition:width .3s;}
 .quiz-score-v{flex-shrink:0;font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--w-92);white-space:nowrap;}
-.quiz-score-l{font-family:inherit;font-weight:600;font-size:var(--fs-mini);opacity:.65;text-transform:uppercase;letter-spacing:.05em;margin-left:4px;}
+.quiz-score-l{font-family:inherit;font-weight:600;font-size:var(--fs-mini);opacity:.7;letter-spacing:.01em;margin-left:4px;}
 .quiz-body{padding:16px 14px;background:var(--surface);border-radius:0 0 18px 18px;box-shadow:var(--shadow);}
-.quiz-q-num{font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--text3);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px;}
+.quiz-q-num{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text3);letter-spacing:.02em;margin-bottom:8px;}   /* b308: sem caixa alta (design C) */
 .quiz-q-text{font-size:15.5px;font-weight:600;color:var(--text);line-height:1.55;margin-bottom:16px;}
 .quiz-doc{font-size:var(--fs-mini);color:var(--text3);margin-bottom:16px;font-style:italic;}
 .quiz-opts{display:flex;flex-direction:column;gap:10px;}
@@ -1247,17 +1247,18 @@ html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .sim-home p{font-size:13px;color:var(--text2);margin-bottom:18px;}
 .sim-home .tela-h-title{color:inherit;font-size:24px;margin-bottom:0;}   /* b306: .sim-home h2 pintava o titulo do cabecalho de --text (escuro sobre navy no tema claro) */
 .sim-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
-.sim-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .2s var(--ease-out),box-shadow .2s;}
+.sim-card{position:relative;overflow:hidden;background:var(--cbg);color:var(--on-solid);border:none;border-radius:18px;padding:16px;box-shadow:var(--shadow-md);display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .2s var(--ease-out),box-shadow .2s;}
 /* auditoria b138 — Simulado Real e Mini Simulado tinham peso visual idêntico apesar de não
    serem equivalentes (Real é o formato de prova de verdade, Mini é o atalho). Mesmo tratamento
    de "ação do painel" que .quiz-area-cta/.lista-topico-acao já usam: fundo --paper-2 promove
    sem precisar de cor nova nem de mexer no ícone. */
-.sim-card-principal{background:var(--paper-2);}
+.sim-card-principal{box-shadow:var(--shadow-md),inset 0 -2px 0 var(--cfio);}   /* b308 design C: painel navy; o Real ganha o fio de latao */
+.sim-card::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--cring);pointer-events:none;}
 .sim-card:active{transform:scale(.98);}
-.sim-card-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.sim-card-icon{background:var(--w-12);color:var(--cfio);width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
 .sim-card-icon svg{width:22px;height:22px;}
-.sim-card-info h3{font-size:14px;font-weight:700;margin-bottom:2px;}
-.sim-card-info p{font-size:12px;color:var(--text2);}
+.sim-card-info h3{font-family:var(--font-display);font-size:19px;font-weight:700;margin-bottom:2px;color:var(--on-solid);}
+.sim-card-info p{font-size:13px;color:var(--w-85);}
 .sim-hist-title{font-family:var(--font-display);font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;letter-spacing:.02em;}   /* b306: sobretitulo sem caixa alta (Gala V7) */
 .sim-hist-item{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
 .sim-hist-date{font-size:12px;color:var(--text2);}
@@ -2160,7 +2161,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 /* PAINEL DO DIA + selo salvo */
 /* (S64) CSS do card "Hoje" removido — o painel virou KPI no placar de "Meu progresso". */
 /* S47: selos de status da questão */
-.q-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:var(--fs-mini);font-weight:800;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle;}
+.q-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:var(--fs-mini);font-weight:800;letter-spacing:.01em;vertical-align:middle;}
 .badge-nova{background:var(--green-light);color:var(--green);}
 .badge-erro{background:var(--red-light);color:var(--red);}
 .badge-rev{background:var(--amber-light);color:var(--amber);}
@@ -2322,7 +2323,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   #screen-consulta .resumos-screen{max-width:720px;margin-inline:auto;}
   /* Padrões tinha o mesmo bug: .padroes-screen nunca ganhou largura de leitura, esticava
      borda a borda em telas largas (cabeçalho + "Tipos de questão" + lista de assuntos). */
-  #screen-padroes .padroes-screen{max-width:720px;margin-inline:auto;}
+  #screen-padroes .padroes-screen>*:not(.tela-header--aba){max-width:720px;margin-inline:auto;}   /* b308: cabecalho de aba em largura total */
   /* Simulado tinha o mesmo bug (auditoria b138): .sim-home é o MESMO padrão de wrapper
      (padding:16px;background:transparent) de .resumos-screen/.padroes-screen acima, mas nunca
      ganhou a largura de leitura — o Histórico ficava esticado até a borda do .screen (1040px),
@@ -3806,11 +3807,11 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           </div>
           <div class="sim-cards">
             <div class="sim-card sim-card-principal" onclick="iniciarSimulado('completo')">
-              <div class="sim-card-icon" style="background:var(--red-light);color:var(--red);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+              <div class="sim-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
               <div class="sim-card-info"><h3>Simulado Real</h3><p>60 questões · proporção do edital (14/8/14/12/12) · 3 horas</p></div>
             </div>
             <div class="sim-card" onclick="iniciarSimulado('inteligente')">
-              <div class="sim-card-icon" style="background:var(--amber-light);color:var(--ember-text);"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
+              <div class="sim-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
               <div class="sim-card-info"><h3>Mini Simulado</h3><p>15 questões cronometradas · proporção do edital, puxando para suas áreas fracas</p></div>
             </div>
           </div>
@@ -3867,7 +3868,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- CONSULTA — Glossário + Mapa das Normas (referência) -->
     <div class="screen" id="screen-consulta">
       <div class="resumos-screen">
-        <div class="tela-header">
+        <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_consulta" data-fx="0.72" data-fy="0.22">
           <h2 class="tela-h-title">Consulta</h2>
           <div class="tela-h-sub">Glossário e mapa das normas do edital</div>
         </div>
@@ -3882,7 +3883,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- PADRÕES -->
     <div class="screen" id="screen-padroes">
       <div class="padroes-screen">
-        <div class="tela-header">
+        <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_padroes" data-fx="0.76" data-fy="0.18">
           <h2 class="tela-h-title">Padrões das Provas</h2>
           <div class="tela-h-sub">Metodologia e tópicos de alta incidência · CTSP 2024/2025</div>
         </div>
@@ -3914,7 +3915,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <!-- ATUALIZAÇÕES (PE16) — histórico do que mudou no conteúdo e nas normas -->
     <div class="screen" id="screen-atualizacoes">
       <div class="resumos-screen">
-        <div class="tela-header">
+        <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_atualizacoes" data-fx="0.78" data-fy="0.17">
           <h2 class="tela-h-title">Atualizações</h2>
           <div class="tela-h-sub">O que mudou no conteúdo e nas normas</div>
         </div>
@@ -10307,7 +10308,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.452';
+const APP_VERSAO='v1.453';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11920,7 +11921,7 @@ function renderQuizBadge(q){
   }
   if(!b)return;
   if(quizArea==='DIAGNOSTICO'){b.style.display='none';return;}
-  const map={novo:['NOVA','badge-nova'],errado:['VOCÊ JÁ ERROU ESTA','badge-erro'],revisar:['REVISÃO','badge-rev'],dominado:['REFORÇO','badge-dom']};
+  const map={novo:['Nova','badge-nova'],errado:['Você já errou esta','badge-erro'],revisar:['Revisão','badge-rev'],dominado:['Reforço','badge-dom']};
   const [txt,cls]=map[classeQuestao(q)]||map.novo;
   b.textContent=txt;b.className='q-badge '+cls;b.style.display='inline-block';
 }
@@ -14540,7 +14541,7 @@ function _aplWake(on){
     if(r&&r.then)r.then(w=>{if(!_wakeQuer){try{w.release();}catch(e){}return;}_wakeLock=w;if(w.addEventListener)w.addEventListener('release',()=>{if(_wakeLock===w)_wakeLock=null;});},()=>{});
   }catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&_pa&&_pa.a&&!_pa.a.paused&&!_pa.a.ended)_aplWake(true);}catch(e){}});
+try{document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&_pa&&_pa.a&&!_pa.a.paused&&!_pa.a.ended)_aplWake(true);}catch(e){}});}catch(e){}   // recurso opcional
 function viaturaResponder(){
   const ids=viaturaGuardadas();
   if(!ids.length){showToast('Nenhuma pergunta guardada.');_viaturaAtualizar();return;}
