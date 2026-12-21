@@ -13,6 +13,13 @@ on:
 permissions:
   contents: read
 
+# b310: o Apps Script do João dispara este workflow (workflow_dispatch) a cada 10 min,
+# alem do cron. Fila unica: duas execucoes simultaneas leriam o mesmo cursor e mandariam
+# o push duas vezes. cancel-in-progress:false = a segunda espera a primeira gravar o cursor.
+concurrency:
+  group: aviso-novo-usuario
+  cancel-in-progress: false
+
 jobs:
   avisar:
     runs-on: ubuntu-latest
