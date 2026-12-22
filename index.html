@@ -458,9 +458,10 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 /* b126: bloco FIXO de instalação da landing (pré-login, sem X). Todas as variantes
    moram no HTML e o JS só troca a classe da seção — mesmo padrão do casco único do
    #install-banner (b124), onde style.display inline vencia qualquer classe. */
-.lp-inst-ios,.lp-inst-outro,.lp-inst-manual,.lp-inst-prompt,.lp-inst-btn{display:none;}
+.lp-inst-ios,.lp-inst-outro,.lp-inst-ig,.lp-inst-manual,.lp-inst-prompt,.lp-inst-btn{display:none;}
 #lp-instalar.v-ios .lp-inst-ios{display:block;}
 #lp-instalar.v-ios-outro .lp-inst-outro{display:block;}
+#lp-instalar.v-ig .lp-inst-ig{display:block;}
 #lp-instalar.v-manual .lp-inst-manual{display:block;}
 #lp-instalar.v-prompt .lp-inst-prompt{display:block;}
 #lp-instalar.v-prompt .lp-inst-btn{display:inline-block;margin-top:22px;}
@@ -1730,6 +1731,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-ov-p{font-size:13.5px;color:var(--text2);margin:6px 0 4px;line-height:1.45;}
 .pat-ov-l{list-style:none;margin:10px 0 14px;padding:0;font-size:14px;color:var(--text);line-height:1.7;}
 .pat-ov-c{width:100%;margin-top:8px;padding:12px;}
+.pat-ov-box .pat-ov-dica{margin-top:12px;}
 .pg-terr{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow);}
 .pg-terr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
 .pg-terr-h b{font-family:var(--font-display);font-size:20px;color:var(--text);}
@@ -1986,11 +1988,11 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .btn-header-menu::before{content:'';position:absolute;inset:-6px;}
 .btn-header-menu span{display:block;width:14px;height:2px;background:white;border-radius:2px;transition:all .2s;}
 .header-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;box-shadow:var(--shadow-lg);overflow:hidden;min-width:150px;z-index:var(--z-sheet);animation:scaleIn .18s var(--ease-out);}
-.header-dropdown button{display:block;width:100%;padding:13px 16px;text-align:left;font-size:14px;font-weight:600;color:var(--text);background:none;border:none;cursor:pointer;border-bottom:1px solid var(--line-soft);}
+.header-dropdown button,.header-dropdown a{display:block;text-decoration:none;width:100%;padding:13px 16px;text-align:left;font-size:14px;font-weight:600;color:var(--text);background:none;border:none;cursor:pointer;border-bottom:1px solid var(--line-soft);}
 .dd-icon{display:inline-flex;width:16px;height:16px;vertical-align:-3px;margin-right:8px;}
 .dd-icon svg{width:16px;height:16px;}
 .header-dropdown button:last-child{border-bottom:none;color:var(--red);}
-.header-dropdown button:active{background:var(--red-light);}
+.header-dropdown button:active,.header-dropdown a:active{background:var(--red-light);}
 
 /* Streak pill no hero */
 
@@ -3332,6 +3334,10 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <li><span class="lp-passo-n">2</span><div><h3>Adicionar à Tela de Início</h3><p>Role a lista de opções até achar. Confirme em "Adicionar" e o ícone fica junto dos seus outros apps.</p></div></li>
       </ol>
 
+      <div class="lp-nota-honesta lp-inst-ig">
+        <b>Abra no navegador do celular.</b> Dentro do Instagram não dá para colocar o app na tela de início. Toque no menu ⋯ no alto e escolha abrir no navegador.
+      </div>
+
       <div class="lp-nota-honesta lp-inst-outro">
         <b>Abra no Safari.</b> No iPhone só o Safari coloca o app na tela de início. Chrome, Firefox e Edge não têm essa opção. Copie o endereço desta página e abra lá.
       </div>
@@ -3372,6 +3378,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <button type="button" class="link-inline" onclick="abrirDoc('faq')">Perguntas frequentes</button>
         <button type="button" class="link-inline" onclick="abrirDoc('termos')">Termos de Uso</button>
         <button type="button" class="link-inline" onclick="abrirDoc('privacidade')">Política de Privacidade</button>
+        <a class="link-inline" data-ig target="_blank" rel="noopener">Instagram <span data-ig-arroba></span></a>
       </div>
     </div>
   </footer>
@@ -3502,6 +3509,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <button id="btn-tema" onclick="toggleTemaRapido();toggleHeaderMenu()"><span class="dd-icon" id="tema-icone"></span>Tema</button>
           <button onclick="abrirModalConfig();toggleHeaderMenu()">⚙ Configurações</button>
           <button onclick="iniciarTutorial();toggleHeaderMenu()">🎓 Como funciona</button>
+          <a data-ig target="_blank" rel="noopener" onclick="toggleHeaderMenu()">@ Instagram</a>
           <button id="btn-instalar-app" class="hidden" onclick="abrirConviteInstalar();toggleHeaderMenu()">⬇ Instalar app</button>
           <button onclick="location.reload()">↺ Recarregar</button>
           <button onclick="doLogout()">→ Sair</button>
@@ -4069,6 +4077,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
               <div class="pg-chart-labels" id="chart-labels"></div>
               <div class="pg-streak" id="atividade-streak"></div>
             </div>
+            <button type="button" class="btn-weak btn-contorno btn-bloco hidden" id="pg-compartilhar-mes" onclick="abrirMesAtual()">Compartilhar meu mês</button>
           </div>
 
           <!-- COMO LER ESTA TELA — rodapé, fechado por padrão (reusa .mp-item/toggleMp). -->
@@ -4154,8 +4163,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <h2 class="pat-ov-t" id="pat-ov-t"></h2>
       <p class="pat-ov-p" id="pat-ov-p"></p>
       <ul class="pat-ov-l" id="pat-ov-l"></ul>
-      <button type="button" class="btn-primary" onclick="patCompartilhar()">Gerar imagem para o story</button>
-      <button type="button" class="btn-weak btn-neutral pat-ov-c" onclick="fecharPatente()">Continuar estudando</button>
+      <div class="hidden" id="pat-ov-share">
+        <button type="button" class="btn-primary" onclick="patCompartilhar()">Gerar imagem para o story</button>
+        <p class="config-sub pat-ov-dica">No Instagram, escreva <span data-ig-arroba></span> para marcar a gente. Para pôr link no story, use a figurinha Link.</p>
+        <button type="button" class="btn-weak btn-neutral pat-ov-c" onclick="patCopiarLink()">Copiar link para a figurinha</button>
+      </div>
+      <button type="button" class="btn-primary" id="pat-ov-cont" onclick="fecharPatente()">Continuar estudando</button>
     </div>
   </div>
 
@@ -5961,12 +5974,18 @@ function patInsignia(div){
 }
 // Retrospectiva: só volume e constância (history guarda dia, n, c, w; ~60 dias). Sem acerto %, sem nota.
 function patRetroMes(hist,chave){
-  const h=(hist||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===chave&&(e.n||0)>0);
+  const h=(hist||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===chave&&((e.n||0)+(e.fc||0)+(e.rs||0))>0);   // dia de estudo: questão, card ou resumo (igual à sequência)
   return{dias:h.length,questoes:h.reduce((s,e)=>s+(e.n||0),0)};
 }
 function patMesAnterior(hoje){
   const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
   return{chave:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),nome:PAT_MESES[d.getMonth()]};
+}
+function patMesAtual(hoje){return{chave:diaLocal(hoje).slice(0,7),nome:PAT_MESES[hoje.getMonth()]};}
+// Imagem do mês: só dias e questões. Sem patente, tópicos, nome nem nota.
+function patStoryMes(nome,ret){
+  return{kicker:'PRONTIDÃO',titulo:ret.dias+(ret.dias===1?' dia de estudo':' dias de estudo'),mes:'em '+nome,
+    questoes:ret.questoes?ret.questoes+(ret.questoes===1?' questão respondida':' questões respondidas'):''};
 }
 function renderPatente(){
   const el=document.getElementById('pat-topo'),rt=document.getElementById('pat-retro'),pn=document.getElementById('pat-card'),nm=document.getElementById('dash-nome');
@@ -5998,7 +6017,7 @@ function renderPatente(){
   const mostraRetro=hoje.getDate()<=7&&ret.dias>0&&st.mesVisto!==ma.chave;
   if(rt){
     rt.classList.toggle('hidden',!mostraRetro);
-    if(mostraRetro){set('pat-retro-t','Seu mês de '+ma.nome);set('pat-retro-s',ret.dias+(ret.dias===1?' dia estudado':' dias estudados')+' · '+ret.questoes+' questões');}
+    if(mostraRetro){set('pat-retro-t','Seu mês de '+ma.nome);set('pat-retro-s',ret.dias+(ret.dias===1?' dia estudado':' dias estudados')+(ret.questoes?' · '+ret.questoes+(ret.questoes===1?' questão':' questões'):''));}
   }
   // promoção: só no Início, fora de sessão/modal; baseline silencioso na 1ª vez; uma vez por patente
   if(typeof st.max!=='number'){patGravar({max:est.idx});return;}
@@ -6146,6 +6165,11 @@ function abrirRetroMes(){
   const ma=patMesAnterior(new Date()),ret=patRetroMes(userStats.history,ma.chave);
   abrirPatente('mes',est,{mes:ma,ret});
 }
+// b311: entrada fixa em Meu progresso, com o mês corrente. Não grava max nem mesVisto.
+function abrirMesAtual(){
+  const m=patMesAtual(new Date()),ret=patRetroMes(userStats.history,m.chave);
+  if(ret.dias)abrirPatente('corrente',null,{mes:m,ret});
+}
 function dispensarRetroMes(){
   patGravar({mesVisto:patMesAnterior(new Date()).chave});
   const rt=document.getElementById('pat-retro');if(rt)rt.classList.add('hidden');
@@ -6155,22 +6179,29 @@ function abrirPatente(modo,est,extra){
   if(!ov)return;
   _patModo=modo;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
-  const firmesTxt=est.firmes+' de '+est.total+' tópicos do edital firmes';
+  const linhasMes=r=>[r.dias+(r.dias===1?' dia estudado':' dias estudados')].concat(r.questoes?r.questoes+(r.questoes===1?' questão respondida':' questões respondidas'):[]);
   let linhas=[];
-  if(modo==='mes'){
+  if(modo==='corrente'){   // sem patente: est é null (não depende de 20 respostas)
+    linhas=linhasMes(extra.ret);
+    set('pat-ov-t','Seu mês de '+extra.mes.nome);
+    set('pat-ov-p','A imagem leva só os dias e as questões. Sem nome e sem patente.');
+    _patStory=patStoryMes(extra.mes.nome,extra.ret);
+  }else if(modo==='mes'){
     _patMesChave=extra.mes.chave;
-    linhas=[extra.ret.dias+(extra.ret.dias===1?' dia estudado':' dias estudados'),extra.ret.questoes+' questões respondidas',firmesTxt];
+    linhas=linhasMes(extra.ret).concat(est.firmes+' de '+est.total+' tópicos do edital firmes');
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
     set('pat-ov-p','Patente atual: '+est.rank.n+'.');
-    _patStory={kicker:'PRONTIDÃO',titulo:'Meu mês de '+extra.mes.nome,div:est.rank.div,linhas:linhas.concat(['Patente: '+est.rank.n])};
+    _patStory=patStoryMes(extra.mes.nome,extra.ret);
   }else{
-    linhas=[firmesTxt];
+    linhas=[est.firmes+' de '+est.total+' tópicos do edital firmes'];
     set('pat-ov-t','Nova patente: '+est.rank.n);
     set('pat-ov-p','Seu domínio dos tópicos, pesado pela cota do edital, chegou a esta patente. Se o domínio cair, a patente acompanha.');
-    _patStory={kicker:'PRONTIDÃO',titulo:'Patente: '+est.rank.n,div:est.rank.div,linhas};
+    _patStory=null;   // b311: patente fica dentro do app, promoção não gera imagem
   }
   const l=document.getElementById('pat-ov-l');if(l)l.innerHTML=linhas.map(s=>'<li>'+sanitize(s)+'</li>').join('');
-  const ins=document.getElementById('pat-ov-ins');if(ins)ins.innerHTML=patInsignia(est.rank.div);
+  const ins=document.getElementById('pat-ov-ins');if(ins){ins.classList.toggle('hidden',!est);ins.innerHTML=est?patInsignia(est.rank.div):'';}
+  const sh=document.getElementById('pat-ov-share');if(sh)sh.classList.toggle('hidden',modo==='promocao');
+  const ct=document.getElementById('pat-ov-cont');if(ct)ct.className=modo==='promocao'?'btn-primary':'btn-weak btn-neutral pat-ov-c';
   ov.classList.remove('hidden');
   patPreparar();
   _histSync();
@@ -6185,63 +6216,71 @@ function fecharPatente(e){
   _histSync();
   try{renderPatente();}catch(err){}
 }
-// Imagem do story: desenhada no aparelho (canvas 1080x1920); nada sai dele até o usuário compartilhar.
-function patDesenharInsigniaCanvas(g,cx,cy,div){
-  const S=10;
-  g.strokeStyle='#FFB26B';g.lineWidth=22;g.lineCap='round';g.lineJoin='round';
-  g.beginPath();
-  if(!div){g.arc(cx,cy,70,0,Math.PI*2);g.stroke();return;}
-  const mid=(8+8+(div-1)*7+8)/2;
-  for(let i=0;i<div;i++){const y=8+i*7;
-    g.moveTo(cx+(8-20)*S,cy+(y+8-mid)*S);g.lineTo(cx,cy+(y-mid)*S);g.lineTo(cx+(32-20)*S,cy+(y+8-mid)*S);}
-  g.stroke();
-}
-function patDesenharStory(g,W,H,d){
+// Imagem do story (mês de estudo): desenhada no aparelho (canvas 1080x1920); nada sai dele até o usuário compartilhar.
+// Texto entre o topo (250 px) e a cabeça da arte (~1060 px): fora das faixas do Instagram e sem cobrir o rosto.
+const PAT_ARTE='assets/arte/story_constancia.jpg';
+function patDesenharFundo(g,W,H,arte){
   const gr=g.createLinearGradient(0,0,W*.35,H);
   gr.addColorStop(0,'#1B2A55');gr.addColorStop(.6,'#0B1430');gr.addColorStop(1,'#3A1712');
   g.fillStyle=gr;g.fillRect(0,0,W,H);
-  g.textAlign='center';g.textBaseline='alphabetic';
-  g.fillStyle='#A7AEC5';g.font="600 46px 'Barlow Condensed',sans-serif";g.fillText(d.kicker,W/2,260);
-  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(W/2-170,420,340,340);
-  patDesenharInsigniaCanvas(g,W/2,590,d.div);
-  let px=130;g.fillStyle='#FFFFFF';
-  do{g.font='700 '+px+"px 'Barlow Condensed',sans-serif";px-=6;}while(g.measureText(d.titulo).width>W-160&&px>40);
-  g.fillText(d.titulo,W/2,960);
-  g.fillStyle='#C9CEDF';g.font="500 54px 'Barlow Condensed',sans-serif";
-  d.linhas.forEach((s,i)=>g.fillText(s,W/2,1070+i*86));
-  g.fillStyle='#8E97B5';g.font="500 38px 'Barlow Condensed',sans-serif";
-  g.fillText('Patente simbólica de domínio. Não é nota.',W/2,H-300);
-  g.fillStyle='#FFB26B';g.font="600 46px 'Barlow Condensed',sans-serif";
-  g.fillText('bomrillaz.github.io/ctsp-estudos',W/2,H-210);
+  if(arte){try{g.drawImage(arte,0,0,W,H);}catch(e){}}   // sem arte (rede, falha) fica o degradê
 }
-// O arquivo é gerado ao ABRIR o overlay: o iOS só deixa chamar navigator.share dentro do gesto, e o canvas/fonte são assíncronos.
-let _patBlob=null,_patArq=null,_patPrep=null;
+function patDesenharStory(g,W,H,d,arte){
+  patDesenharFundo(g,W,H,arte);
+  g.textAlign='center';g.textBaseline='alphabetic';
+  const texto=(s,y,cor,peso,px)=>{g.fillStyle=cor;g.font=peso+' '+px+"px 'Barlow Condensed',sans-serif";g.fillText(s,W/2,y);};
+  texto(d.kicker,300,'#A7AEC5',600,46);
+  let px=150;
+  do{g.font='700 '+px+"px 'Barlow Condensed',sans-serif";px-=6;}while(g.measureText(d.titulo).width>W-120&&px>40);
+  g.fillStyle='#FFFFFF';g.fillText(d.titulo,W/2,470);
+  texto(d.mes,590,'#FFB26B',700,100);
+  if(d.questoes)texto(d.questoes,690,'#C9CEDF',500,58);
+  texto(IG_ARROBA,820,'#FFFFFF',700,76);
+  texto('bomrillaz.github.io/ctsp-estudos',888,'#C9CEDF',600,40);
+  texto('Independente, sem vínculo com órgão público.',940,'#A7AEC5',500,34);
+}
+// O arquivo é gerado ao ABRIR o overlay: o iOS só deixa chamar navigator.share dentro do gesto, e o canvas/fonte/arte são assíncronos.
+let _patBlob=null,_patArq=null,_patPrep=null,_patArte=null,_patPronto=false;
+function patCarregarArte(){
+  if(_patArte)return Promise.resolve(_patArte);
+  return new Promise(r=>{
+    const t=setTimeout(()=>r(null),4000);   // rede presa não pode segurar a imagem
+    const fim=a=>{clearTimeout(t);r(a);};
+    try{const im=new Image();im.onload=()=>{_patArte=im;fim(im);};im.onerror=()=>fim(null);im.src=PAT_ARTE;}catch(e){fim(null);}
+  });
+}
 function patPreparar(){
-  _patBlob=null;_patArq=null;
+  _patBlob=null;_patArq=null;_patPronto=false;
   const d=_patStory;
   if(!d)return;
   _patPrep=(async()=>{
-    try{await document.fonts.load("700 80px 'Barlow Condensed'");}catch(e){}
+    const fontes=Promise.all([500,600,700].map(p=>document.fonts.load(p+" 80px 'Barlow Condensed'"))).catch(()=>{});
+    const [arte]=await Promise.all([patCarregarArte(),fontes]);
     const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;
-    patDesenharStory(cv.getContext('2d'),1080,1920,d);
-    const blob=await new Promise(r=>{try{cv.toBlob(r,'image/png');}catch(e){r(null);}});
+    patDesenharStory(cv.getContext('2d'),1080,1920,d,arte);
+    const blob=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.9);}catch(e){r(null);}});
     if(d!==_patStory||!blob)return;   // overlay já fechou/trocou
     _patBlob=blob;
-    try{_patArq=new File([blob],'prontidao.png',{type:'image/png'});}catch(e){_patArq=null;}
-  })().catch(()=>{});
+    try{_patArq=new File([blob],'prontidao.jpg',{type:'image/jpeg'});}catch(e){_patArq=null;}
+  })().catch(()=>{}).then(()=>{if(d===_patStory)_patPronto=true;});
 }
 function patBaixar(blob){
-  // Sem compartilhar arquivo (PC, iOS antigo): baixa o PNG.
+  // Sem compartilhar arquivo (PC, iOS antigo): baixa a imagem.
   const url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='prontidao.png';document.body.appendChild(a);a.click();a.remove();
+  a.href=url;a.download='prontidao.jpg';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
   showToast('Imagem salva. Poste no seu story.');
+}
+const PAT_LINK_STORY='https://bomrillaz.github.io/ctsp-estudos/?o=story';
+function patCopiarLink(){
+  const falhou=()=>showToast('Não deu para copiar. O endereço é '+PAT_LINK_STORY);
+  try{navigator.clipboard.writeText(PAT_LINK_STORY).then(()=>showToast('Link copiado'),falhou);}catch(e){falhou();}
 }
 // SÍNCRONA até o navigator.share: nada de await antes dele (perderia o gesto no iPhone).
 function patCompartilhar(){
   const blob=_patBlob,arq=_patArq;
-  if(!blob){   // ainda gerando (toque muito rápido): espera e baixa
-    (_patPrep||Promise.resolve()).then(()=>{if(_patBlob)patBaixar(_patBlob);else showToast('Não deu para gerar a imagem neste aparelho.');});
+  if(!blob){   // ainda gerando: baixar aqui perderia a folha de compartilhar; o próximo toque tem gesto novo
+    showToast(_patPronto?'Não deu para gerar a imagem neste aparelho.':'Preparando a imagem. Toque de novo em instantes.');
     return;
   }
   let pode=false;
@@ -10311,7 +10350,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.457';
+const APP_VERSAO='v1.458';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11294,6 +11333,7 @@ function estudarFraco(){
 }
 
 function renderChart(){
+  const bm=document.getElementById('pg-compartilhar-mes');if(bm)bm.classList.toggle('hidden',!patRetroMes(userStats.history,patMesAtual(new Date()).chave).dias);
   const bars=document.getElementById('chart-bars');
   const labels=document.getElementById('chart-labels');
   const meta=userStats.metaDiaria||10;
@@ -17362,9 +17402,13 @@ const EMPRESA={
   cnpj:'44.044.042/0001-08',          // MEI ativo; alimenta Termos e Politica de Privacidade
   email:'jvictor.projetos.ti@gmail.com',
   whatsapp:'(54) 99124-6171',
+  instagram:'https://www.instagram.com/prontidao.ctsp/',
   cidade:'Rio Grande do Sul',
   vigencia:'14 de dezembro de 2026'
 };
+const IG_ARROBA='@'+EMPRESA.instagram.split('/').filter(Boolean).pop();
+document.querySelectorAll('a[data-ig]').forEach(a=>{a.href=EMPRESA.instagram;});
+document.querySelectorAll('[data-ig-arroba]').forEach(e=>{e.textContent=IG_ARROBA;});
 // B99 — monta o link direto do WhatsApp com mensagem já escrita. Deriva os dígitos de
 // EMPRESA.whatsapp para haver UMA fonte de verdade: trocar o número lá em cima muda
 // todos os links de uma vez. Formato wa.me exige DDI+DDD+número só com dígitos.
@@ -17421,7 +17465,7 @@ const DOCS={
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
-    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. Você pode gerar uma imagem da promoção ou do seu mês para compartilhar; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
+    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. A patente fica dentro do app. Para compartilhar, em Meu progresso há o botão “Compartilhar meu mês” (e, do dia 1 ao 7, o cartão do mês anterior no Início): a imagem leva só os dias de estudo e as questões respondidas, sem nome e sem patente; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
     <h3>Existe um teste de questões sem criar conta?</h3>
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões.</p>
     <h3>Como funciona o teste grátis?</h3>
@@ -17606,7 +17650,13 @@ const ORIGEM_RE=/^[a-z0-9_]{1,24}$/;
   try{
     const p=new URLSearchParams(location.search),o=p.get('o');
     if(o===null)return;
-    if(ORIGEM_RE.test(o))localStorage.setItem('pr_o',JSON.stringify({o,ts:Date.now()}));
+    // b311: no navegador do Instagram o ?o= fica na barra, para ir junto no "abrir no navegador" (outro armazenamento).
+    // Recarregar ali nao renova o ts: a conta criada antes do ts novo perderia a origem (_item7Pos).
+    const ig=ehNavegadorInstagram();
+    let r=null;try{r=JSON.parse(localStorage.getItem('pr_o'));}catch(e){}
+    const jaTem=ig&&r&&r.o===o&&Date.now()-r.ts<30*86400000;
+    if(ORIGEM_RE.test(o)&&!jaTem)localStorage.setItem('pr_o',JSON.stringify({o,ts:Date.now()}));
+    if(ig)return;
     p.delete('o');const qs=p.toString();
     history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
   }catch(e){}
@@ -18577,6 +18627,7 @@ if('serviceWorker' in navigator){
 let deferredPrompt=null;
 function ehStandalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;}
 function ehIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent||'');}
+function ehNavegadorInstagram(){return /Instagram/.test(navigator.userAgent||'');}   // token do user agent: uso comum, sem doc oficial
 // b123 (R10): CriOS/FxiOS/EdgiOS no iPhone não têm o botão Compartilhar na barra de baixo —
 // só o Safari instala PWA de verdade nesse aparelho.
 function ehIOSNaoSafari(){return ehIOS()&&/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent||'');}
@@ -18607,6 +18658,7 @@ function instalarApp(){
 // simplify: fonte única da árvore de decisão de instalação — antes duplicada, em ordens
 // de branch diferentes, entre avaliarConviteInstalar() e montarInstalarLanding().
 function _varianteInstalar(){
+  if(ehNavegadorInstagram())return 'ig';         // não instala de dentro dele; o banner in-app não tem forma 'ig'
   if(deferredPrompt)return 'prompt';
   if(ehIOSNaoSafari())return 'ios-outro';
   if(ehIOS())return 'ios';
@@ -18641,6 +18693,7 @@ function abrirConviteInstalar(){
   var el=document.getElementById('install-banner');
   if(el)el.classList.remove('tour-ativo','tour-oculto');   // sobra de um tour interrompido
   avaliarConviteInstalar();
+  if(ehNavegadorInstagram()){showToast('Dentro do Instagram não dá para instalar. Toque no menu ⋯ e escolha abrir no navegador.');return;}
   if(el&&el.style.display==='none'){
     showToast('No menu do navegador, escolha "Instalar aplicativo" ou "Adicionar à tela inicial".');
   }
