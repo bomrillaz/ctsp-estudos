@@ -6193,8 +6193,23 @@ function abrirRetroMes(){
 }
 // b311: entrada fixa em Meu progresso, com o mês corrente. Não grava max nem mesVisto.
 function abrirMesAtual(){
-  const m=patMesAtual(new Date()),ret=patRetroMes(userStats.history,m.chave);
-  if(ret.dias)abrirPatente('corrente',null,{mes:m,ret});
+  if(!dataLoaded&&!progressoLocalOk)return;   // sem progresso carregado, aluno antigo pareceria "começando"
+  const x=patMesParaCompartilhar(new Date());
+  if(x)abrirPatente('corrente',null,x);else abrirPatente('inicio',null,{volta:patJaEstudou()});
+}
+// b314: mês sem estudo não esconde o botão; a imagem diz só o que é verdade (começando, ou voltando num mês novo), sem número.
+// Virada do mês: quem estudou nos últimos 7 dias não está "de volta"; até a 1ª resposta do mês novo vale o mês anterior.
+function patMesParaCompartilhar(hoje){
+  const m=patMesAtual(hoje),ret=patRetroMes(userStats.history,m.chave);
+  if(ret.dias)return{mes:m,ret};
+  const lim=diaLocal(new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate()-7));
+  const recente=(userStats.history||[]).some(e=>e&&typeof e.date==='string'&&e.date>=lim&&((e.n||0)+(e.fc||0)+(e.rs||0))>0);
+  const ma=patMesAnterior(hoje),ra=patRetroMes(userStats.history,ma.chave);
+  return recente&&ra.dias?{mes:ma,ret:ra}:null;
+}
+function patJaEstudou(){return (userStats.correct||0)+(userStats.wrong||0)>0||(userStats.history||[]).some(e=>e&&((e.n||0)+(e.fc||0)+(e.rs||0))>0);}
+function patStoryInicio(volta){
+  return{kicker:'PRONTIDÃO',titulo:volta?'De volta aos estudos':'Começando a estudar',mes:'para o CTSP',questoes:''};
 }
 function dispensarRetroMes(){
   patGravar({mesVisto:patMesAnterior(new Date()).chave});
@@ -6212,6 +6227,11 @@ function abrirPatente(modo,est,extra){
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
     set('pat-ov-p','A imagem leva só os dias e as questões. Sem nome e sem patente.');
     _patStory=patStoryMes(extra.mes.nome,extra.ret);
+  }else if(modo==='inicio'){
+    _patStory=patStoryInicio(extra.volta);
+    linhas=['Depois que você estudar, ela leva seus dias e questões do mês'];
+    set('pat-ov-t',_patStory.titulo);
+    set('pat-ov-p','A imagem conta que você está estudando para o CTSP. Sem nome e sem números.');
   }else if(modo==='mes'){
     _patMesChave=extra.mes.chave;
     linhas=linhasMes(extra.ret).concat(est.firmes+' de '+est.total+' tópicos do edital firmes');
@@ -10402,7 +10422,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.459';
+const APP_VERSAO='v1.460';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11386,7 +11406,7 @@ function estudarFraco(){
 }
 
 function renderChart(){
-  const bm=document.getElementById('pg-compartilhar-mes');if(bm)bm.classList.toggle('hidden',!patRetroMes(userStats.history,patMesAtual(new Date()).chave).dias);
+  const bm=document.getElementById('pg-compartilhar-mes');if(bm)bm.classList.toggle('hidden',!dataLoaded&&!progressoLocalOk);if(bm)bm.textContent=patMesParaCompartilhar(new Date())?'Compartilhar meu mês':patJaEstudou()?'Compartilhar minha volta aos estudos':'Compartilhar que estou começando';
   const bars=document.getElementById('chart-bars');
   const labels=document.getElementById('chart-labels');
   const meta=userStats.metaDiaria||10;
