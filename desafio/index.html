@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N09jonAD+HU8bZPErXvy+y7VtisToxgfT8bIm1zdEaw='; style-src 'sha256-70ug6df4oMSurDksLVqeTQGg+ZW/+U2y4ag+vPsEiAc='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Você foi desafiado</title>
+<meta name="description" content="Um colega te desafiou na Prontidão. Responda às mesmas questões e veja o placar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Prontidão · Bomrillaz">
+<meta property="og:title" content="Você foi desafiado">
+<meta property="og:description" content="Um colega te desafiou na Prontidão. Responda às mesmas questões e veja o placar.">
+<meta property="og:image" content="https://bomrillaz.github.io/ctsp-estudos/assets/arte/og_desafio.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://bomrillaz.github.io/ctsp-estudos/desafio/">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<style>html{background:#101B3D;color:#F7F3EC;font:16px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif}body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}h1{font-size:26px;margin:0 0 8px}a{color:#E2B45C;font-weight:700;display:inline-block;padding:12px 8px}</style>
+</head>
+<body>
+<h1>Você foi desafiado</h1>
+<a id="ir" href="../">Abrir o desafio na Prontidão</a>
+<noscript><p>Para responder ao desafio, ative o JavaScript do navegador.</p></noscript>
+<script>(function(){
+  var d=new URLSearchParams(location.search).get('d');
+  if(!d||d.length>300||!/^1\.[pb]\.(10|[0-9])\.[a-z0-9_]{2,12}(-[a-z0-9_]{2,12}){4}((-[a-z0-9_]{2,12}){5})?$/.test(d))d=null;
+  var u='../'+(d?'?d='+d+(d.charAt(2)==='p'?'&o=desafio':''):'');
+  document.getElementById('ir').href=u;
+  location.replace(u);
+})();</script>
+</body>
+</html>

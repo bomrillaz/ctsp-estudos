@@ -52,9 +52,10 @@ self.addEventListener('notificationclick', (e) => {
   })());
 });
 
-const CACHE = 'ctsp-cache-v49';
+const CACHE = 'ctsp-cache-v50';
 const SAME = [
   './', 'index.html', 'manifest.webmanifest',
+  'desafio/',   // b316: link de desafio abre offline em quem ja tem o app
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
   'assets/cesar-coin.png', 'assets/qrcode.js',
   'assets/loading-poster.jpg',   // PWA-07: loading.mp4 NAO entra (video pede Range, que o SW nao serve; 738 KB baixados a toa por CACHE). apresentacao.mp4 fora de proposito.

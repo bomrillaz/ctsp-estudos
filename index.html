@@ -581,6 +581,47 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .te-aviso{margin:14px 0;padding:12px 14px;background:var(--paper-2);border-left:3px solid var(--ember);border-radius:8px;font-size:13px;color:var(--text);}
 .te-erro{padding:10px 0;border-bottom:1px solid var(--line-soft);font-size:13px;}
 .te-erro p{margin:0 0 4px;}
+/* b316: desafio entre colegas. Abaixo do modal de confirmacao (X no meio do desafio) e do da imagem. */
+#duelo-overlay{z-index:calc(var(--z-modal) - 1);}
+.modal-box.du-box{max-width:560px;padding:0;display:flex;flex-direction:column;overflow:hidden;}
+.du-box .te-corpo{flex:1;min-height:0;}
+.du-box .doc-head{padding-top:12px;}
+/* b316 camada visual: faixa com arte (.dz-topo) reusa .tela-header--arte; com ela o cabeçalho da janela vira só o X por cima */
+.du-box.dz-com-arte{position:relative;}
+.du-box.dz-com-arte .doc-head{position:absolute;right:0;top:0;z-index:4;border:0;padding:12px;}
+.du-box.dz-com-arte .doc-head #du-tit{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;}
+/* faixa = a arte 16:9 inteira (os dois bombeiros, sem corte); texto na coluna do meio, sobre o céu */
+.du-box .tela-header.dz-topo{display:grid;grid-template-columns:minmax(0,1fr);margin:-16px -20px 16px;padding:0;border-radius:0;flex-shrink:0;background:var(--cbg);}
+.dz-topo>*{grid-area:1/1;position:relative;}
+.dz-topo>picture{align-self:start;}
+.dz-topo picture img{display:block;width:100%;height:auto;aspect-ratio:16/9;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);}
+.dz-txt{justify-self:center;align-self:start;width:max(46%,8.5em);text-align:center;padding:14px 0 12px;text-shadow:0 1px 8px var(--navy);}
+.dz-topo .tela-h-title{font-size:27px;line-height:1.02;margin:0;text-wrap:balance;}
+.dz-topo .tela-h-sub{font-size:13px;margin:6px 0 0;line-height:1.3;color:var(--w-90);}
+.dz-placar{display:flex;justify-content:center;gap:12px;margin-top:6px;font-family:var(--font-display);font-weight:700;color:var(--on-solid);line-height:1;}
+.dz-placar b{font-size:60px;}
+.dz-placar i{font-style:normal;font-size:30px;align-self:center;color:var(--w-82);}
+.dz-topo>.dz-lado{align-self:end;justify-self:start;margin:0 10px 10px;padding:3px 10px;border-radius:999px;background:rgba(9,14,31,.82);color:var(--on-solid);font-size:12px;font-weight:700;}
+.dz-topo>.dz-lado.dir{justify-self:end;}
+.dz-acoes{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.dz-acoes .btn-primary{min-height:48px;}
+.area-row.dz-card{position:relative;display:grid;width:100%;min-height:122px;overflow:hidden;padding:0;border:none;border-radius:18px;margin-bottom:12px;background:var(--cbg);color:var(--on-solid);font:inherit;text-align:center;}
+.dz-card .arte-c{width:100%;}
+.dz-card .arte-c img{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 36%;}
+.dz-card .arte-c::after{background:radial-gradient(ellipse 34% 90% at 50% 45%,rgba(9,14,31,.72),rgba(9,14,31,0));}
+.dz-card .area-row-info{position:relative;justify-self:center;align-self:center;width:46%;padding:10px 0;text-shadow:0 1px 8px var(--navy);}
+.dz-card .area-row-name,.dz-card .area-row-meta{display:block;}
+.dz-card .area-row-name{font-family:var(--font-display);font-weight:700;font-size:23px;line-height:1.05;color:var(--on-solid);}
+.dz-card .area-row-meta{font-size:13px;color:var(--w-90);margin-top:4px;}
+.dz-card:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+.du-lbl{font-size:12px;font-weight:800;color:var(--text3);margin:14px 0 6px;}
+.st-ops.du-chips{justify-content:flex-start;margin-bottom:0;}
+.du-nota{font-size:12px;color:var(--text3);margin-top:10px;}
+.du-link{width:100%;min-height:44px;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;}
+.du-rever{margin-top:16px;}
+@media (min-width:768px){.modal-box.du-box{border-radius:24px;}.dz-topo .tela-h-title{font-size:36px;}.dz-topo .tela-h-sub{font-size:14px;}.dz-placar b{font-size:88px;}
+  /* card largo: a arte fica inteira à direita e o texto à esquerda */
+  .area-row.dz-card{text-align:left;min-height:140px;}.dz-card .arte-c{width:min(440px,60%);}.dz-card .arte-c::after{background:linear-gradient(90deg,var(--cbg),var(--cbg-0) 30%);}.dz-card .area-row-info{justify-self:start;width:auto;padding:14px 20px;}}
 
 /* APP SHELL */
 #app{display:none;flex-direction:column;min-height:100vh;min-height:100dvh;}
@@ -3710,7 +3751,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="screen" id="screen-quiz">
       <div id="quiz-home-view">
         <div class="quiz-home">
-          <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_quiz" data-fx="0.72" data-fy="0.17">
+          <div class="tela-header tela-header--arte tela-header--aba" data-arte="cab_quiz" data-fx="0.748" data-fy="0.397">
             <h2 class="tela-h-title">Quiz</h2>
             <div class="tela-h-sub">Escolha uma área ou modo especial</div>
           </div>
@@ -3779,6 +3820,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
               </div>
             </div>
           </div>
+          <button type="button" class="area-row dz-card" id="quiz-desafio" data-arte="desafio" data-fx="0.5" data-fy="0.36" onclick="duMontar()"><span class="area-row-info"><span class="area-row-name">Desafiar um colega</span><span class="area-row-meta">5 ou 10 questões, por link</span></span></button>
           <div class="sec-title mt14">Todas as questões</div>
           <div class="area-list" id="area-list"></div>
         </div>
@@ -4176,36 +4218,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     </div>
   </div>
 
-  <!-- b298: promoção de patente e retrospectiva do mês (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync) -->
-  <div class="modal-overlay hidden" id="pat-overlay" role="dialog" aria-modal="true" aria-labelledby="pat-ov-t" onclick="fecharPatente(event)">
-    <div class="modal-box pat-ov-box" onclick="event.stopPropagation()">
-      <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharPatente()">&times;</button>
-      <div class="pat-ov-ins" id="pat-ov-ins"></div>
-      <h2 class="pat-ov-t" id="pat-ov-t"></h2>
-      <p class="pat-ov-p" id="pat-ov-p"></p>
-      <ul class="pat-ov-l" id="pat-ov-l"></ul>
-      <div class="hidden" id="pat-ov-share">
-        <canvas class="st-cv" id="pat-cv" width="1080" height="1920" role="img" aria-label="Prévia da imagem"></canvas>
-        <div class="st-ops" role="group" aria-label="Ajustes da imagem">
-          <button type="button" onclick="stOutraFrase()">Outra frase</button>
-          <button type="button" onclick="stOutroFundo()">Outro fundo</button>
-          <button type="button" id="st-escrever" aria-expanded="false" aria-controls="st-minha-w" onclick="stEscrever()">Escrever a minha</button>
-          <button type="button" id="st-tema" aria-pressed="false" onclick="stAlternar('verTema')">Mostrar tema</button>
-          <button type="button" id="st-nums" aria-pressed="false" onclick="stAlternar('verNums')">Mostrar números</button>
-        </div>
-        <div class="st-minha hidden" id="st-minha-w">
-          <label for="st-minha">Sua frase (até 90 letras)</label>
-          <input type="text" id="st-minha" maxlength="90" autocomplete="off" enterkeyhint="done" oninput="stMinha(this.value)" onkeydown="if(event.key==='Enter')this.blur()">
-        </div>
-        <button type="button" class="btn-primary" onclick="patCompartilhar()">Compartilhar imagem</button>
-        <button type="button" class="btn-weak btn-neutral pat-ov-c hidden" id="st-baixar" onclick="stBaixar()">Baixar imagem</button>
-        <p class="config-sub pat-ov-dica">No Instagram, escreva <span data-ig-arroba></span> para marcar a gente. Para pôr link no story, use a figurinha Link.</p>
-        <button type="button" class="btn-weak btn-neutral pat-ov-c" onclick="patCopiarLink()">Copiar link para a figurinha</button>
-      </div>
-      <button type="button" class="btn-primary" id="pat-ov-cont" onclick="fecharPatente()">Continuar estudando</button>
-    </div>
-  </div>
-
   <!-- b294: pergunta de bolso (fim de capítulo da Aula). X, Esc (OVERLAYS_ATIVOS) e clique fora = pular (ou continuar, se já respondeu) -->
   <div class="modal-overlay hidden" id="pb-overlay" role="dialog" aria-modal="true" aria-labelledby="pb-k" onclick="fecharPergunta(event)">
     <div class="modal-box pb-box" onclick="event.stopPropagation()">
@@ -4271,6 +4283,36 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   </div>
 </div>
 
+  <!-- b298: promoção de patente e retrospectiva do mês (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync) -->
+  <div class="modal-overlay hidden" id="pat-overlay" role="dialog" aria-modal="true" aria-labelledby="pat-ov-t" onclick="fecharPatente(event)">
+    <div class="modal-box pat-ov-box" onclick="event.stopPropagation()">
+      <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharPatente()">&times;</button>
+      <div class="pat-ov-ins" id="pat-ov-ins"></div>
+      <h2 class="pat-ov-t" id="pat-ov-t"></h2>
+      <p class="pat-ov-p" id="pat-ov-p"></p>
+      <ul class="pat-ov-l" id="pat-ov-l"></ul>
+      <div class="hidden" id="pat-ov-share">
+        <canvas class="st-cv" id="pat-cv" width="1080" height="1920" role="img" aria-label="Prévia da imagem"></canvas>
+        <div class="st-ops" role="group" aria-label="Ajustes da imagem">
+          <button type="button" id="st-frase" onclick="stOutraFrase()">Outra frase</button>
+          <button type="button" id="st-fundo" onclick="stOutroFundo()">Outro fundo</button>
+          <button type="button" id="st-escrever" aria-expanded="false" aria-controls="st-minha-w" onclick="stEscrever()">Escrever a minha</button>
+          <button type="button" id="st-tema" aria-pressed="false" onclick="stAlternar('verTema')">Mostrar tema</button>
+          <button type="button" id="st-nums" aria-pressed="false" onclick="stAlternar('verNums')">Mostrar números</button>
+        </div>
+        <div class="st-minha hidden" id="st-minha-w">
+          <label for="st-minha">Sua frase (até 90 letras)</label>
+          <input type="text" id="st-minha" maxlength="90" autocomplete="off" enterkeyhint="done" oninput="stMinha(this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+        </div>
+        <button type="button" class="btn-primary" onclick="patCompartilhar()">Compartilhar imagem</button>
+        <button type="button" class="btn-weak btn-neutral pat-ov-c hidden" id="st-baixar" onclick="stBaixar()">Baixar imagem</button>
+        <p class="config-sub pat-ov-dica">No Instagram, escreva <span data-ig-arroba></span> para marcar a gente. Para pôr link no story, use a figurinha Link.</p>
+        <button type="button" class="btn-weak btn-neutral pat-ov-c" id="pat-copiar" onclick="patCopiarLink()">Copiar link para a figurinha</button>
+      </div>
+      <button type="button" class="btn-primary" id="pat-ov-cont" onclick="fecharPatente()">Continuar estudando</button>
+    </div>
+  </div>
+
 <!-- Modal Meta Diária -->
 <div class="modal-overlay hidden" id="modal-busca" role="dialog" aria-modal="true" aria-label="Buscar no conteúdo" onclick="fecharBuscaGlobal(event)">
   <div class="modal-box" onclick="event.stopPropagation()" style="max-width:540px;width:94%;max-height:82vh;display:flex;flex-direction:column">
@@ -4326,6 +4368,14 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="modal-title" id="confirm-title"></div>
     <div class="modal-sub" id="confirm-sub"></div>
     <div id="confirm-acoes" style="display:flex;flex-direction:column;gap:8px;margin-top:16px"></div>
+  </div>
+</div>
+
+<!-- b316: desafio entre colegas (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync). Fora do #app: abre sem conta. -->
+<div class="modal-overlay hidden" id="duelo-overlay" role="dialog" aria-modal="true" aria-labelledby="du-tit" onclick="fecharDuelo(event)">
+  <div class="modal-box du-box" onclick="event.stopPropagation()">
+    <div class="doc-head"><div class="doc-tit" id="du-tit">Desafio entre colegas</div><button class="doc-fechar" type="button" aria-label="Fechar" onclick="fecharDuelo()">✕</button></div>
+    <div class="te-corpo" id="du-corpo"></div>
   </div>
 </div>
 
@@ -6053,9 +6103,9 @@ const ST_DIA=['Estudei hoje. Pouco, mas estudei.','No tempo que o serviço deixo
 const ST_INICIO=['Comecei a estudar.','O primeiro passo foi abrir o caderno.'];
 const ST_VOLTA=['Voltei. Recomeçar também conta.','De volta aos estudos.'];
 const ST_MARCOS={3:'3 dias de estudo. Já é um começo.',7:'7 dias de estudo. Um de cada vez.',14:'14 dias de estudo. Página por página.',30:'30 dias de estudo. Contados um a um.'};
-const ST_FUNDOS=['noite','manha','tarde','frente'];   // assets/arte/story_<nome>.jpg, com o mascote; 'frente' abre marco e volta
+const ST_FUNDOS=['noite','manha','tarde','frente','estudando'];   // assets/arte/story_<nome>.jpg, com o mascote; 'frente' abre marco e volta
 const ST_CENAS=['mes_noite','mes_manha','mes_tarde'];   // o calendário do mês ocupa o lugar do mascote: só o cenário
-function stFundos(d){return d.cal?ST_CENAS:ST_FUNDOS;}
+function stFundos(d){return d.du?['assets/arte/story_desafio'+(d.du.tipo==='convite'?'':'_fim')+'.webp']:d.cal?ST_CENAS:ST_FUNDOS;}
 let _stSessao=null;
 function stFrases(proprias){   // intercala autorais e conhecidas, para "Outra frase" variar o tom
   const r=[],a=proprias.map(t=>({t}));
@@ -6131,8 +6181,9 @@ function stControles(){
     b.classList.toggle('hidden',!d||!d[dado]);
     if(b.setAttribute)b.setAttribute('aria-pressed',String(!!(d&&d[ver])));
   });
+  [['st-frase',d&&d.frases.length>1],['st-fundo',d&&stFundos(d).length>1]].forEach(([id,ok])=>{const b=g(id);if(b)b.classList.toggle('hidden',!ok);});
   const cv=g('pat-cv');
-  if(cv&&cv.setAttribute&&d){const f=d.frases[d.i];cv.setAttribute('aria-label','Prévia da imagem: '+[f.t,f.a,d.verTema&&d.tema,d.verNums&&d.nums].filter(Boolean).join('. '));}
+  if(cv&&cv.setAttribute&&d){const f=d.frases[d.i];cv.setAttribute('aria-label','Prévia da imagem: '+[d.du&&d.du.alt,f.t,f.a,d.verTema&&d.tema,d.verNums&&d.nums].filter(Boolean).join('. '));}
 }
 function renderPatente(){
   const el=document.getElementById('pat-topo'),rt=document.getElementById('pat-retro'),pn=document.getElementById('pat-card'),nm=document.getElementById('dash-nome');
@@ -6350,6 +6401,10 @@ function abrirPatente(modo,est,extra){
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
     set('pat-ov-p',semNome);
     _patStory=patStoryMes(extra.mes,extra.ret);
+  }else if(modo==='duelo'){   // b316: convite ou placar do desafio
+    set('pat-ov-t',extra.du.tipo==='convite'?'Convite do desafio':'Resultado do desafio');
+    set('pat-ov-p','Feita no seu aparelho. Sem nome.');
+    _patStory=stBase(extra.frases,0,{du:extra.du,fundo:0});   // cada tipo tem uma arte só
   }else if(modo==='inicio'){
     set('pat-ov-t',extra.volta?'De volta aos estudos':'Começando a estudar');
     set('pat-ov-p',semNome);
@@ -6370,6 +6425,10 @@ function abrirPatente(modo,est,extra){
   const ins=document.getElementById('pat-ov-ins');if(ins){ins.classList.toggle('hidden',!est);ins.innerHTML=est?patInsignia(est.rank.div):'';}
   const sh=document.getElementById('pat-ov-share');if(sh)sh.classList.toggle('hidden',modo==='promocao');
   const ct=document.getElementById('pat-ov-cont');if(ct)ct.className=modo==='promocao'?'btn-primary':'btn-weak btn-neutral pat-ov-c';
+  const du=modo==='duelo';   // b316: o placar fica na imagem (sem frase própria), o link copiado é o do desafio
+  const be=document.getElementById('st-escrever');if(be)be.classList.toggle('hidden',du);
+  set('pat-copiar',du?'Copiar link do desafio':'Copiar link para a figurinha');
+  set('pat-ov-cont',du?'Voltar':'Continuar estudando');
   clearTimeout(_stMinhaT);stEscrever(true);
   if(_patStory){const cv=document.getElementById('pat-cv'),g=cv&&cv.getContext&&cv.getContext('2d');if(g&&g.clearRect)g.clearRect(0,0,1080,1920);}   // não mostrar a imagem da vez anterior
   stControles();
@@ -6394,6 +6453,7 @@ function patDesenharFundo(g,W,H,arte){
   const gr=g.createLinearGradient(0,0,W*.35,H);
   gr.addColorStop(0,'#1B2A55');gr.addColorStop(.6,'#0B1430');gr.addColorStop(1,'#3A1712');
   g.fillStyle=gr;g.fillRect(0,0,W,H);
+  g.imageSmoothingQuality='high';   // artes 756x1344 sao ampliadas aqui
   if(arte){try{g.drawImage(arte,0,0,W,H);}catch(e){}}   // sem arte (rede, falha) fica o degradê
 }
 function stQuebrar(g,s,larg){
@@ -6402,8 +6462,9 @@ function stQuebrar(g,s,larg){
   if(l)ls.push(l);
   return ls;
 }
-function patDesenharStory(g,W,H,d,arte){
+function patDesenharStory(g,W,H,d,arte,logo){
   patDesenharFundo(g,W,H,arte);
+  if(d.du)return duDesenhar(g,W,H,d,logo);   // b316
   const X=96,L=W-X-170,f=d.frases[d.i];
   const fonte=(peso,px)=>{g.font=peso+' '+px+"px 'Barlow Condensed',sans-serif";};
   if(d.cal){const v=g.createLinearGradient(0,800,0,1450);v.addColorStop(0,'rgba(11,20,48,.72)');v.addColorStop(1,'rgba(11,20,48,0)');g.fillStyle=v;g.fillRect(0,800,W,650);}   // calendário por cima da arte
@@ -6413,7 +6474,8 @@ function patDesenharStory(g,W,H,d,arte){
   const tema=d.verTema&&d.tema,nums=d.verNums&&d.nums;
   const extras=(f.a?alt(f.a,600,50):0)+(tema?alt(tema,500,50):0)+(nums?alt(nums,500,50):0)+80;
   let px=d.cal?128:150,ls;
-  const teto=d.cal?270:Math.max(230,580-extras);
+  // 'estudando': a cabeça começa em 41% da altura (787 px); o texto tem de acabar antes
+  const teto=d.cal?270:stFundos(d)[d.fundo]==='estudando'?Math.max(150,460-extras):Math.max(230,580-extras);
   for(;;){fonte(700,px);ls=stQuebrar(g,f.t,L);if(px<=56||(ls.length*px*1.04<=teto&&ls.every(s=>g.measureText(s).width<=L)))break;px-=6;}
   ls=ls.flatMap(s=>{const r=[];let l='';for(const c of s){if(l&&g.measureText(l+c).width>L){r.push(l);l='';}l+=c;}return r.concat(l);});   // palavra maior que a linha (frase da pessoa)
   let y=280+px*.8;
@@ -6444,7 +6506,7 @@ function patCarregarArte(nome){
   return new Promise(r=>{
     const t=setTimeout(()=>r(null),4000);   // rede presa não pode segurar a imagem
     const fim=a=>{clearTimeout(t);r(a);};
-    try{const im=new Image();im.onload=()=>{_patArtes[nome]=im;fim(im);};im.onerror=()=>fim(null);im.src='assets/arte/story_'+nome+'.jpg';}catch(e){fim(null);}
+    try{const im=new Image();im.onload=()=>{_patArtes[nome]=im;fim(im);};im.onerror=()=>fim(null);im.src=nome.includes('/')?nome:'assets/arte/story_'+nome+'.jpg';}catch(e){fim(null);}
   });
 }
 function patPreparar(){
@@ -6453,10 +6515,10 @@ function patPreparar(){
   if(!d)return;
   _patPrep=(async()=>{
     const fontes=Promise.all([500,600,700].map(p=>document.fonts.load(p+" 80px 'Barlow Condensed'"))).catch(()=>{});
-    const [arte]=await Promise.all([patCarregarArte(stFundos(d)[d.fundo]),fontes]);
+    const [arte,,logo]=await Promise.all([patCarregarArte(stFundos(d)[d.fundo]),fontes,d.du?patCarregarArte('assets/cesar-coin.png'):null]);
     if(d!==_patStory)return;   // outra frase/fundo já pediu desenho novo
     const cv=document.getElementById('pat-cv');   // a prévia É a imagem final
-    patDesenharStory(cv.getContext('2d'),1080,1920,d,arte);
+    patDesenharStory(cv.getContext('2d'),1080,1920,d,arte,logo);
     const blob=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.9);}catch(e){r(null);}});
     if(d!==_patStory||!blob)return;   // overlay já fechou/trocou
     _patBlob=blob;
@@ -6477,8 +6539,10 @@ function patBaixar(blob){
 }
 const PAT_LINK_STORY='https://bomrillaz.github.io/ctsp-estudos/?o=story';
 function patCopiarLink(){
-  const falhou=()=>showToast('Não deu para copiar. O endereço é '+PAT_LINK_STORY);
-  try{navigator.clipboard.writeText(PAT_LINK_STORY).then(()=>showToast('Link copiado'),falhou);}catch(e){falhou();}
+  const link=_patModo==='duelo'&&_duLink?_duLink:PAT_LINK_STORY;
+  const falhou=()=>showToast('Não deu para copiar. O endereço é '+link);
+  const du=_patModo==='duelo'&&_du&&_du.fase==='enviar'?_du:null;   // b316: copiou o link do convite = mandou
+  try{navigator.clipboard.writeText(link).then(()=>{if(du)du.mandou=true;showToast('Link copiado');},falhou);}catch(e){falhou();}
 }
 // SÍNCRONA até o navigator.share: nada de await antes dele (perderia o gesto no iPhone).
 function patCompartilhar(){
@@ -7392,7 +7456,7 @@ auth.onAuthStateChanged(async user=>{
       try{ult=+sessionStorage.getItem(chave)||0;sessionStorage.setItem(chave,String(Date.now()));ok=true;}catch(e){}
       if(ok&&Date.now()-ult>15000){location.reload();return;}
     }
-    showAuth();return;
+    showAuth();duAbrirPendente();return;
   }
   _houveSessao=true; // b160: marca antes de qualquer coisa que possa lançar no resto do ramo
   currentUser=user;
@@ -7442,7 +7506,7 @@ auth.onAuthStateChanged(async user=>{
     // Só o 1º login depois do "Remover" vê o nó inexistente; nos seguintes vale a mesma heurística do painel
     // (nome === e-mail, sem carimbo de revogação), senão a conta recriada passaria a ler o texto de revogada.
     _pendenteMotivo=(_noInexistente||(userProfile.nome===emailNorm&&!userProfile.revogadoEm))?'recriada':'revogada';
-    showAuth('pending');return;
+    showAuth('pending');duAbrirPendente();return;
   }
   // PS3/A3 (v18): e-mail confirmado é pré-requisito pra ler conteudo/ (espelha a regra do
   // RTDB — admin bypassa lá e aqui). TEM de vir ANTES de carregarConteudo(): a regra nova
@@ -7457,7 +7521,7 @@ auth.onAuthStateChanged(async user=>{
     try{const r=await user.getIdTokenResult();if(r.claims.email_verified!==true)await user.getIdToken(true);}catch(e){}
   }
   if(!user.emailVerified&&!isAdmEmail&&!(userProfile&&userProfile.admin===true)){
-    mostrarTelaConfirmarEmail();return;
+    mostrarTelaConfirmarEmail();return;   // b316: nada de abrir desafio aqui (ficaria escondido atrás desta tela); o link fica guardado
   }
   // PS1: o banco (TOPICOS/QI/FCI/RESUMOS_BANCO/INCIDENCIA) só existe em memória depois
   // daqui. Nunca entrar no app (nem na animação de boas-vindas) com ele vazio.
@@ -10285,6 +10349,7 @@ async function initApp(){
 //  • URL inválida = ignora em silêncio e segue o fluxo normal (splash).
 // Retorna true se despachou, false se não havia deep link utilizável.
 function consumirDeepLink(){
+  if(duAbrirPendente())return true;   // b316: desafio recebido toma o lugar do tour e do splash, como o deep link
   let h='';
   try{h=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();}
   catch(e){return false;}                       // %-encoding quebrado
@@ -10581,7 +10646,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.461';
+const APP_VERSAO='v1.462';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11947,7 +12012,7 @@ function linhaAreaHTML({a,meta,perfil,corpo,off}){
 }
 // b306: arte dos cabecalhos de tela (.tela-header--arte, data-arte/fx/fy). Mesma geometria dos cards (.arte-c). Sem arte (onerror) fica navy puro.
 function montarArtesCabecalho(){
-  document.querySelectorAll('.tela-header--arte[data-arte],.pg-hero-main[data-arte]').forEach(h=>{
+  document.querySelectorAll('.tela-header--arte[data-arte],.pg-hero-main[data-arte],.dz-card[data-arte]').forEach(h=>{
     if(h.querySelector('.arte-c'))return;
     h.insertAdjacentHTML('afterbegin',`<span class="arte-c" aria-hidden="true">${arteHTML(h.dataset.arte,[+h.dataset.fx,+h.dataset.fy])}</span>`);
   });
@@ -12161,7 +12226,7 @@ function iniciarDiagnostico(){
   const porArea=3;
   const buckets={};
   Object.keys(AI).forEach(area=>{
-    buckets[area]=shuffle(Object.values(allQuestoes).filter(q=>q.area===area&&!TESTE_IDS.has(q.id))).slice(0,porArea);   // b297: quem fez o Teste de Prontidão não repete as 12 no Diagnóstico
+    buckets[area]=shuffle(Object.values(allQuestoes).filter(q=>q.area===area&&!TESTE_IDS.has(q.id))).slice(0,porArea);   // b297/b316: quem viu o Teste de Prontidão ou um desafio não repete as públicas no Diagnóstico
   });
   // Intercalar: 1 de cada área por rodada, mantendo variedade ao longo do simulado
   const fila=[];
@@ -15080,6 +15145,8 @@ function _histAbertos(){
   if(v&&v.classList.contains('open'))a.push('vis');
   const po=document.getElementById('pat-overlay');
   if(po&&!po.classList.contains('hidden'))a.push('pat');   // b298: promoção/retrospectiva da patente
+  const du=document.getElementById('duelo-overlay');
+  if(du&&!du.classList.contains('hidden'))a.push('duelo');   // b316
   return a;
 }
 function _histSync(){
@@ -15097,6 +15164,12 @@ window.addEventListener('popstate',()=>{
   if(typeof _pb!=='undefined'&&_pb){fecharPergunta();_histSync();return;}   // pergunta de bolso por cima: fecha ela (sem gravar) e devolve a entrada do overlay de baixo
   const po=document.getElementById('pat-overlay');
   if(po&&!po.classList.contains('hidden')){fecharPatente();return;}   // b298
+  const du=document.getElementById('duelo-overlay');
+  if(du&&!du.classList.contains('hidden')){   // b316: se o desafio pedir confirmação (ou ela estiver aberta), devolve a entrada
+    const cf=document.getElementById('modal-confirm');
+    if(cf&&!cf.classList.contains('hidden'))fecharConfirm();else fecharDuelo();
+    _histSync();return;
+  }
   const v=document.getElementById('aula-vis');
   if(v&&v.classList.contains('open'))fecharVisualizador();
   else aplCheio(false);
@@ -17871,12 +17944,355 @@ function abrirDoc(tipo){
   box.classList.remove('hidden');
 }
 // ═══════════════════════════════
+// b316: DESAFIO ENTRE COLEGAS, etapa 1 (por link, sem servidor).
+// ?d=1.<p|b>.<acertos de quem mandou>.<id-id-...> leva só ids, nunca texto. p = públicas (TESTE_GRATIS), b = banco inteiro.
+// NAO grava BKT, FSRS, Caderno, sequencia, meta nem RTDB: o que fica e so local (localStorage).
+// Teto: o link e adulteravel e o gabarito esta no aparelho (brincadeira, nunca premio). Upgrade: no proprio no RTDB (etapa 2).
+// ═══════════════════════════════
+const DU_BASE='https://bomrillaz.github.io/ctsp-estudos/';
+// Artes: assets/arte/desafio-* (16:9, um bombeiro em cada ponta), story_desafio.webp (convite) e story_desafio_fim.webp (resultado).
+const DU_PRAZO=3*86400000;   // link pendente (ex.: esperando login) expira
+// Públicas do desafio = as 12 do Teste (TESTE_GRATIS) + estas. Gerado por materiais/entregas/publicacao/gerar_publicas_b316.js: não editar à mão.
+const DU_EXTRAS=[{"id":"b1_47","a":"AT1","e":"Conforme a RT CBMRS nº 05, Parte 03/2025, o PSPCI aplica-se às edificações que atendam CUMULATIVAMENTE aos requisitos de:","o":["Grau de risco baixo ou médio, área total edificada de até 750 m² e até 3 pavimentos.","Grau de risco exclusivamente baixo, área de até 200 m² e até 2 pavimentos.","Qualquer grau de risco, área de até 1.500 m² e até 3 pavimentos.","Grau de risco baixo, médio ou alto, área de até 750 m² e até 4 pavimentos.","Grau de risco médio, área de até 750 m² e pavimento único."],"g":0,"x":"O item 2.1 exige o atendimento de TODOS os requisitos: (a) grau de risco de incêndio baixo ou médio; (b) área total edificada de até 750 m²; (c) até 3 pavimentos. A única exceção à alínea 'b' são as divisões F-11 e F-12, que podem ir de 750 m² até 1.500 m² (item 2.1.1). Área de até 200 m² e 2 pavimentos é o critério de BAIXO RISCO (RT 05 P02), que é dispensa de licenciamento, não PSPCI.","d":"RT CBMRS nº 05, Parte 03/2025, item 2.1"},{"id":"b1_98","a":"AT1","e":"Segundo os arts. 40 e 41 da LC 14.376/2013, quanto às penalidades pelo descumprimento da Lei:","o":["são quatro (advertência, multa, interdição e embargo); o CBMRS aplica as três primeiras e o município embarga.","são quatro, todas aplicadas pelo CBMRS, inclusive o embargo, por ato do Comandante-Geral.","são três (advertência, multa e interdição), sem previsão de embargo na Lei, todas aplicadas pelo CBMRS em qualquer caso.","são quatro, mas o embargo compete ao CBMRS e a interdição ao município, conforme o art. 41.","são advertência, multa e embargo; a interdição só pode ser decretada pelo Poder Judiciário."],"g":0,"x":"Art. 40: advertência, multa, interdição e embargo. Art. 41: o CBMRS aplica as três primeiras; o §1º dá ao MUNICÍPIO a competência de embargar. O Decreto 51.803 (art. 10) lista só as penalidades do CBMRS (advertência, multa e multa diária, interdição): por isso \"embargo não está no decreto\" e \"embargo está na lei\" são ambas verdade.","d":"LC 14.376/2013, arts. 40 e 41, § 1º"},{"id":"b1_34","a":"AT1","e":"Segundo a RT CBMRS nº 11 Parte 01/2016 (Saídas de Emergência), sobre as portas das rotas de saída, assinale a alternativa CORRETA:","o":["As portas devem abrir no sentido do trânsito de saída quando a população total da edificação for superior a 100 pessoas.","A barra antipânico (ABNT NBR 11785) torna-se obrigatória nas portas quando a população total for superior a 50 pessoas.","As portas devem abrir no sentido de saída quando a população total for superior a 50 pessoas; a barra antipânico torna-se obrigatória quando a população for superior a 200 pessoas.","A barra antipânico é exigida em qualquer edificação com rota de saída, independentemente da população total.","Portas de salas com capacidade acima de 30 pessoas já exigem a instalação de barra antipânico."],"g":2,"x":"Duas faixas populacionais clássicas: as portas de corredores, acessos e descargas devem ABRIR NO SENTIDO DE SAÍDA quando a população total superar 50 pessoas (item 5.5.4.1); a BARRA ANTIPÂNICO (ABNT NBR 11785) só é obrigatória quando a população total superar 200 pessoas (item 5.5.4.6). O mesmo vale para salas: acima de 50 abrem para fora (5.5.4.2), acima de 200 exigem barra antipânico (5.5.4.7).","d":"RT CBMRS nº 11 Parte 01/2016, itens 5.5.4.1 e 5.5.4.6"},{"id":"b1_36","a":"AT1","e":"De acordo com a RT CBMRS nº 11 Parte 01/2016, sobre o dimensionamento das saídas de emergência (fórmula N = P/C), é CORRETO afirmar:","o":["A unidade de passagem (UP) tem largura fixada em 0,60 m.","A largura mínima das saídas, em regra (ocupações em geral), é de 1,20 m.","A unidade de passagem é de 0,55 m e a largura mínima das saídas, para as ocupações em geral, é de 1,10 m.","O acesso principal deve ter de 40% a 50% das unidades de passagem exigidas.","Em locais de reunião de público (F-5, F-6, F-11 e F-12), as saídas podem situar-se na mesma parede, sem afastamento mínimo."],"g":2,"x":"A unidade de passagem (UP) é fixada em 0,55 m (nota 1 do item 5.4.1.2) e a largura mínima das saídas para as ocupações em geral é de 1,10 m (item 5.4.2.1). O acesso principal deve ter de 60% a 70% das UP exigidas (nota 2 do 5.4.1.2.2). Em locais de reunião de público (F-5, F-6, F-11 e F-12) deve haver mais de uma saída, situadas em paredes diversas, com afastamento mínimo de 10 m (item 5.4.1.2.2).","d":"RT CBMRS nº 11 Parte 01/2016, itens 5.4.1.2, 5.4.2.1 e 5.4.1.2.2"},{"id":"b1_88","a":"AT1","e":"Segundo o art. 30 da LC 14.376/2013, para a implementação das medidas de segurança contra incêndio, a altura da edificação a ser considerada é:","o":["a altura ascendente, definida na alínea \"a\" do inciso II do art. 6º.","a altura descendente, definida na alínea \"b\" do inciso II do art. 6º.","a maior entre a altura ascendente e a descendente.","a medida do nível de descarga até o ponto mais alto da cobertura, incluídos áticos e casas de máquinas.","a fixada caso a caso pelo CBMRS na análise do PPCI."],"g":0,"x":"Texto literal do art. 30: \"a altura da edificação a ser considerada é a definida na alínea 'a' do inciso II do art. 6.º\" (ascendente: do nível de descarga ao ponto mais baixo do piso do pavimento mais baixo). A RT 01/2024 (5.1.3) e a RT 11 P01 (4.1.1, Nota) falam em altura descendente; como a LC está acima das RTs, a questão que pergunta pelo art. 30 tem resposta ascendente. Pergunta sobre a RT: descendente.","d":"LC 14.376/2013, art. 30 c/c art. 6º, II"},{"id":"b2_05","a":"AT2","e":"Os quatro princípios de extinção de incêndio atacam, cada um, um elemento específico do tetraedro do fogo. Assinale a associação CORRETA:","o":["Abafamento–Comburente / Resfriamento–Calor / Retirada ou controle de material–Combustível / Quebra da reação em cadeia–Reação em cadeia.","Abafamento–Calor / Resfriamento–Comburente / Retirada ou controle de material–Combustível / Quebra da reação em cadeia–Reação em cadeia.","Abafamento–Comburente / Resfriamento–Combustível / Retirada ou controle de material–Calor / Quebra da reação em cadeia–Reação em cadeia.","Abafamento–Reação em cadeia / Resfriamento–Calor / Retirada ou controle de material–Combustível / Quebra da reação em cadeia–Comburente.","Abafamento–Comburente / Resfriamento–Calor / Retirada ou controle de material–Reação em cadeia / Quebra da reação em cadeia–Combustível."],"g":0,"x":"MABOM Cap.1, item 7: abafamento ataca o comburente (7.1); resfriamento atua no calor (7.2); retirada ou controle de material interfere no combustível (7.3); quebra da reação em cadeia interrompe os radicais livres da combustão (7.4). O manual não estabelece hierarquia de prioridade entre os quatro princípios, cada um ataca um elemento distinto do tetraedro do fogo.","d":"MABOM CBMMG Cap.1, item 7 (Princípios de Extinção)"},{"id":"b2_24","a":"AT2","e":"Sobre os tipos de chama descritos no MABOM, assinale a alternativa CORRETA:","o":["A chama difusa, por misturar bem os reagentes antes da ignição, tende à combustão completa e à cor azulada.","Na chama pré-misturada o comburente é misturado ao combustível antes da ignição, tendendo à combustão completa (azulada); a chama de um incêndio é difusa, turbulenta e propagante.","A chama de um incêndio é tipicamente pré-misturada, laminar e estacionária sobre o material.","Chamas de difusão maiores que 30 cm são, em regra, laminares e de baixa turbulência.","A cor amarelada da chama indica combustão completa, sem qualquer liberação de carbono livre."],"g":1,"x":"Na chama pré-misturada o comburente já está misturado ao combustível antes do aquecimento, favorecendo combustão completa (azulada). Na difusa a mistura ocorre na zona de reação, resultando em combustão incompleta e cor amarelada. Como regra, chamas difusas maiores que 30 cm são turbulentas e menores que 10 cm, laminares. A chama de um incêndio é difusa, turbulenta e propagante.","d":"MABOM CBMMG (2020): Cap.1, item 5 (Tipos de Chama)"},{"id":"b2_56","a":"AT2","e":"Sobre o aparelho proporcionador de espuma (MABOM, Cap. 3, item 2.17), é CORRETO:","o":["Para sugar o LGE, a pressão do corpo de bomba deve passar de 75 PSI, e a pré-mistura pode ser a 1%, 3% ou 6%.","Sugar o LGE exige 100 PSI de pressão residual na ponta do esguicho proporcionador, regulada no seletor.","A pré-mistura entre água e LGE só pode ser feita na proporção de 3%, sem outra regulagem possível.","Dispensa o esguicho proporcionador, pois a espuma já sai formada e aerada do próprio aparelho.","Tem entrada e saída para mangueiras de 1½\", compatíveis com as linhas de ataque do esguicho regulável e do proporcionador."],"g":0,"x":"O manual exige pressão do corpo de bomba acima de 75 PSI (5 kgf/cm²) para o poder de sucção, e a pré-mistura pode ser a 1%, 3% ou 6%, regulada no seletor. Os 100 PSI são a pressão residual das vazões do esguicho regulável, não da sucção de LGE. São três proporções, não uma. É o esguicho proporcionador que aera a pré-mistura e forma a espuma. A entrada e a saída do aparelho são de 2½\".","d":"MABOM CBMMG (2020), Cap. 3, item 2.17 (Aparelho proporcionador de espuma)"},{"id":"a2_25","a":"AT2","e":"Sobre as técnicas com esguicho no ataque DIRETO (Cap.5 MABOM), qual alternativa diferencia CORRETAMENTE Pacote D'água e Jato Mole?","o":["Pacote D'água aplica porções de água na base do foco, abrindo e fechando a manopla; Jato Mole aplica pouca água, sem abertura total da manopla, a pequena distância do foco, para evitar reignição.","Pacote D'água é técnica do ataque indireto; Jato Mole é técnica do ataque combinado.","Ambas usam a vazão máxima do esguicho (125 GPM), diferindo apenas no ângulo do jato.","Jato Mole é aplicado de fora da edificação, mirando o teto do cômodo.","Pacote D'água exige jato neblinado de 120°, enquanto o Jato Mole exige jato compacto de 0°."],"g":0,"x":"Ambas são técnicas do ataque DIRETO, com vazão MÍNIMA (30 GPM ou 115 LPM). Pacote D'água: porções de água na base do foco, abrindo e fechando a manopla, evitando a projeção de materiais sólidos. Jato Mole: pouca água, sem abertura total da manopla, a pequena distância do foco, para evitar a reignição e permitir a movimentação do material combustível.","d":"MABOM CBMMG (2020): Cap.5, itens 4.1 e 4.2 (Técnicas com Esguicho)"},{"id":"b2_32","a":"AT2","e":"Sobre a alavanca Halligan (Cap.7 MABOM), assinale a alternativa CORRETA:","o":["É fabricada em várias peças parafusadas entre si, em alumínio, para reduzir o peso da ferramenta.","É forjada em peça única de aço carbono tratado e zincado (para não produzir faísca), reunindo os conceitos de pé de cabra/garfo, alavanca, ponteira e adz (cunha).","Foi criada no Brasil, na década de 1990, exclusivamente para operações de salvamento veicular.","Serve apenas como ferramenta de corte, não podendo alavancar, perfurar nem golpear superfícies.","É de uso proibido em incêndios, por produzir centelhas a cada impacto contra estruturas metálicas."],"g":1,"x":"Criada pelo bombeiro Hugh A. Halligan (anos 1940), é forjada em peça única (~4 kg, 45 a 140 cm) de aço carbono tratado termicamente e zincado, o zincado evita a produção de faísca nos impactos. Reúne os conceitos de pé de cabra (garfo), alavanca, pique/ponteira e o adz (cunha), servindo para alavancar, perfurar, cortar, torcer e golpear.","d":"MABOM CBMMG (2020): Cap.7, item 2.2.2 (Alavanca Halligan)"},{"id":"b2_26","a":"AT2","e":"Sobre os cilindros de ar do EPR (Cap.2 MABOM), qual associação de material × pressão nominal de trabalho está CORRETA?","o":["Cilindro de aço: pressão nominal de 200 bar.","Cilindro de aço: pressão nominal de 310 bar.","Cilindro de composite: pressão nominal de 100 bar.","Cilindro de fibra de carbono: pressão nominal de 50 bar.","Cilindro de aço: é o mais leve de todos, com peso médio de 4,0 kg."],"g":0,"x":"MABOM, Cap. 2, item 4.6. O cilindro de aço (volume interno ~7 L) trabalha com pressão nominal de 200 bar e pesa ~12,5 kg. O de composite (alumínio + resina) chega a 300 bar e ~5,5 kg; o de fibra de carbono chega a ~310 bar e ~4,0 kg (o mais leve). Logo, correta é a associação aço → 200 bar.","d":"MABOM CBMMG (2020), Cap. 2, item 4.6 (cilindros de ar do EPR)"},{"id":"b3_77","a":"AT3","e":"Segundo o P 201 (Informações Gerais para SBV) do ITO 23/CBMMG (3ª ed. 2021), assinale a alternativa que define CORRETAMENTE uma faixa etária.","o":["Neonato: do nascimento até completar 28 dias de vida.","Lactente: bebê que teve alta da maternidade até 1 ano de idade.","Criança: de 1 ano até completar exatos 12 anos.","Adulto: a partir dos 18 anos completos.","Neonato: do primeiro mês de vida até a alta hospitalar."],"g":1,"x":"As faixas do ITO 23 são FUNCIONAIS, não etárias fixas. Lactente = da alta da maternidade até 1 ano (correta). Neonato = dos primeiros minutos de vida até a alta da maternidade, não os 28 dias de outras referências. Criança = de 1 ano até a puberdade (pelos pubianos/axilares e broto mamário), não até 12 anos fixos. Adulto = da puberdade em diante, não a partir dos 18.","d":"ITO 23/CBMMG (3ª ed. 2021), P 201, item 1 (Faixas etárias)"},{"id":"b3_245","a":"AT3","e":"Para a retirada de vítima com indicação de RMC, em decúbito ou instável no interior de veículo, o P 104 do ITO 23/CBMMG determina, CORRETAMENTE:","o":["Em decúbito dorsal, priorizar a prancha rígida, com o rolamento como técnica de escolha para a transferência.","Em decúbito dorsal, priorizar a maca colher; em decúbito ventral ou dentro de veículo, a prancha rígida; evitar o rolamento.","Em decúbito ventral ou no interior de veículo, priorizar a maca colher, reservando a prancha rígida só ao decúbito dorsal.","O rolamento é a técnica padrão de retirada em qualquer posição, sem necessidade de maca colher ou prancha.","Em qualquer posição da vítima, o KED é o recurso prioritário e a maca colher é reservada às exceções."],"g":1,"x":"P 104 (p. 35): para a retirada, prioriza-se a maca colher sempre que possível, com a vítima em decúbito dorsal; em decúbito ventral ou no interior de veículo, a prancha rígida. A técnica de rolamento deve ser evitada, sendo aceitável em decúbito ventral ou na ausência da maca colher. O KED só se houver necessidade de içamento ou por decisão fundamentada do chefe da guarnição.","d":"ITO 23/CBMMG (3ª ed./2021), P104 RMC, item 4, p. 35"},{"id":"b3_25","a":"AT3","e":"Sobre os tipos de hemorragia quanto ao vaso atingido, a hemorragia ARTERIAL caracteriza-se por:","o":["Sangue escuro, de fluxo contínuo e lento, sem relação com os batimentos cardíacos","Sangramento em lençol, superficial e de pequeno volume, típico de lesões da pele","Sangue vermelho vivo, em jato pulsátil, acompanhando os batimentos cardíacos","Ausência de sangramento visível, com formação de hematoma apenas nos tecidos profundos","Sangue rosado e espumoso, exclusivamente, proveniente das vias aéreas inferiores"],"g":2,"x":"Arterial: sangue vermelho vivo, em jato pulsátil, com perda rápida e abundante (P508, p. 287). Venosa: sangue vermelho escuro, contínuo e lento, escorrendo, mas a perda PODE ser abundante. Capilar: goteja, cor intermediária entre vivo e escuro, e normalmente se estanca com pressão direta. A hemorragia externa exsanguinante arterial é incontrolável mesmo após compressão direta, por isso o controle é prioridade.","d":"ITO 23/CBMMG (3ª ed./2021), P508 Hemorragia (classificação anatômica: arterial, venosa, capilar)"},{"id":"b3_283","a":"AT3","e":"Sobre a desativação da bateria de 12 V do veículo sinistrado, segundo a ITO 34, assinale a CORRETA:","o":["Desconecta-se primeiro o cabo do polo positivo e só depois o negativo, para não gerar centelha na retirada da bateria.","Desconecta-se primeiro o polo negativo e depois o positivo; o corte duplo dos cabos, nessa ordem, também serve.","A bateria deve ser desconectada antes de qualquer uso dos comandos elétricos do próprio veículo, sem exceção.","Se a bateria estiver inacessível, o desencarceramento e a extração só podem começar depois de acessá-la.","Depois de desconectada, a bateria deve permanecer no veículo, para não gerar centelha ao ser movida."],"g":1,"x":"ITO 34, p. 127: as baterias devem ser desconectadas de preferência APÓS usar comandos elétricos do veículo que ajudem a criar acessos; desconecta-se primeiro o polo NEGATIVO (evita centelha) e depois o positivo; vale o corte duplo na mesma ordem; o cenário ideal é retirar a bateria e levá-la à área de descarte. Se ficar inacessível, os trabalhos seguem COM o risco ativo, recomendando-se ligar o pisca-alerta.","d":"ITO 34 CBMMG, item 14.3.1.4 (Baterias), p. 127"},{"id":"b3_28","a":"AT3","e":"Conforme a IT nº 010/AODC-GCG (Busca, Salvamento e Resgate), a operação que visa exclusivamente à preservação de bens materiais contra a ação do fogo, fumaça, água ou estruturas em colapso é denominada:","o":["Salvamento","Resgate","Salvatagem","Proteção","Salvaguarda"],"g":2,"x":"Salvatagem restringe-se à preservação de BENS MATERIAIS contra fogo, fumaça, água ou estruturas em colapso. A Proteção abrange a vida de pessoas e animais e também os bens; o Salvamento visa salvar vidas, com foco na manutenção das funções vitais e no não agravamento das lesões (e, na letra da IT, também a recuperação de bens materiais).","d":"IT nº 010/AODC-GCG: item 4 (Conceitos e Definições)"},{"id":"b4_83","a":"AT4","e":"Segundo a LC 10.990/1997, a licença-maternidade da servidora militar e a licença-paternidade do servidor militar duram, respectivamente:","o":["180 dias e 30 dias consecutivos.","120 dias e 15 dias consecutivos.","180 dias e 15 dias consecutivos.","120 dias e 30 dias consecutivos.","180 dias e 8 dias consecutivos."],"g":0,"x":"Art. 78: licença-maternidade de 180 dias, mediante inspeção médica e sem prejuízo da remuneração. Art. 81 (red. LC 15.165/18): licença-paternidade de 30 dias consecutivos, sem prejuízo da remuneração, inclusive em casos de natimorto. Os prazos de 120 dias e de 8 ou 15 dias são de redações antigas, hoje superadas.","d":"LC 10.990/1997, arts. 78 e 81 (red. LC 15.165/18)"},{"id":"b4_10","a":"AT4","e":"Sobre acumulação de cargos públicos (art. 37, XVI, CF/1988), é PERMITIDA a acumulação de:","o":["Dois cargos de magistratura.","Dois cargos militares estaduais de diferentes instituições.","Um cargo técnico ou científico com um cargo de magistério.","Dois cargos de professor, ainda que com horários incompatíveis.","Cargo militar com cargo civil de chefia na Administração Pública."],"g":2,"x":"A EC 138/2025 deu nova redação ao art. 37, XVI, \"b\": passou a permitir a acumulação de um cargo de professor com OUTRO DE QUALQUER NATUREZA. Antes da emenda, a alínea exigia que o segundo cargo fosse técnico ou científico. Por isso o par magistério + cargo técnico ou científico segue permitido, agora como caso particular da regra mais ampla, sempre com compatibilidade de horários e respeito ao teto do inciso XI.","d":"CF/1988, art. 37, XVI, \"b\" (redação da EC 138/2025)"},{"id":"b4_30","a":"AT4","e":"Segundo a Constituição do Estado do RS (art. 130), ao Corpo de Bombeiros Militar, dirigido pelo Comandante-Geral, competem:","o":["Exclusivamente a prevenção e o combate de incêndios em edificações e áreas de risco.","A polícia ostensiva e a preservação da ordem pública em todo o território estadual.","A prevenção e o combate de incêndios, as buscas e salvamentos, as ações de defesa civil e a polícia judiciária militar.","Apenas as ações de defesa civil, sendo-lhe vedado o exercício da polícia judiciária militar.","A guarda externa dos estabelecimentos prisionais e o patrulhamento das rodovias estaduais."],"g":2,"x":"Art. 130 da CE/RS: ao CBM, dirigido pelo Comandante-Geral (oficial da ativa do quadro de Bombeiro Militar, do último posto da carreira), competem a prevenção e o combate de incêndios, as buscas e salvamentos, as ações de defesa civil e a polícia judiciária militar, na forma de lei complementar. Polícia ostensiva e ordem pública são da Brigada Militar (art. 129).","d":"CE/RS art. 130 (red. EC 67/14)"},{"id":"b4_65","a":"AT4","e":"No CPM, pratica o crime de INSUBMISSÃO (art. 183) aquele que:","o":["Sendo militar, ausenta-se da unidade sem licença por mais de oito dias consecutivos.","Sendo militar, abandona o posto ou lugar de serviço designado sem ordem de superior.","Sendo convocado, deixa de se apresentar à incorporação no prazo marcado, ou, apresentando-se, ausenta-se antes do ato oficial de incorporação.","Sendo militar, recusa-se a cumprir ordem legal de superior sobre matéria de serviço.","Sendo militar, reúne-se com outros militares para, coletivamente, recusar obediência a superior."],"g":2,"x":"Insubmissão (art. 183 CPM) é crime próprio do CONVOCADO (ainda civil) que deixa de se apresentar à incorporação no prazo marcado, ou se ausenta antes do ato oficial de incorporação, pena de impedimento, de três meses a um ano. Não confundir com deserção (militar ausente por mais de 8 dias, art. 187) nem com abandono de posto (art. 195).","d":"CPM (DL 1.001/1969), art. 183"},{"id":"b4_19","a":"AT4","e":"Sobre o Inquérito Policial Militar (CPPM), qual alternativa está INCORRETA?","o":["O IPM é a apuração sumária de fato que configure crime militar e de sua autoria.","A autoridade militar não pode arquivar o IPM.","O inquérito é sigiloso, mas o seu encarregado pode permitir que o advogado do indiciado dele tome conhecimento.","O IPM só pode ser instaurado mediante requisição do Ministério Público Militar.","O inquérito deve terminar em 20 dias se o indiciado estiver preso e em 40 dias quando ele estiver solto."],"g":3,"x":"A INCORRETA é a que restringe a instauração à requisição do MP: o art. 10 do CPPM prevê VÁRIAS formas de instauração do IPM, de ofício pela autoridade militar, por delegação de superior, requisição do MP, decisão do STM, requerimento do ofendido e a partir de sindicância. Logo, não se restringe à requisição do MP.","d":"CPPM arts. 9º, 10, 16, 20 e 24; IR 008/Cor-G CBMRS"},{"id":"b4_02","a":"AT4","e":"Sobre a Sindicância Militar (IR 006), quem pode instaurá-la no âmbito do CBMRS?","o":["Apenas o Corregedor-Geral do CBMRS, no exercício da atividade correcional.","As autoridades da IR 006, do Comandante-Geral aos Comandantes de Subunidades, inclusive Diretores e Chefes.","Apenas o Comandante-Geral do CBMRS, vedada a delegação a outras autoridades.","Apenas os Oficiais que ocupem o posto de Coronel na ativa da corporação.","Qualquer servidor militar estadual, independentemente de posto ou função."],"g":1,"x":"Pela IR 006 (item 2.I), instauram Sindicância: Comandante-Geral, Subcomandante-Geral, Corregedor-Geral, Comandantes de OBM, Diretores, Chefes de Assessorias, Seção, Centros e Divisões e Comandantes de Subunidades. Não é apenas o Corregedor-Geral nem somente o Comandante-Geral, não se exige o posto de Coronel e a instauração não cabe a qualquer servidor militar.","d":"IR 006 Corregedoria-Geral CBMRS"},{"id":"b5_68","a":"AT5","e":"Segundo o Decreto 57.390/2023 (art. 20), o militar estadual é considerado em destino quando, mantendo seu estado efetivo no OPM/OCBM a que pertence, dele se afasta por situações como:","o":["Frequentar curso com duração de até seis meses.","Ser incluído definitivamente em outro OPM/OCBM por promoção.","Passar à disposição de órgão estranho à corporação.","Fixar nova residência em município limítrofe.","Manifestar intenção de transferência por interesse próprio via BIT."],"g":0,"x":"Art. 20: em destino é quando o militar permanece em seu estado efetivo enquanto afastado por curso de até seis meses (I), sanção/pena (II), cooperação eventual (III), missão no exterior (IV), competições/representações (V), serviço da justiça (VI) ou encargo temporário (VII). Passar à disposição de órgão estranho à corporação é situação de adido (art. 24, II), não em destino.","d":"Decreto 57.390/2023, art. 20, I"},{"id":"b5_72","a":"AT5","e":"O Decreto 57.390/2023 (art. 42) trata da movimentação por excepcional interesse público, para situações emergenciais (calamidades, aumento pontual de criminalidade, locais de difícil provimento). Sobre ela, é correto afirmar que:","o":["Pode ser realizada por ato do Comandante-Geral, independentemente dos requisitos dos arts. 7º e 13 do Decreto.","Depende de prévia autorização do Governador e do Secretário da Segurança Pública.","Só pode ocorrer após a inscrição dos militares no BIT.","Exige o cumprimento integral dos prazos de trânsito e instalação antes de efetivar-se.","Aplica-se apenas a oficiais superiores."],"g":0,"x":"Art. 42: a movimentação por excepcional interesse público, em situações emergenciais, pode ser feita por ato do Comandante-Geral, devidamente justificada, independentemente dos requisitos dos arts. 7º e 13. Os locais de difícil provimento são definidos por ato do Comandante-Geral (parágrafo único).","d":"Decreto 57.390/2023, art. 42"},{"id":"b5_54","a":"AT5","e":"Conforme a Lei 6.196/1971, NÃO serão abonadas as diárias de viagem ao Policial Militar quando:","o":["pernoitar fora de sua sede, a serviço da Corporação, em município distante.","for designado, por conveniência do serviço, para curso fora do Estado por mais de trinta dias.","o deslocamento for para município a mais de 100 km da sede, com pernoite.","o afastamento da sede de sua Unidade for por período inferior a 8 (oito) horas consecutivas.","for chamado a depor como testemunha em processo penal de terceiro."],"g":3,"x":"Art. 29, 'e': não se abona diária quando o afastamento da sede for inferior a 8 horas consecutivas. Também não se abona nos dias de viagem com passagem que inclua alimentação/alojamento (a), quando réu em crime não funcional/militar (b), no deslocamento conjunto da Unidade (c) e em diligência a menos de 50 km com transporte acessível (d).","d":"Lei 6.196/1971: art. 29"},{"id":"b5_53","a":"AT5","e":"Segundo o Decreto nº 40.986/2001, NÃO será autorizado o exercício de serviço extraordinário ao servidor policial-militar que:","o":["Estiver escalado em atividade-fim da Corporação.","Estiver percebendo diárias de viagem, a qualquer título.","Já tiver cumprido 20 horas extras no mês.","For praça em função de comando.","Atuar em ocorrência de grande vulto."],"g":1,"x":"Pelo §3º do art. 2º (red. Dec. 41.255/2001), não se autoriza serviço extraordinário a quem percebe diárias de viagem (a qualquer título) nem a detentores de função gratificada/cargo em comissão, ressalvados oficiais intermediários, subalternos e praças em função de comando. Para atividades meramente administrativas também não há autorização (art. 3º).","d":"Decreto 40.986/2001 - Serviço Extraordinário"},{"id":"b5_92","a":"AT5","e":"Conforme o Caderno Temático de Documentação Técnica (ABM, 2023), assinale a alternativa que distingue corretamente Cópia Autêntica e Cópia Autenticada:","o":["Autêntica é a reprodução obtida por meio mecânico ou fotográfico do documento; autenticada é a que foi assinada de próprio punho pela autoridade que a expede.","Ambas dispensam qualquer conferência com o documento original, bastando a aposição do carimbo do órgão expedidor no verso.","Autêntica é a reprodução literal conferida com o original e assinada por autoridade competente; autenticada é reconhecida como verdadeira por carimbo ou certificação digital que atesta conferir com o original.","Autenticada só tem validade documental se for emitida e assinada diretamente pelo Comandante-Geral da corporação.","Autêntica e autenticada são termos sinônimos, sem qualquer distinção técnica quanto à forma de reprodução ou conferência."],"g":2,"x":"Cópia Autêntica: reprodução literal conferida com o original e assinada por autoridade competente. Cópia Autenticada: reprodução por qualquer processo (mecânico, fotográfico etc.), reconhecida como verdadeira por carimbo ou certificação digital, com assinatura de quem confere com o original.","d":"Caderno Temático de Documentação Técnica: ABM 2023 (Cópia Autêntica e Autenticada)"},{"id":"b5_44","a":"AT5","e":"Conforme a IT nº 03/AODC-GCG, caracteriza 'ocorrência de vulto' (de encaminhamento obrigatório da Ficha de Ocorrência em PDF ao CCOB) a ocorrência que:","o":["For um atendimento pré-hospitalar simples, sem vítima grave.","Envolver vítima fatal, qualquer que seja a ocorrência.","For uma vistoria técnica de rotina previamente agendada.","Consistir em palestra educativa em escola.","For um teste de funcionamento de viatura no quartel."],"g":1,"x":"A IT nº 03 enumera as situações de 'ocorrência de vulto', entre elas: vítima fatal (em qualquer ocorrência), envolvimento de militar/autoridade/estrangeiro, buscas a desaparecido, produtos perigosos, prédio público, catástrofes e viaturas institucionais. Atendimentos rotineiros e ações educativas não se enquadram.","d":"IT nº 03/AODC-GCG: Ocorrência de Vulto"}];
+const DU_PARES=[['a1_04','b1_98']];   // nunca no mesmo duelo: uma entrega parte da outra
+function duPublicas(){return TESTE_GRATIS.concat(DU_EXTRAS);}   // função: TESTE_GRATIS é declarado mais abaixo
+function duConflita(id,ids){return DU_PARES.some(p=>p.includes(id)&&p.some(o=>o!==id&&ids.includes(o)));}
+let _du=null,_duMem=null,_duLink='';
+function duCodificar(tipo,hits,ids){return '1.'+tipo+'.'+hits+'.'+ids.join('-');}
+function duLer(s){   // tudo o que vem do link e desconfiavel: so passa o formato exato
+  if(typeof s!=='string'||s.length>300)return null;
+  const m=/^1\.([pb])\.(10|[0-9])\.([a-z0-9_-]+)$/.exec(s);
+  if(!m)return null;
+  const tipo=m[1],hits=+m[2],ids=m[3].split('-');
+  if((ids.length!==5&&ids.length!==10)||hits>ids.length||new Set(ids).size!==ids.length)return null;
+  if(!ids.every(i=>/^[a-z0-9_]{2,12}$/.test(i)))return null;
+  if(ids.some(i=>duConflita(i,ids)))return null;
+  if(tipo==='p'){const pub=new Set(duPublicas().map(q=>q.id));if(!ids.every(i=>pub.has(i)))return null;}
+  return{tipo,hits,ids};
+}
+function duUrl(tipo,hits,ids){return DU_BASE+'desafio/?d='+duCodificar(tipo,hits,ids);}   // desafio/index.html tem o OG proprio e repassa para a raiz
+function _duGuardarPendente(d){
+  _duMem=d;
+  try{localStorage.setItem('pr_duelo_link',JSON.stringify({d,ts:Date.now()}));}catch(e){}
+}
+function _duPendente(){
+  try{const r=JSON.parse(localStorage.getItem('pr_duelo_link')||'null');
+    if(r&&typeof r.d==='string'&&Date.now()-r.ts<DU_PRAZO)return r.d;}catch(e){}
+  return _duMem;
+}
+function _duLimparPendente(){_duMem=null;try{localStorage.removeItem('pr_duelo_link');}catch(e){}}
+// Mesmo tratamento do ?o= (b311): no navegador do Instagram o ?d= fica na barra, para ir junto no "abrir no navegador".
+(function _duCapturar(){
+  try{
+    const p=new URLSearchParams(location.search),d=p.get('d');
+    if(d===null)return;
+    _duGuardarPendente(d.slice(0,301));
+    if(ehNavegadorInstagram())return;
+    p.delete('d');const qs=p.toString();
+    history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+  }catch(e){}
+})();
+// Respostas por desafio (chave sem os acertos): reabrir o mesmo link nao deixa responder de novo para melhorar o placar.
+function _duFeitos(){
+  try{const r=JSON.parse(localStorage.getItem('pr_duelo_feitos')||'null');if(r&&typeof r==='object'&&!Array.isArray(r))return r;}catch(e){}
+  return{};
+}
+function _duSalvarFeito(du){
+  const f=_duFeitos();
+  f[du.tipo+':'+du.ids.join('-')]={r:du.r,papel:du.papel,ts:Date.now()};
+  Object.keys(f).sort((a,b)=>(f[b].ts||0)-(f[a].ts||0)).slice(20).forEach(k=>delete f[k]);
+  try{localStorage.setItem('pr_duelo_feitos',JSON.stringify(f));}catch(e){}
+}
+function _duLerFeito(tipo,ids){
+  const x=_duFeitos()[tipo+':'+ids.join('-')];
+  if(x&&Array.isArray(x.r)&&x.r.length<=ids.length&&x.r.every(n=>Number.isInteger(n)&&n>=0&&n<5))return{r:x.r.slice(),papel:x.papel==='criador'?'criador':'convidado'};
+  return null;
+}
+// Questao no formato do Teste. No tipo p vem sempre das publicas deste arquivo (funciona sem conta); no b, do banco carregado.
+function duQ(tipo,id){
+  if(tipo==='p'){const q=duPublicas().find(x=>x.id===id);return q?{id:q.id,a:q.a,e:q.e,o:q.o,g:q.g,x:q.x,d:q.d}:null;}
+  if(!Object.prototype.hasOwnProperty.call(allQuestoes,id))return null;
+  const q=allQuestoes[id];
+  return{id,a:q.area,e:q.e,o:q.ops,g:q.g,x:q.exp,d:q.doc};
+}
+// Fora do sorteio: revisao vencida, respondida hoje e o que esta na fila aberta do Quiz (o desafio nao adianta o gabarito delas).
+function duForaDoSorteio(){
+  const f=(userStats&&userStats.questoesFSRS)||{},agora=Date.now(),hoje=diaLocal(),fora=new Set();
+  Object.keys(f).forEach(id=>{const x=f[id];if(!x)return;
+    if((x.next&&x.next<=agora)||(x.last&&diaLocal(new Date(x.last))===hoje))fora.add(id);});
+  if(sessaoQuizViva())quizQueue.forEach(q=>q&&fora.add(q.id));
+  if(simTimer)simQuestoes.forEach(q=>q&&fora.add(q.id));   // simulado em curso: nao adiantar o gabarito
+  return fora;
+}
+function duSortear(tipo,area,n){
+  const ids=tipo==='p'?duPublicas().map(q=>q.id):Object.keys(allQuestoes);
+  const pool=ids.filter(id=>area==='todas'||(duQ(tipo,id)||{}).a===area);
+  const fora=duForaDoSorteio(),livres=shuffle(pool.filter(id=>!fora.has(id)));
+  // com poucas publicas pode faltar: completa com as demais em vez de nao deixar desafiar
+  const r=[];
+  for(const id of livres.concat(shuffle(pool.filter(id=>fora.has(id))))){if(r.length>=n)break;if(!duConflita(id,r))r.push(id);}
+  return r.length===n&&r.every(id=>/^[a-z0-9_]{2,12}$/.test(id))?r:null;
+}
+function duPlacar(du){return du.ids.reduce((s,id,i)=>{const q=duQ(du.tipo,id);return s+(q&&du.r[i]===q.g?1:0);},0);}
+function duVeredito(eu,colega){return eu>colega?'Você venceu':eu<colega?'O colega levou essa':'Empate';}
+// 'de Buscas e Salvamentos' ou 'para o CTSP' (as questoes sao autorais, nao sao da prova; mais de uma área, ou banco não carregado)
+function duAreaTxt(du){const a=new Set(du.ids.map(id=>(duQ(du.tipo,id)||{}).a));const k=a.size===1?[...a][0]:'';return k&&AI[k]?'de '+AI[k].nome:'para o CTSP';}
+
+function _duEl(){
+  const ov=document.getElementById('duelo-overlay');
+  return{ov,c:document.getElementById('du-corpo'),aberto:!!ov&&!ov.classList.contains('hidden')};
+}
+function _duAbrirCaixa(){
+  const{ov,aberto}=_duEl();
+  if(!aberto){ov.classList.remove('hidden');_histSync();}
+}
+function _duTela(html){
+  const{c}=_duEl(),cx=c.closest&&c.closest('.du-box');
+  if(cx)cx.classList.toggle('dz-com-arte',html.indexOf('dz-topo')>-1);
+  c.innerHTML=html;c.scrollTop=0;_duAbrirCaixa();
+}
+// Faixa com arte, como os cabecalhos do app. titulo/sub sao sanitizados aqui; extra ja vem montado.
+function _duTopo(titulo,sub,extra,lados){
+  return '<div class="tela-header dz-topo">'+arteHTML('desafio',[.5,.36],false)
+    +'<div class="dz-txt"><h3 class="tela-h-title">'+sanitize(titulo)+'</h3>'+(sub?'<p class="tela-h-sub">'+sanitize(sub)+'</p>':'')+(extra||'')+'</div>'+(lados||'')+'</div>';
+}
+// Botoes empilhados: o primeiro e o principal, nunca quebram em duas linhas a 390 px.
+function _duBtn(id,rotulo,principal){return '<button type="button" class="'+(principal?'btn-primary':'btn-weak btn-neutral btn-bloco')+'" id="'+id+'">'+sanitize(rotulo)+'</button>';}
+function _duClique(id,fn){const b=document.getElementById(id);if(b)b.onclick=fn;}
+function _duAviso(titulo,texto,botoes){
+  _du={fase:'aviso'};
+  _duTela(_duTopo(titulo)+'<p>'+sanitize(texto)+'</p><div class="dz-acoes">'+(botoes||[]).map((b,i)=>_duBtn('du-av'+i,b.rotulo,!i)).join('')+'</div>');
+  (botoes||[]).forEach((b,i)=>_duClique('du-av'+i,b.fn));
+}
+function _duFecharJa(){
+  const{ov,aberto}=_duEl();
+  if(!aberto)return;
+  _duLimparPendente();_du=null;_duLink='';
+  ov.classList.add('hidden');
+  _histSync();
+}
+// X, Esc (FECHAR_MODAL), clique fora e Voltar (_histSync) passam por aqui. No meio do desafio, confirma.
+function fecharDuelo(e){
+  if(e&&e.target!==e.currentTarget)return;
+  if(!_duEl().aberto)return;
+  const meio=_du&&_du.fase==='jogar',semMandar=_du&&_du.fase==='enviar'&&!_du.mandou;
+  if(!meio&&!semMandar){_duFecharJa();return;}
+  confirmarAcao({titulo:meio?'Sair do desafio?':'Sair sem mandar?',
+    texto:_du.papel==='criador'?'O colega só recebe o desafio se você mandar o link. Saindo agora, ele se perde.':'As respostas já confirmadas ficam salvas. Para continuar, abra o link de novo.',
+    acoes:[{rotulo:'Sair',primaria:true,fn:_duFecharJa},{rotulo:'Continuar no desafio',fn:()=>{}}]});
+}
+
+// ── Montar ──
+function duMontar(){
+  if(!currentUser||(!dataLoaded&&!progressoLocalOk)||!Object.keys(allQuestoes).length){showToast('Carregando seu progresso. Tente de novo em instantes.');return;}
+  _du={fase:'montar',tipo:'b',area:'todas',n:5};
+  _duDesenharMontar();
+}
+function _duDesenharMontar(foco){
+  const m=_du;
+  const soCinco=m.tipo==='p'&&m.area!=='todas';   // 8 publicas por area: 10 so em "Todas"
+  if(soCinco)m.n=5;
+  const chips=(k,ops)=>'<div class="st-ops du-chips" role="group" aria-label="'+sanitize(k[1])+'">'+ops.map(([v,r])=>'<button type="button" data-k="'+k[0]+'" data-v="'+sanitize(v)+'" aria-pressed="'+(String(m[k[0]])===String(v))+'">'+sanitize(r)+'</button>').join('')+'</div>';
+  _duTela(_duTopo('Desafie um colega','Você responde primeiro e manda o link.')
+    +'<div class="du-lbl">Quem você vai desafiar?</div>'+chips(['tipo','Quem você vai desafiar'],[['b','Colega que já usa'],['p','Colega que ainda não usa']])
+    +'<div class="du-lbl">Área</div>'+chips(['area','Área'],[['todas','Todas']].concat(TESTE_AREAS.map(k=>[k,AI[k].nome])))
+    +(m.tipo==='p'?'<p class="du-nota">Com quem ainda não usa vão só as questões abertas.'+(soCinco?' Por área, são 5.':'')+' No fim aparece o convite para o teste de 7 dias.</p>':'')
+    +'<div class="du-lbl">Quantas questões?</div>'+chips(['n','Quantas questões'],soCinco?[[5,'5']]:[[5,'5'],[10,'10']])
+    +'<div class="dz-acoes">'+_duBtn('du-comecar','Começar',true)+'</div>');
+  const{c}=_duEl();
+  c.querySelectorAll('.du-chips button').forEach(b=>{b.onclick=()=>{
+    const k=b.dataset.k;
+    _du[k]=k==='n'?+b.dataset.v:b.dataset.v;
+    _duDesenharMontar('[data-k="'+k+'"][data-v="'+b.dataset.v+'"]');
+  };});
+  if(foco){const f=c.querySelector(foco);if(f)f.focus();}
+  _duClique('du-comecar',()=>duCriar(_du.tipo,_du.area,_du.n));
+}
+function duCriar(tipo,area,n){
+  const ids=duSortear(tipo,area,n);
+  if(!ids){showToast('Não há questões suficientes para esse desafio.');return;}
+  _duLimparPendente();
+  _du={fase:'jogar',papel:'criador',tipo,ids,hits:null,r:[],sel:-1,conf:false};
+  _duSalvarFeito(_du);
+  _duQuestao();
+}
+
+// ── Abrir um link recebido ──
+function duAbrirPendente(){
+  const s=_duPendente();
+  if(!s)return false;
+  if(_du&&_duEl().aberto)return true;
+  const l=duLer(s);
+  if(!l){_duLimparPendente();showToast('Esse link de desafio não é válido. Peça um novo.');return false;}
+  if(l.tipo==='b'){
+    const aprovado=!!(currentUser&&userProfile&&userProfile.aprovado===true);
+    if(!currentUser){
+      _duAviso('Um colega te desafiou','Esse desafio usa o banco completo de questões. Entre na sua conta para responder. O desafio fica guardado neste aparelho.',
+        [{rotulo:'Entrar',fn:()=>{const{ov}=_duEl();_du=null;ov.classList.add('hidden');_histSync();verLogin('login');}},{rotulo:'Agora não',fn:_duFecharJa}]);
+      return true;
+    }
+    if(aprovado&&!Object.keys(allQuestoes).length)return false;   // banco nao carregou: guarda o link para a proxima abertura
+    if(!aprovado){
+      _duAviso('Um colega te desafiou','Esse desafio usa o banco completo, e esta conta não está com o acesso liberado agora. Peça ao colega um desafio com questões abertas.',[{rotulo:'Fechar',fn:_duFecharJa}]);
+      return true;
+    }
+  }
+  if(!l.ids.every(id=>duQ(l.tipo,id))){_duLimparPendente();showToast('Uma questão desse desafio saiu do banco. Peça um novo.');return false;}
+  const feito=_duLerFeito(l.tipo,l.ids);
+  _du={fase:'intro',papel:feito?feito.papel:'convidado',tipo:l.tipo,ids:l.ids,hits:l.hits,r:feito?feito.r:[],sel:-1,conf:false};
+  if(_du.r.length>=_du.ids.length){if(_du.papel==='criador'){_du.mandou=true;_duEnviar();}else _duResultado();return true;}
+  if(_du.r.length){_du.fase='jogar';_duQuestao();return true;}
+  _duTela(_duTopo('Um colega te desafiou',_du.ids.length+' questões '+duAreaTxt(_du))
+    +'<p>A Prontidão é uma plataforma de estudo para o CTSP, com questões, aulas e revisão programada.</p>'
+    +'<p>Responda às mesmas questões que quem te desafiou e veja o placar. Sem cronômetro.</p>'
+    +'<div class="dz-acoes">'+_duBtn('du-ir','Responder as '+_du.ids.length+' questões',true)+'</div>'
+    +'<p class="du-nota">Não mexe no seu progresso de estudo.</p>');
+  _duClique('du-ir',()=>{_du.fase='jogar';_duQuestao();});
+  return true;
+}
+
+// ── Jogar (mesmo visual do Teste de Prontidao) ──
+function _duQuestao(){
+  const du=_du,i=du.r.length,n=du.ids.length,q=duQ(du.tipo,du.ids[i]);
+  du.sel=-1;du.conf=false;
+  if(!q){_duLimparPendente();_duAviso('Desafio interrompido','Uma questão saiu do banco. Peça um novo desafio.',[{rotulo:'Fechar',fn:_duFecharJa}]);return;}
+  _duTela('<div class="te-prog"><i style="width:'+Math.round(i/n*100)+'%"></i></div>'
+    +'<div class="te-cont">Questão '+(i+1)+' de '+n+'</div>'
+    +'<p class="te-enun">'+sanitize(q.e)+'</p><div class="te-doc">'+sanitize(q.d)+'</div>'
+    +'<div class="te-ops">'+q.o.map((t,k)=>'<button type="button" class="te-op" data-k="'+k+'"><b>'+'ABCDE'[k]+'</b><span>'+sanitize(t)+'</span></button>').join('')+'</div>'
+    +'<div id="du-exp" role="status" aria-live="polite"></div><div class="dz-acoes"><button type="button" class="btn-primary" id="du-ok" disabled>Confirmar</button></div>');
+  const{c}=_duEl(),ok=document.getElementById('du-ok'),ops=c.querySelectorAll('.te-op');
+  ops.forEach(b=>{b.onclick=()=>{
+    if(du.conf)return;
+    du.sel=+b.dataset.k;
+    ops.forEach(x=>x.classList.toggle('sel',x===b));
+    ok.disabled=false;
+  };});
+  ok.onclick=()=>{
+    if(!du.conf){
+      if(du.sel<0)return;
+      du.conf=true;
+      du.r.push(du.sel);
+      _duSalvarFeito(du);
+      ops.forEach((x,k)=>{x.disabled=true;x.classList.remove('sel');if(k===q.g)x.classList.add('certa');else if(k===du.sel)x.classList.add('errada');});
+      document.getElementById('du-exp').innerHTML='<div class="te-exp"><b>'+(du.sel===q.g?'Você acertou.':'Resposta certa: '+'ABCDE'[q.g]+'.')+'</b> '+sanitize(q.x)+'</div>';
+      ok.textContent=du.r.length>=n?(du.papel==='criador'?'Mandar o desafio':'Ver o placar'):'Próxima questão';
+      ok.focus();
+    }else if(du.r.length>=n){
+      if(du.papel==='criador')_duEnviar();else _duResultado();
+    }else _duQuestao();
+  };
+}
+
+// ── Mandar (quem desafia) ──
+// SINCRONA ate o navigator.share: nada de await antes (perderia o gesto no iPhone).
+function duCompartilhar(texto,url,feito){
+  const copiar=()=>{
+    const falhou=()=>showToast('Não deu para copiar. Selecione o link na tela.');
+    try{navigator.clipboard.writeText(texto+(url?' '+url:'')).then(()=>{showToast('Copiado. Cole na conversa com o colega.');if(feito)feito();},falhou);}catch(e){falhou();}
+  };
+  let toque=false;try{toque=window.matchMedia('(pointer:coarse)').matches;}catch(e){}
+  if(toque&&navigator.share){
+    navigator.share(url?{text:texto,url}:{text:texto}).then(()=>{if(feito)feito();},e=>{if(!e||e.name!=='AbortError')copiar();});
+    return;
+  }
+  copiar();
+}
+function _duEnviar(){
+  const du=_du,n=du.ids.length,a=duPlacar(du);
+  du.fase='enviar';du.hits=a;
+  _duLimparPendente();
+  const url=duUrl(du.tipo,a,du.ids),texto='Te desafio na Prontidão: '+n+' questões. Acertei '+a+' de '+n+'. Quem encara?';
+  _duTela(_duTopo('Você acertou '+a+' de '+n,n+' questões '+duAreaTxt(du))
+    +'<p>Agora mande o link. Para saber o placar, peça ao colega que mande o resultado de volta.</p>'
+    +'<input type="text" class="du-link" readonly aria-label="Link do desafio" value="'+sanitize(url)+'">'
+    +'<div class="dz-acoes">'+_duBtn('du-mandar','Mandar o desafio',true)+_duBtn('du-img','Imagem para o story')+_duBtn('du-fim','Fechar')+'</div>');
+  const{c}=_duEl(),campo=c.querySelector('.du-link');
+  if(campo){campo.onfocus=()=>campo.select();campo.oncopy=()=>{du.mandou=true;};}
+  _duClique('du-mandar',()=>duCompartilhar(texto,url,()=>{du.mandou=true;}));
+  _duClique('du-img',()=>duImagemConvite(du));
+  _duClique('du-fim',()=>fecharDuelo());
+}
+
+// ── Placar (quem foi desafiado) ──
+function _duTopicoErrado(du){   // so para conta com o banco carregado
+  if(!currentUser||!dataLoaded)return null;
+  const cont={};let m=null;
+  du.ids.forEach((id,i)=>{const q=duQ(du.tipo,id);if(!q||du.r[i]===q.g||!Object.prototype.hasOwnProperty.call(allQuestoes,id))return;
+    const t=allQuestoes[id].topico;if(!t||!TOPICOS[t])return;cont[t]=(cont[t]||0)+1;if(!m||cont[t]>cont[m])m=t;});
+  return m;
+}
+function _duResultado(){
+  const du=_du,n=du.ids.length,eu=duPlacar(du),ele=du.hits,v=duVeredito(eu,ele);
+  du.fase='resultado';
+  _duLimparPendente();
+  const erros=du.ids.map((id,i)=>({q:duQ(du.tipo,id),i})).filter(x=>du.r[x.i]!==x.q.g);
+  const tp=_duTopicoErrado(du);
+  _duTela(_duTopo(v,n+' questões '+duAreaTxt(du),'<div class="dz-placar" role="status" aria-label="Placar: você '+eu+', colega '+ele+'"><b>'+eu+'</b><i>x</i><b>'+ele+'</b></div>',
+      '<span class="dz-lado" aria-hidden="true">Você</span><span class="dz-lado dir" aria-hidden="true">Colega</span>')
+    +'<div class="dz-acoes">'+_duBtn('du-mandar','Mandar o resultado',true)+_duBtn('du-revanche','Revanche')+_duBtn('du-img','Imagem para o story')+(tp?_duBtn('du-treinar','Treinar o que errei'):'')+'</div>'
+    +(erros.length?'<p class="te-enun du-rever">Para rever</p>'+erros.map(x=>'<div class="te-erro"><p><b>'+sanitize(x.q.e)+'</b></p><p>Resposta certa: '+'ABCDE'[x.q.g]+') '+sanitize(x.q.o[x.q.g])+'</p><p>'+sanitize(x.q.x)+'</p></div>').join(''):'')
+    +(currentUser?'':'<div class="te-aviso">A plataforma tem o banco completo, Aulas e revisão programada para o CTSP.</div><div class="dz-acoes">'+_duBtn('du-cta','Criar conta e começar 7 dias grátis',true)+'</div><p class="du-nota">Sem cartão.</p>'));
+  _duClique('du-mandar',()=>duCompartilhar('Respondi seu desafio de '+n+' questões. Placar: eu '+eu+' x '+ele+' você. Quer revanche?',''));
+  _duClique('du-revanche',()=>{
+    const areas=new Set(du.ids.map(id=>duQ(du.tipo,id).a));
+    duCriar(du.tipo,areas.size===1?[...areas][0]:'todas',n);
+  });
+  _duClique('du-img',()=>duImagem(du,eu,ele));
+  _duClique('du-treinar',()=>{_duFecharJa();abrirIntro('topico',tp);});
+  _duClique('du-cta',()=>{_duFecharJa();verLogin('register');});
+}
+// Duas imagens da mesma familia da imagem do estudo: convite (sem acertos) e resultado.
+function duImagem(du,eu,ele){
+  const chamadas=eu>ele?['Quem encara?','Valeu a revisão.']:eu<ele?['Vai ter revanche.','Quem encara?','Perdi, mas estudei.']:['Quem desempata?','Empate. Quem encara?'];
+  const n=du.ids.length,area=duAreaTxt(du);
+  _duLink=duUrl(du.tipo,eu,du.ids);
+  abrirPatente('duelo',null,{frases:chamadas.map(t=>({t})),du:{tipo:'resultado',n,area,eu,ele,alt:'Placar do desafio: você '+eu+', colega '+ele+'. '+n+' questões '+area+'.'}});
+}
+function duImagemConvite(du){
+  const n=du.ids.length,area=duAreaTxt(du);
+  _duLink=duUrl(du.tipo,du.hits,du.ids);
+  abrirPatente('duelo',null,{frases:[{t:'Quem encara?'}],du:{tipo:'convite',n,area,alt:'Te desafio: '+n+' questões '+area+'.'}});
+}
+// Canvas 1080x1920. Area segura do story: texto entre y 250 e 1580. Assunto no ceu escuro de cima; nada sobre rostos nem maos.
+// Convite (encarada): capacetes a partir de y 637 e bracos ate 1360. Resultado (cumprimento): cabecas a partir de y 985.
+function duDesenhar(g,W,H,d,logo){
+  const u=d.du,X=96,L=W-2*X;
+  const fonte=(peso,px)=>{g.font=peso+' '+px+"px 'Barlow Condensed',sans-serif";};
+  const caber=(s,peso,px,larg)=>{for(;px>40;px-=4){fonte(peso,px);if(g.measureText(s).width<=larg)break;}return px;};
+  const texto=(s,x,y,peso,px,cor,larg)=>{caber(s,peso,px,larg||L);g.fillStyle=cor;g.fillText(s,x,y);};
+  g.textBaseline='alphabetic';g.textAlign='left';
+  if(logo){try{g.drawImage(logo,X,256,96,96);}catch(e){}}
+  texto('Prontidão',logo?X+116:X,328,700,68,'#F7F3EC',360);
+  g.textAlign='right';texto(IG_ARROBA,W-X,326,600,52,'#E0B25C',380);
+  if(u.tipo==='convite'){
+    const veu=g.createLinearGradient(0,1340,0,1520);veu.addColorStop(0,'rgba(9,14,31,0)');veu.addColorStop(1,'rgba(9,14,31,.92)');
+    g.fillStyle=veu;g.fillRect(0,1340,W,H-1340);
+    g.textAlign='center';
+    texto('Te desafio',W/2,512,700,190,'#F7F3EC');
+    texto(d.frases[d.i].t,W/2,592,600,72,'#E0B25C');   // acaba em ~603: o capacete comeca em 637
+    texto(u.n+' questões',W/2,1478,700,112,'#F7F3EC');
+    texto(u.area,W/2,1560,600,72,'#E0B25C');
+  }else{
+    g.textAlign='center';
+    texto(d.frases[d.i].t,W/2,488,700,104,'#F7F3EC');
+    texto(String(u.eu),250,826,700,400,'#F7F3EC',340);
+    texto('x',W/2,770,600,150,'#A7AEC5',160);
+    texto(String(u.ele),W-250,826,700,400,'#F7F3EC',340);
+    texto('Você',250,906,700,72,'#E0B25C',340);
+    texto('Colega',W-250,906,700,72,'#E0B25C',340);
+    texto(u.n+' questões '+u.area,W/2,968,500,52,'#D5D9E6');
+  }
+  g.textAlign='left';
+}
+// fim b316
+// ═══════════════════════════════
 // b297 (item 7): Teste de Prontidão grátis, origem ?o= e uso das Aulas.
 // O teste roda no aparelho e NAO grava BKT/FSRS/userStats de ninguem (exposicao, nao evidencia de dominio).
-// As 12 questoes ficam PUBLICAS neste arquivo de proposito (a vitrine e pre-login); o Diagnostico as exclui.
+// As 12 questoes ficam PUBLICAS neste arquivo de proposito (a vitrine e pre-login); o Diagnostico exclui estas e as 28 do desafio.
 // ═══════════════════════════════
-const TESTE_GRATIS=[{"id":"a1_03","a":"AT1","e":"Mezanino é considerado 'outro pavimento' quando excede ___ m² OU ___ da área do piso do pavimento.","o":["250 m² / terça parte","150 m² / quinta parte","250 m² / quinta parte","200 m² / terça parte","200 m² / quinta parte"],"g":0,"x":"250 m² OU 1/3 (terça parte) da área do piso.","d":"LC 14.376/2013 art.6º inciso XXII"},{"id":"a3_01","a":"AT3","e":"PCR em lactente com 2 socorristas (ITO 23), proporção CORRETA:","o":["15:1, um comprime, outro ventila.","30:2, os dois em conjunto.","Apenas compressões contínuas sem ventilação.","15:2, um comprime, outro ventila.","30:2, um comprime, outro ventila."],"g":3,"x":"Tabela 2 (P201 item 2, p. 82): lactente 30:2 com 1 socorrista e 15:2 com 2 socorristas ou mais. Criança igual. Adulto 30:2 nos dois casos. Neonato 3:1.","d":"ITO 23 CBMMG (3ª ed./2021), P205 PCR Criança e Lactente"},{"id":"a2_06","a":"AT2","e":"Sobre cuidados para evitar danos às mangueiras, qual alternativa está CORRETA?","o":["Desenrolar periodicamente para evitar ressecamento.","Armazenar em local úmido e exposto ao sol.","Arrastar sobre materiais perfurocortantes ou superfícies quentes.","Deixar veículos passarem por cima, estejam pressurizadas ou não.","Não lavar com água e sabão neutro para garantir integridade."],"g":0,"x":"Desenrolar periodicamente mangueiras pouco usadas evita ressecamento e mantém a flexibilidade.","d":"Manual Combate a Incêndio Urbano CBMMG Cap.3"},{"id":"a4_02","a":"AT4","e":"Sobre a Organização Básica do CBMRS (LC 14.920/2016), qual alternativa está CORRETA?","o":["CBMRS estrutura-se em órgãos de planejamento, organização, direção e controle.","Ao Comando-Geral, órgão de direção geral, compete a administração da Instituição.","Comandante-Geral: indicado pelo Conselho Superior e nomeado pelo Chefe do Executivo.","Subcomandante-Geral: indicado pelo Conselho Superior e nomeado pelo Comandante-Geral.","Ao Gabinete do Comandante-Geral compete a apuração de responsabilidade criminal e disciplinar."],"g":1,"x":"'Ao Comando-Geral, órgão de direção geral do CBMRS, compete a administração da Instituição.'","d":"LC 14.920/2016"},{"id":"a5_08","a":"AT5","e":"Qual órgão define a Certificação Logística das Células da FR² (IT 04.3)?","o":["Academia de Bombeiro Militar (ABM).","Batalhão de Busca e Salvamento (BBS).","Assessoria de Operações e Defesa Civil (AODC).","Departamento Administrativo (DA).","Centro de Controle Operacional de Bombeiro (CCOB)."],"g":2,"x":"A AODC define a Certificação Logística das Células da FR².","d":"IT 04.3/AODC-GCG"},{"id":"a1_04","a":"AT1","e":"Qual penalidade NÃO está prevista no art. 10 do Decreto Estadual nº 51.803/2014 para infrações às normas de SCI?","o":["Advertência","Multa","Embargo","Multa diária","Interdição"],"g":2,"x":"EMBARGO não está previsto. As penalidades são: advertência, multa, multa diária e interdição.","d":"Decreto 51.803/2014 art.10"},{"id":"a3_02","a":"AT3","e":"Qual a sequência CORRETA da avaliação primária pelo protocolo XABCDE?","o":["Controle hemorragias, vias aéreas, respiração, circulação, exposição, disfunção neurológica.","Controle hemorragias, vias aéreas, respiração, circulação, disfunção neurológica, exposição.","Circulação, vias aéreas, respiração, exposição, disfunção neurológica, controle hemorragias.","Controle hemorragias, circulação, vias aéreas, respiração, disfunção neurológica, exposição.","Exposição, controle hemorragias, vias aéreas, respiração, circulação, disfunção neurológica."],"g":1,"x":"P102, item 2.b (p. 19): X = hemorragia exsanguinante (controle do sangramento externo grave), A = vias aéreas com estabilização da coluna cervical, B = respiração, C = circulação, D = disfunção neurológica, E = exposição ao ambiente. O X vem ANTES do A; a ordem é X, A, B, C, D, E.","d":"ITO 23, 3ª ed., P102 Avaliação Primária, item 2.b (p. 19)"},{"id":"a2_08","a":"AT2","e":"Sobre fenômenos em incêndios, qual definição está CORRETA?","o":["Slop-over: água no fundo do tanque vaporiza e empurra o líquido, fazendo-o transbordar.","Boil-over: perturbação súbita com vaporização violenta ao combater incêndio com água.","Temperatura de ignição: temperatura mínima para iniciar combustão com fonte DIRETA de calor.","Ponto de fulgor: menor temperatura em que o líquido produz combustão sustentada sem fonte externa.","Ponto de combustão: menor temperatura em que vapores se inflamam momentaneamente."],"g":2,"x":"Temperatura de ignição = mínima para iniciar combustão com fonte DIRETA. Slop-over e Boil-over estão trocados nas demais.","d":"Manual Combate a Incêndio Urbano CBMMG Cap.1"},{"id":"a4_04","a":"AT4","e":"Sobre férias e afastamentos (LC 10.990/97), qual alternativa está CORRETA?","o":["Licença para saúde prejudica as férias e anula o direito a licenças.","Férias podem acumular até 3 períodos anuais por absoluta necessidade de serviço.","A critério do Comandante-Geral ou na inatividade, férias podem ser interrompidas.","Se o militar falecer com direito a férias implementado, o valor é pago aos dependentes legais.","O exonerado não faz jus ao pagamento de férias proporcionais."],"g":3,"x":"Se o militar falecer com direito a férias já implementado, o valor proporcional é pago aos dependentes.","d":"LC 10.990/1997 - Férias"},{"id":"a5_09","a":"AT5","e":"Sobre a Parte Disciplinar (Caderno Temático ABM 2023), qual alternativa está INCORRETA?","o":["Todo militar que souber de fato contrário à disciplina deve participar ao superior, verbalmente (confirmado em 2 dias úteis).","A parte deve ser clara e precisa, com dados identificadores, local, data, hora, circunstâncias e alegações.","É PERMITIDO ao comunicante tecer comentários ou opiniões pessoais.","A parte deve ser apresentada em até 2 dias úteis da constatação.","'A parte disciplinar é o relato de uma transgressão cometida por um militar estadual' (RDBM)."],"g":2,"x":"NÃO é permitido tecer comentários ou opiniões pessoais na parte disciplinar.","d":"Caderno Temático ABM 2023"},{"id":"a1_11","a":"AT1","e":"Conforme a RT CBMRS nº 05 Parte 1.1/2016, qual alternativa está CORRETA?","o":["A fase de vistoria consiste na verificação documental do PPCI.","Após a vistoria com conformidade, será emitido o APPCI.","A renovação do APPCI deve ser protocolada com no mínimo 1 mês de antecedência.","Na vistoria ordinária, poderão ser exigidos documentos complementares aos laudos técnicos.","Para edificações com APPCI, alteração de layout exige FAL mesmo com supressão de medidas."],"g":1,"x":"'Após a vistoria, constatado que a edificação atende ao previsto, será emitido o APPCI', transcrição literal.","d":"RT CBMRS nº 05, Parte 1.1/2016 · SOL-CBMRS 4ª Ed. 2022, itens 6.3.1, 6.4.1 e 6.5.1"},{"id":"a3_04","a":"AT3","e":"Na etapa D do XABCDE: qual escala é usada e o que fazer se o resultado for ≤ 8?","o":["Etapa D – ECG – inserir cânula orofaríngea (COF).","Etapa E – Escala de Cincinnati – inserir COF.","Etapa E – SAMPLE – reposição volêmica.","Etapa D – Escala de Cincinnati – inserir COF.","Etapa E – ECG – cobrir com manta aluminizada."],"g":0,"x":"Etapa D = disfunção neurológica: o nível de consciência é determinado pela Escala de Coma de Glasgow (ECG), com avaliação pupilar. Se ECG ≤ 8 e não existe reflexo de vômito, insere-se a cânula orofaríngea (COF); se ECG < 15, verifica-se e corrige-se a glicemia capilar (P102, p. 24). A Escala de Cincinnati é do AVE (P303), não é o escore da etapa D.","d":"ITO 23 CBMMG (3ª ed./2021), P102 Avaliação Primária (XABCDE, etapa D, Glasgow ≤ 8 → COF)"}];
-const TESTE_IDS=new Set(TESTE_GRATIS.map(q=>q.id));
+const TESTE_GRATIS=[{"id":"a1_03","a":"AT1","e":"Mezanino é considerado 'outro pavimento' quando excede ___ m² OU ___ da área do piso do pavimento.","o":["250 m² / terça parte","150 m² / quinta parte","250 m² / quinta parte","200 m² / terça parte","200 m² / quinta parte"],"g":0,"x":"250 m² OU 1/3 (terça parte) da área do piso.","d":"LC 14.376/2013 art.6º inciso XXII"},{"id":"a3_01","a":"AT3","e":"PCR em lactente com 2 socorristas (ITO 23), proporção CORRETA:","o":["15:1, um comprime, outro ventila.","30:2, os dois em conjunto.","Apenas compressões contínuas sem ventilação.","15:2, um comprime, outro ventila.","30:2, um comprime, outro ventila."],"g":3,"x":"Tabela 2 (P201 item 2, p. 82): lactente 30:2 com 1 socorrista e 15:2 com 2 socorristas ou mais. Criança igual. Adulto 30:2 nos dois casos. Neonato 3:1.","d":"ITO 23 CBMMG (3ª ed./2021): P205 PCR Criança e Lactente"},{"id":"a2_06","a":"AT2","e":"Sobre cuidados para evitar danos às mangueiras, qual alternativa está CORRETA?","o":["Desenrolar periodicamente para evitar ressecamento.","Armazenar em local úmido e exposto ao sol.","Arrastar sobre materiais perfurocortantes ou superfícies quentes.","Deixar veículos passarem por cima, estejam pressurizadas ou não.","Não lavar com água e sabão neutro para garantir integridade."],"g":0,"x":"MABOM, Cap. 3: desenrolar periodicamente as mangueiras pouco usadas evita o ressecamento. O manual manda ainda armazenar em local arejado, longe da umidade e protegido do sol; não arrastar sobre material perfurocortante ou superfície quente; não deixar veículo passar por cima, pressurizada ou não; e lavar com água e sabão neutro.","d":"Manual Combate a Incêndio Urbano CBMMG Cap.3"},{"id":"a4_02","a":"AT4","e":"Sobre a Organização Básica do CBMRS (LC 14.920/2016), qual alternativa está CORRETA?","o":["CBMRS estrutura-se em órgãos de planejamento, organização, direção e controle.","Ao Comando-Geral, órgão de direção geral, compete a administração da Instituição.","Comandante-Geral: indicado pelo Conselho Superior e nomeado pelo Chefe do Executivo.","Subcomandante-Geral: indicado pelo Conselho Superior e nomeado pelo Comandante-Geral.","Ao Gabinete do Comandante-Geral compete a apuração de responsabilidade criminal e disciplinar."],"g":1,"x":"'Ao Comando-Geral, órgão de direção geral do CBMRS, compete a administração da Instituição.'","d":"LC 14.920/2016, art. 5º, § 1º"},{"id":"a5_08","a":"AT5","e":"Qual órgão realiza a Certificação Logística das Células da FR² (IT 04.3)?","o":["Academia de Bombeiro Militar (ABM).","Batalhão de Busca e Salvamento (BBS).","Assessoria de Operações e Defesa Civil (AODC).","Departamento Administrativo (DA).","Centro de Controle Operacional de Bombeiro (CCOB)."],"g":2,"x":"A Certificação Logística das Células é realizada pela AODC, que expede a Ata de Certificação de Célula, em regra ao final de cada período de capacitação.","d":"IT 04.3/AODC-GCG"},{"id":"a1_04","a":"AT1","e":"Qual penalidade NÃO está prevista no art. 10 do Decreto Estadual nº 51.803/2014 para infrações às normas de SCI?","o":["Advertência","Multa","Embargo","Multa diária","Interdição"],"g":2,"x":"EMBARGO não está previsto. As penalidades são: advertência, multa, multa diária e interdição.","d":"Decreto 51.803/2014 art.10"},{"id":"a3_02","a":"AT3","e":"Qual a sequência CORRETA da avaliação primária pelo protocolo XABCDE?","o":["Controle hemorragias, vias aéreas, respiração, circulação, exposição, disfunção neurológica.","Controle hemorragias, vias aéreas, respiração, circulação, disfunção neurológica, exposição.","Circulação, vias aéreas, respiração, exposição, disfunção neurológica, controle hemorragias.","Controle hemorragias, circulação, vias aéreas, respiração, disfunção neurológica, exposição.","Exposição, controle hemorragias, vias aéreas, respiração, circulação, disfunção neurológica."],"g":1,"x":"P102, item 2.b (p. 19): X = hemorragia exsanguinante (controle do sangramento externo grave), A = vias aéreas com estabilização da coluna cervical, B = respiração, C = circulação, D = disfunção neurológica, E = exposição ao ambiente. O X vem ANTES do A; a ordem é X, A, B, C, D, E.","d":"ITO 23, 3ª ed., P102 Avaliação Primária, item 2.b (p. 19)"},{"id":"a2_08","a":"AT2","e":"Segundo o MABOM (CBMMG, Cap. 1), sobre fenômenos em incêndios, qual definição está CORRETA?","o":["Slop-over: água no fundo do tanque vaporiza e empurra o líquido, fazendo-o transbordar.","Boil-over: perturbação súbita com vaporização violenta ao combater incêndio com água.","Temperatura de ignição: temperatura mínima para iniciar combustão com fonte DIRETA de calor.","Ponto de fulgor: menor temperatura em que o líquido produz combustão sustentada sem fonte externa.","Ponto de combustão: menor temperatura em que vapores se inflamam momentaneamente."],"g":2,"x":"MABOM, Cap. 1, item 2.2.4.3: temperatura de ignição é a mínima em que a substância, exposta ao ar, deve ser aquecida por uma fonte direta de calor (chamas, fagulhas) para iniciar a combustão. As definições de slop-over e boil-over estão trocadas entre si, e as de ponto de fulgor e ponto de combustão não correspondem aos seus nomes.","d":"Manual Combate a Incêndio Urbano CBMMG Cap.1"},{"id":"a4_04","a":"AT4","e":"Sobre férias e afastamentos (LC 10.990/97), qual alternativa está CORRETA?","o":["Licença para saúde prejudica as férias e anula o direito a licenças.","Férias podem acumular até 3 períodos anuais por absoluta necessidade de serviço.","A critério do Comandante-Geral ou na inatividade, férias podem ser interrompidas.","Se o militar falecer com direito a férias implementado, o valor é pago aos dependentes legais.","O exonerado não faz jus ao pagamento de férias proporcionais."],"g":3,"x":"Art. 63: se o militar falecer quando já implementado o ano que lhe assegura o direito a férias, a retribuição relativa ao período é paga aos dependentes legalmente constituídos. As férias acumulam no máximo 2 períodos (art. 61), e o exonerado recebe as férias proporcionais (art. 64). A interrupção só cabe nos casos do art. 62, como extrema necessidade do serviço ou transferência para a inatividade, e não a critério do Comandante-Geral.","d":"LC 10.990/1997, arts. 61 a 64"},{"id":"a5_09","a":"AT5","e":"Sobre a Parte Disciplinar (Caderno Temático ABM 2023), qual alternativa está INCORRETA?","o":["Todo militar que souber de fato contrário à disciplina deve participar ao superior imediato; se for verbalmente, confirma por escrito em até 2 dias úteis.","A parte deve ser clara e precisa, com dados identificadores, local, data, hora, circunstâncias e alegações.","É PERMITIDO ao comunicante tecer comentários ou opiniões pessoais.","A parte deve ser apresentada em até 2 dias úteis da constatação.","'A parte disciplinar é o relato de uma transgressão disciplinar cometida por um militar estadual' (RDBM)."],"g":2,"x":"NÃO é permitido tecer comentários ou opiniões pessoais na parte disciplinar.","d":"Caderno Temático ABM 2023, item 3.3.1, p. 11 (RDBM, arts. 25 a 27)"},{"id":"a1_11","a":"AT1","e":"Conforme a RT CBMRS nº 05 Parte 1.1/2016, qual alternativa está CORRETA?","o":["A fase de vistoria consiste na verificação documental do PPCI.","Após a vistoria com conformidade, será emitido o APPCI.","A renovação do APPCI deve ser protocolada com no mínimo 1 mês de antecedência.","Na vistoria ordinária, poderão ser exigidos documentos complementares aos laudos técnicos.","Para edificações com APPCI, alteração de layout exige FAL mesmo com supressão de medidas."],"g":1,"x":"Item 6.6.1: após a vistoria, constatado que a edificação atende ao previsto no PPCI e às normas, é emitido o APPCI. A renovação deve ser protocolada com no mínimo 2 meses de antecedência (item 8.1), e a alteração de layout com FAL só vale se não houver supressão nem acréscimo de medidas (item 12.1).","d":"RT CBMRS nº 05, Parte 1.1/2016, itens 6.6.1, 8.1 e 12.1"},{"id":"a3_04","a":"AT3","e":"Segundo o ITO 23, na etapa D do XABCDE, qual escala é usada e o que fazer se o resultado for ≤ 8?","o":["Etapa D – ECG – inserir cânula orofaríngea (COF), se não houver reflexo de vômito.","Etapa E – Escala de Cincinnati – inserir COF.","Etapa E – SAMPLE – reposição volêmica.","Etapa D – Escala de Cincinnati – inserir COF.","Etapa E – ECG – cobrir com manta aluminizada."],"g":0,"x":"Etapa D = disfunção neurológica: o nível de consciência é determinado pela Escala de Coma de Glasgow (ECG), com avaliação pupilar. Se ECG ≤ 8 e não existe reflexo de vômito, insere-se a cânula orofaríngea (COF); se ECG < 15, verifica-se e corrige-se a glicemia capilar (P102, p. 24). A Escala de Cincinnati também aparece na etapa D, mas só como teste complementar na suspeita de AVE (P102, p. 25, e P303): não tem o corte ≤ 8 nem indica COF.","d":"ITO 23 CBMMG (3ª ed./2021): P102 Avaliação Primária (XABCDE, etapa D: Glasgow ≤ 8 → COF)"}];
+const TESTE_IDS=new Set(duPublicas().map(q=>q.id));   // as 40 publicas (Teste + desafio): quem chegou por la ja viu o gabarito
 const TESTE_AREAS=['AT1','AT2','AT3','AT4','AT5'];
 const ORIGEM_RE=/^[a-z0-9_]{1,24}$/;
 // ?o=ig_bio: guarda no aparelho (localStorage, 30 dias, nao e cookie) e limpa da barra, preservando os demais parametros.
@@ -18776,7 +19192,7 @@ document.addEventListener('keydown',e=>{
   if(!overlay)return;
   const cfg=OVERLAYS_ATIVOS.find(o=>o.id===overlay.id);
   if(cfg){cfg.fechar(overlay);return;}
-  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente};
+  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente,'duelo-overlay':fecharDuelo};
   if(FECHAR_MODAL[overlay.id])FECHAR_MODAL[overlay.id]({target:overlay,currentTarget:overlay});
 });
 
