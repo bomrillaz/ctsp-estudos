@@ -620,6 +620,18 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .du-nota{font-size:12px;color:var(--text3);margin-top:10px;}
 .du-link{width:100%;min-height:44px;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;}
 .du-rever{margin-top:16px;}
+/* b317: desafio ao vivo */
+.dv-entrar{display:flex;gap:10px;align-items:stretch;}
+.dv-entrar .du-link{margin-top:0;flex:1;min-width:0;text-transform:uppercase;letter-spacing:.12em;}
+.dv-entrar .btn-weak.btn-bloco{width:auto;flex:none;margin:0;padding-left:22px;padding-right:22px;}
+.dv-lbl{font-size:12px;font-weight:800;color:var(--text3);margin:0;text-align:center;}
+.dv-cod{font-family:var(--font-display);font-weight:700;font-size:52px;letter-spacing:.14em;color:var(--text);text-align:center;margin:0;user-select:all;-webkit-user-select:all;}
+.dv-status{text-align:center;color:var(--text);margin:10px 0 0;}
+.dv-status:empty{display:none;}
+.dv-conta{font-family:var(--font-display);font-weight:700;font-size:96px;line-height:1.2;color:var(--text);text-align:center;margin:0;}
+.dv-barra{display:flex;justify-content:space-between;gap:10px;margin:-6px 0 12px;font-size:13px;color:var(--text3);}
+.dv-tempo{font-weight:800;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.dv-parcial{text-align:center;font-weight:800;color:var(--text);margin:12px 0 0;}
 @media (min-width:768px){.modal-box.du-box{border-radius:24px;}.dz-topo .tela-h-title{font-size:36px;}.dz-topo .tela-h-sub{font-size:14px;}.dz-placar b{font-size:88px;}
   /* card largo: a arte fica inteira à direita e o texto à esquerda */
   .area-row.dz-card{text-align:left;min-height:140px;}.dz-card .arte-c{width:min(440px,60%);}.dz-card .arte-c::after{background:linear-gradient(90deg,var(--cbg),var(--cbg-0) 30%);}.dz-card .area-row-info{justify-self:start;width:auto;padding:14px 20px;}}
@@ -3374,7 +3386,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
         <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso, uma questão do mesmo tópico que você pode responder ou pular. Cada aula termina com um atalho para as questões do tópico. Para ouvir no deslocamento, há o modo viatura no player. Um trecho de 42 segundos de uma aula toca aqui na apresentação, sem cadastro.</p></div>
-        <div class="lp-card"><h3>Dá para desafiar um colega?</h3><p>Dá. Você responde 5 ou 10 questões rápidas e manda o link. Ele responde às mesmas e vê o placar, sem cronômetro e sem precisar criar conta.</p></div>
+        <div class="lp-card"><h3>Dá para desafiar um colega?</h3><p>Dá. Você responde 5 ou 10 questões rápidas e manda o link. Ele responde às mesmas e vê o placar, sem cronômetro e sem precisar criar conta. Quem tem conta também joga ao vivo: os dois respondem a mesma pergunta ao mesmo tempo.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
       </div>
@@ -3822,7 +3834,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
               </div>
             </div>
           </div>
-          <button type="button" class="area-row dz-card" id="quiz-desafio" data-arte="desafio" data-fx="0.5" data-fy="0.36" onclick="duMontar()"><span class="area-row-info"><span class="area-row-name">Desafiar um colega</span><span class="area-row-meta">5 ou 10 questões, por link</span></span></button>
+          <button type="button" class="area-row dz-card" id="quiz-desafio" data-arte="desafio" data-fx="0.5" data-fy="0.36" onclick="duMontar()"><span class="area-row-info"><span class="area-row-name">Desafiar um colega</span><span class="area-row-meta">5 ou 10 questões, por link ou ao vivo</span></span></button>
           <div class="sec-title mt14">Todas as questões</div>
           <div class="area-list" id="area-list"></div>
         </div>
@@ -4021,7 +4033,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <button class="btn-primary" id="av-btn" onclick="enviarAviso()">Enviar aos usuários</button>
           <p class="auth-msg" id="av-msg" role="alert"></p>
           <div id="av-lista"></div>
-          <p style="color:var(--text2);font-size:12px;margin-top:8px;">Aparece no sino de todo mundo na hora; o push no celular chega em até ~5 min.</p>
+          <p style="color:var(--text2);font-size:12px;margin-top:8px;">Aparece no sino de todo mundo na hora. A notificação no celular chega em até 15 min.</p>
         </div>
         <div class="admin-section" id="admin-metricas" role="tabpanel" aria-labelledby="admin-tab-metricas">
           <button class="btn-config-reset" onclick="loadMetricas();loadItem7Admin()">Atualizar</button>
@@ -10648,7 +10660,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.463';
+const APP_VERSAO='v1.464';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -16282,7 +16294,7 @@ async function voltarParaTeste(uid){
 // qualquer usuário aprovado lê. "Lido" é por usuário: usuarios/$uid/ultimaNotifLida
 // (timestamp), campo NOMEADO — escapa da trava $outro (mesmo padrão de email/nome/
 // criadoEm), então o próprio usuário pode gravar sem precisar de admin.
-// pushPendente:true é consumido por um workflow do GitHub Actions (polling, ~5min) que
+// pushPendente:true é consumido pelo workflow push-novo-usuario.yml, disparado a cada 10 min, que
 // manda o FCM de verdade e vira false — não é instantâneo por decisão de arquitetura
 // (nada de Cloud Function/webhook no projeto).
 let notifCache=[];
@@ -16329,7 +16341,7 @@ async function enviarAviso(){
   const titulo=document.getElementById('av-titulo').value.trim();
   const corpo=document.getElementById('av-corpo').value.trim();
   if(!titulo||!corpo){showMsg('av-msg','Preencha título e mensagem.');return;}
-  if(!confirm('Enviar este aviso a TODOS os usuários?\n\nO sino atualiza na hora e o push chega no celular de todo mundo em até ~5 min. Apagar o aviso depois não cancela o push.'))return;
+  if(!confirm('Enviar este aviso a TODOS os usuários?\n\nO sino atualiza na hora e a notificação chega no celular de quem ativou em até 15 min. Apagar o aviso depois não cancela o push.'))return;
   _avisoEnviando=true;
   const btn=document.getElementById('av-btn');if(btn)btn.disabled=true;
   try{
@@ -17039,7 +17051,7 @@ const TOUR_PASSOS=[
   {tela:'quiz',sel:'#hub-modos .area-row',titulo:'Outros modos de treino',
    texto:'Três atalhos para quando o tempo é curto ou você quer variar. Estudo Rápido são 10 questões soltas; Treino Focado são 15 concentradas nos seus piores tópicos; e o Intercalado mistura áreas diferentes na mesma sessão, desconfortável de propósito, porque trocar de assunto obriga você a reconhecer o tipo de questão antes de responder, que é o que a prova cobra. Aqui dentro também fica o campo do código impresso no ebook.'},
   {tela:'quiz',sel:'#area-list .area-row',titulo:'Escolher área e tópico',
-   texto:'Toque uma área para abrir os tópicos dela. Dentro dá para praticar a área inteira ou só um tópico específico, para quando você quer reforçar um assunto. Logo acima, em Desafiar um colega, você responde 5 ou 10 questões e manda o link para ele responder às mesmas.'},
+   texto:'Toque uma área para abrir os tópicos dela. Dentro dá para praticar a área inteira ou só um tópico específico, para quando você quer reforçar um assunto. Logo acima, em Desafiar um colega, você responde 5 ou 10 questões e manda o link para ele responder às mesmas, ou abre uma sala para jogarem ao vivo.'},
   // ── Flashcards e Resumos: 1 passo cada, com a tela ja aberta atras ──
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
@@ -17629,6 +17641,8 @@ async function excluirMinhaConta(){
   }
   // Daqui para baixo a identidade está confirmada. Falhas viram aviso, não silêncio.
   const sobrou=[];
+  try{await withTimeout(dvApagarSalas(true),4000);}catch(e){console.warn('exclusao salas:',e&&e.message);}   // b317: nunca bloqueia a exclusao
+  try{localStorage.removeItem('pr_salas');}catch(e){}
   for(const no of ['progresso','cards','push','origem','testeGratis','aulasUso']){
     try{await db.ref(no+'/'+uid).remove();}catch(e){sobrou.push(no);console.warn('exclusao '+no+':',e.message);}
   }
@@ -17713,7 +17727,7 @@ const EMPRESA={
   whatsapp:'(54) 99124-6171',
   instagram:'https://www.instagram.com/prontidao.ctsp/',
   cidade:'Rio Grande do Sul',
-  vigencia:'14 de dezembro de 2026'
+  vigencia:'26 de dezembro de 2026'
 };
 const IG_ARROBA='@'+EMPRESA.instagram.split('/').filter(Boolean).pop();
 document.querySelectorAll('a[data-ig]').forEach(a=>{a.href=EMPRESA.instagram;});
@@ -17779,6 +17793,8 @@ const DOCS={
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões. Outra forma é responder a um desafio de um colega: o link funciona sem conta.</p>
     <h3>Como funciona o desafio entre colegas?</h3>
     <p>No Quiz, toque em “Desafiar um colega”, escolha a área e 5 ou 10 questões, responda e mande o link. São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, com ou sem conta, e vê o placar, sem cronômetro; você só fica sabendo se ele mandar o resultado de volta. O desafio não altera o seu Domínio, a revisão nem a sequência. Não tem prêmio nem ranking, não é nota e não prevê a prova.</p>
+    <h3>Como funciona o desafio ao vivo?</h3>
+    <p>Vale entre duas contas aprovadas, com internet. No Quiz, toque em “Desafiar um colega” e em “Abrir sala ao vivo”; passe o código ou o link. O colega digita o código na mesma tela. Quando os dois tocarem em QAP, sai a contagem 3, 2, 1 e a mesma pergunta aparece para os dois, com até 60 segundos. Empate vai para a pergunta final, até 10; se continuar, é empate técnico. A sala vale 30 minutos desde a abertura, contando a espera. Se alguém cair, o outro escolhe continuar sozinho ou encerrar, e ninguém vence. É brincadeira entre colegas: o gabarito fica no aparelho.</p>
     <h3>Como funciona o teste grátis?</h3>
     <p>São <b>7 dias</b> contados a partir do cadastro, sem cartão. Confirme o e-mail logo, porque a contagem já corre desde o cadastro. Terminado o teste, você escolhe se assina. Se não assinar, o acesso simplesmente para. Não há cobrança automática.</p>
     <h3>O que acontece quando o teste ou o plano acaba?</h3>
@@ -17868,7 +17884,8 @@ const DOCS={
       <li><b>Segurança:</b> o acesso é protegido por login com senha e as regras do banco de dados impedem que um usuário comum veja ou altere dados de outra pessoa. O administrador da plataforma consegue ler os cadastros, o progresso de estudo e os reportes, e usa isso só para suporte, conferência de pagamento e acompanhamento do uso do serviço.</li>
       <li><b>Origem do cadastro (opcional, sem identificar você além da conta):</b> se você chegou por um link com marcação (por exemplo, o link do nosso Instagram ou o desafio de um colega), guardamos só o nome dessa marcação (como "ig_bio") e a data, junto à sua conta, para sabermos qual divulgação traz cadastros. Não registramos visitas de quem não criou conta.</li>
       <li><b>Teste de Prontidão grátis:</b> o teste da página inicial roda só no seu aparelho e não grava nada em nossos servidores. Se você criar a conta neste aparelho, guardamos o seu resultado por área (acertos e total, de uma amostra de 12 questões), junto à conta. Ele não entra no seu Domínio nem na sua revisão espaçada.</li>
-      <li><b>Desafio entre colegas:</b> as suas respostas ficam só no seu aparelho e não são gravadas em nossos servidores. O link que você manda leva apenas os códigos das questões e quantas você acertou, sem o seu nome. Quem recebe o link vê esse número no placar.</li>
+      <li><b>Desafio por link:</b> as suas respostas ficam só no seu aparelho e não são gravadas em nossos servidores. O link que você manda leva apenas os códigos das questões e quantas você acertou, sem o seu nome. Quem recebe o link vê esse número no placar.</li>
+      <li><b>Desafio ao vivo:</b> para os dois jogarem juntos, a sala é gravada em nosso banco com o identificador da conta de cada um, a área e as questões sorteadas, as respostas, os horários (abertura, início das perguntas, respostas e saída) e o código de revanche. Não grava nome nem e-mail e não entra no seu progresso. Os dois participantes conseguem ler a sala; enquanto há vaga, quem tem o código também. A sala vale 30 minutos, mas não é apagada sozinha: o app de quem participou a apaga depois de vencida, quando o desafio ao vivo é aberto de novo, e quem abriu a sala apaga também ao excluir a conta. Para apagar o que restar, fale com o suporte.</li>
       <li><b>Uso das Aulas:</b> quais aulas você ouviu por 30 segundos ou mais, quantas vezes e até que ponto, para sabermos quais aulas ajudam e quais precisam melhorar. Não é lido pelo motor de estudo.</li>
       <li><b>Não coletamos</b> CPF, endereço, telefone, localização, dados de cartão ou qualquer dado sensível.</li>
     </ul>
@@ -17882,7 +17899,7 @@ const DOCS={
       <li><b>Cópia local do seu progresso:</b> um espelho das suas respostas e flashcards, para o app abrir rápido e continuar funcionando sem internet.</li>
       <li><b>Conteúdo e áudios no aparelho:</b> depois do login, o banco de questões, flashcards e resumos é guardado no armazenamento do navegador (IndexedDB), para abrir rápido e funcionar offline. Os áudios das Aulas ficam salvos só se você os baixar, e dá para removê-los na própria tela da Aula.</li>
       <li><b>Origem e teste grátis:</b> a marcação do link (como "ig_bio", por até 30 dias) e as suas respostas do Teste de Prontidão ficam guardadas no armazenamento do navegador até você criar a conta. Não é cookie e não sai do seu aparelho antes do cadastro.</li>
-      <li><b>Desafio entre colegas:</b> o link recebido (por até 3 dias, ou até você responder ou fechar) e as suas respostas dos últimos 20 desafios ficam no armazenamento do navegador, para continuar de onde parou. Limpar os dados do site no navegador apaga tudo.</li>
+      <li><b>Desafio entre colegas:</b> o link recebido (por até 3 dias, ou até você responder ou fechar) e as suas respostas dos últimos 20 desafios ficam no armazenamento do navegador, para continuar de onde parou. No ao vivo, ficam também o código das salas em que você esteve (para apagá-las depois) e o código de um convite ainda não aberto. Limpar os dados do site no navegador apaga tudo.</li>
       <li><b>Cache do aplicativo:</b> os arquivos da plataforma ficam guardados no aparelho para que ela abra offline, como todo app instalável.</li>
     </ul>
     <p>Como esses itens são <b>estritamente necessários</b> para o serviço que você contratou, e nenhum deles serve para rastrear ou anunciar, não existe banner de consentimento a aceitar. Sair da conta encerra a sessão; para apagar o conteúdo e os áudios do aparelho, limpe os dados do site nas configurações do navegador ou exclua a conta (isso limpa o aparelho em uso). Nada disso afeta o progresso guardado na nuvem.</p>
@@ -18067,6 +18084,7 @@ function _duAviso(titulo,texto,botoes){
 function _duFecharJa(){
   const{ov,aberto}=_duEl();
   if(!aberto)return;
+  if(typeof dvDesligar==='function'){dvDesligar();_dvLimparPendente();}
   _duLimparPendente();_du=null;_duLink='';
   ov.classList.add('hidden');
   _histSync();
@@ -18075,6 +18093,7 @@ function _duFecharJa(){
 function fecharDuelo(e){
   if(e&&e.target!==e.currentTarget)return;
   if(!_duEl().aberto)return;
+  if(_du&&_du.fase==='vivo'){dvSair();return;}
   const meio=_du&&_du.fase==='jogar',semMandar=_du&&_du.fase==='enviar'&&!_du.mandou;
   if(!meio&&!semMandar){_duFecharJa();return;}
   confirmarAcao({titulo:meio?'Sair do desafio?':'Sair sem mandar?',
@@ -18084,17 +18103,21 @@ function fecharDuelo(e){
 
 // ── Montar ──
 function duMontar(){
-  _du={fase:'montar',area:'todas',n:5};
+  if(typeof dvDesligar==='function'){dvDesligar();dvApagarSalas(false);}   // b317: ao abrir o desafio, apaga as salas vencidas
+  _du={fase:'montar',area:'todas',n:5,cod:''};
   _duDesenharMontar();
 }
 function _duDesenharMontar(foco){
   const m=_du;
   const chips=(k,ops)=>'<div class="st-ops du-chips" role="group" aria-label="'+sanitize(k[1])+'">'+ops.map(([v,r])=>'<button type="button" data-k="'+k[0]+'" data-v="'+sanitize(v)+'" aria-pressed="'+(String(m[k[0]])===String(v))+'">'+sanitize(r)+'</button>').join('')+'</div>';
-  _duTela(_duTopo('Desafie um colega','Você responde primeiro e manda o link.')
+  _duTela(_duTopo('Desafie um colega','Por link ou ao vivo.')
     +'<div class="du-lbl">Área</div>'+chips(['area','Área'],[['todas','Todas']].concat(TESTE_AREAS.map(k=>[k,AI[k].nome])))
     +'<div class="du-lbl">Quantas questões?</div>'+chips(['n','Quantas questões'],[[5,'5'],[10,'10']])
     +'<p class="du-nota">São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, mesmo sem conta.</p>'
-    +'<div class="dz-acoes">'+_duBtn('du-comecar','Começar',true)+'</div>');
+    +'<div class="dz-acoes">'+_duBtn('du-comecar','Responder e mandar o link',true)+_duBtn('dv-abrir','Abrir sala ao vivo')+'</div>'
+    +'<div class="du-lbl">Recebeu um código de sala?</div>'
+    +'<div class="dv-entrar"><input type="text" class="du-link dv-codin" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da sala" placeholder="Código" value="'+sanitize(m.cod||'')+'">'+_duBtn('dv-ir','Entrar')+'</div>'
+    +'<p class="du-nota">Ao vivo, os dois respondem a mesma pergunta ao mesmo tempo, cada um na sua conta.</p>');
   const{c}=_duEl();
   c.querySelectorAll('.du-chips button').forEach(b=>{b.onclick=()=>{
     const k=b.dataset.k;
@@ -18103,6 +18126,10 @@ function _duDesenharMontar(foco){
   };});
   if(foco){const f=c.querySelector(foco);if(f)f.focus();}
   _duClique('du-comecar',()=>duCriar(_du.area,_du.n));
+  _duClique('dv-abrir',()=>dvCriar(_du.area,_du.n));
+  const campo=c.querySelector('.dv-codin');
+  if(campo){campo.oninput=()=>{m.cod=campo.value;};campo.onkeydown=e=>{if(e.key==='Enter')dvEntrar(campo.value);};}
+  _duClique('dv-ir',()=>dvEntrar(campo?campo.value:''));
 }
 function duCriar(area,n){
   const ids=duSortear(area,n);
@@ -18115,6 +18142,7 @@ function duCriar(area,n){
 
 // ── Abrir um link recebido ──
 function duAbrirPendente(){
+  if(typeof dvAbrirPendente==='function'&&dvAbrirPendente())return true;   // b317: convite de sala ao vivo vem na frente
   const s=_duPendente();
   if(!s)return false;
   if(_du&&_duEl().aberto)return true;
@@ -18134,28 +18162,33 @@ function duAbrirPendente(){
 }
 
 // ── Jogar (mesmo visual do Teste de Prontidao) ──
-function _duQuestao(){
-  const du=_du,i=du.r.length,n=du.ids.length,q=duQ(du.ids[i]);
-  du.sel=-1;du.conf=false;
-  _duTela('<div class="te-prog"><i style="width:'+Math.round(i/n*100)+'%"></i></div>'
-    +'<div class="te-cont">Questão '+(i+1)+' de '+n+'</div>'
+// Tela de pergunta COMPARTILHADA pelo desafio por link e pelo ao vivo. frac = barra de progresso (0 a 1); extra = HTML ja montado.
+function _duPergunta(q,cont,frac,extra){
+  let sel=-1,travada=false;
+  _duTela('<div class="te-prog"><i style="width:'+Math.round(frac*100)+'%"></i></div>'
+    +'<div class="te-cont">'+sanitize(cont)+'</div>'+(extra||'')
     +'<p class="te-enun">'+sanitize(q.e)+'</p><div class="te-doc">'+sanitize(q.d)+'</div>'
     +'<div class="te-ops">'+q.o.map((t,k)=>'<button type="button" class="te-op" data-k="'+k+'"><b>'+'ABCD'[k]+'</b><span>'+sanitize(t)+'</span></button>').join('')+'</div>'
     +'<div id="du-exp" role="status" aria-live="polite"></div><div class="dz-acoes"><button type="button" class="btn-primary" id="du-ok" disabled>Confirmar</button></div>');
   const{c}=_duEl(),ok=document.getElementById('du-ok'),ops=c.querySelectorAll('.te-op');
-  ops.forEach(b=>{b.onclick=()=>{
-    if(du.conf)return;
-    du.sel=+b.dataset.k;
-    ops.forEach(x=>x.classList.toggle('sel',x===b));
-    ok.disabled=false;
-  };});
+  const marcar=k=>{sel=k;ops.forEach((x,i)=>x.classList.toggle('sel',i===k));ok.disabled=false;};
+  ops.forEach(b=>{b.onclick=()=>{if(!travada)marcar(+b.dataset.k);};});
+  return{ok,ops,marcar,sel:()=>sel,travar:()=>{travada=true;ops.forEach(x=>{x.disabled=true;});ok.disabled=true;}};
+}
+function _duQuestao(){
+  const du=_du,i=du.r.length,n=du.ids.length,q=duQ(du.ids[i]);
+  du.sel=-1;du.conf=false;
+  const tela=_duPergunta(q,'Questão '+(i+1)+' de '+n,i/n);
+  const ok=tela.ok,ops=tela.ops;
   ok.onclick=()=>{
     if(!du.conf){
+      du.sel=tela.sel();
       if(du.sel<0)return;
       du.conf=true;
       du.r.push(du.sel);
       _duSalvarFeito(du);
-      ops.forEach((x,k)=>{x.disabled=true;x.classList.remove('sel');if(k===q.g)x.classList.add('certa');else if(k===du.sel)x.classList.add('errada');});
+      tela.travar();ok.disabled=false;
+      ops.forEach((x,k)=>{x.classList.remove('sel');if(k===q.g)x.classList.add('certa');else if(k===du.sel)x.classList.add('errada');});
       document.getElementById('du-exp').innerHTML='<div class="te-exp"><b>'+(du.sel===q.g?'Você acertou.':'Resposta certa: '+'ABCD'[q.g]+'.')+'</b> '+sanitize(q.x)+'</div>';
       ok.textContent=du.r.length>=n?(du.papel==='criador'?'Mandar o desafio':'Ver o placar'):'Próxima questão';
       ok.focus();
@@ -18196,6 +18229,11 @@ function _duEnviar(){
 }
 
 // ── Placar (quem foi desafiado) ──
+const _DU_LADOS='<span class="dz-lado" aria-hidden="true">Você</span><span class="dz-lado dir" aria-hidden="true">Colega</span>';
+function _duPlacarHtml(eu,ele){return '<div class="dz-placar" role="status" aria-label="Placar: você '+eu+', colega '+ele+'"><b>'+eu+'</b><i>x</i><b>'+ele+'</b></div>';}
+function _duRever(qs){
+  return qs.length?'<p class="te-enun du-rever">Para rever</p>'+qs.map(q=>'<div class="te-erro"><p><b>'+sanitize(q.e)+'</b></p><p>Resposta certa: '+'ABCD'[q.g]+') '+sanitize(q.o[q.g])+'</p><p>'+sanitize(q.x)+'</p></div>').join(''):'';
+}
 function _duTopicoErrado(du){   // so para quem esta logado com o banco carregado
   if(!currentUser||!dataLoaded||!Object.keys(allQuestoes).length)return null;
   const cont={};let m=null;
@@ -18209,10 +18247,9 @@ function _duResultado(){
   _duLimparPendente();
   const erros=du.ids.map((id,i)=>({q:duQ(id),i})).filter(x=>du.r[x.i]!==x.q.g);
   const tp=_duTopicoErrado(du);
-  _duTela(_duTopo(v,n+' questões '+duAreaTxt(du),'<div class="dz-placar" role="status" aria-label="Placar: você '+eu+', colega '+ele+'"><b>'+eu+'</b><i>x</i><b>'+ele+'</b></div>',
-      '<span class="dz-lado" aria-hidden="true">Você</span><span class="dz-lado dir" aria-hidden="true">Colega</span>')
+  _duTela(_duTopo(v,n+' questões '+duAreaTxt(du),_duPlacarHtml(eu,ele),_DU_LADOS)
     +'<div class="dz-acoes">'+_duBtn('du-mandar','Mandar o resultado',true)+_duBtn('du-revanche','Revanche')+_duBtn('du-img','Imagem para o story')+(tp?_duBtn('du-treinar','Treinar o que errei'):'')+'</div>'
-    +(erros.length?'<p class="te-enun du-rever">Para rever</p>'+erros.map(x=>'<div class="te-erro"><p><b>'+sanitize(x.q.e)+'</b></p><p>Resposta certa: '+'ABCD'[x.q.g]+') '+sanitize(x.q.o[x.q.g])+'</p><p>'+sanitize(x.q.x)+'</p></div>').join(''):'')
+    +_duRever(erros.map(x=>x.q))
     +(currentUser?'':'<div class="te-aviso">A plataforma tem o banco completo, Aulas e revisão programada para o CTSP.</div><div class="dz-acoes">'+_duBtn('du-cta','Criar conta e começar 7 dias grátis',true)+'</div><p class="du-nota">Sem cartão.</p>'));
   _duClique('du-mandar',()=>duCompartilhar('Respondi seu desafio de '+n+' questões. Placar: eu '+eu+' x '+ele+' você. Quer revanche?',''));
   _duClique('du-revanche',()=>{
@@ -18227,7 +18264,7 @@ function _duResultado(){
 function duImagem(du,eu,ele){
   const chamadas=eu>ele?['Quem encara?','Valeu a revisão.']:eu<ele?['Vai ter revanche.','Quem encara?','Perdi, mas estudei.']:['Quem desempata?','Empate. Quem encara?'];
   const n=du.ids.length,area=duAreaTxt(du);
-  _duLink=duUrl(eu,du.ids);
+  _duLink=du.aovivo?DU_BASE+'desafio/':duUrl(eu,du.ids);
   abrirPatente('duelo',null,{frases:chamadas.map(t=>({t})),du:{tipo:'resultado',n,area,eu,ele,alt:'Placar do desafio: você '+eu+', colega '+ele+'. '+n+' questões '+area+'.'}});
 }
 function duImagemConvite(du){
@@ -18267,6 +18304,409 @@ function duDesenhar(g,W,H,d,logo){
   g.textAlign='left';
 }
 // fim b316
+// ═══════════════════════════════
+// b317: DESAFIO AO VIVO (etapa 2). Duas contas aprovadas na mesma sala: RTDB salas/<codigo> (regra v24). Só DU_RAPIDAS.
+// Nada em usuarios/progresso: NAO grava BKT, FSRS, Caderno, sequencia nem meta. Sala vence 30 min depois de criada.
+// Teto: cada participante consegue ler a alternativa do colega pelas ferramentas do navegador e o gabarito esta no aparelho
+// (brincadeira, nunca premio). Toda hora e do servidor (.info/serverTimeOffset), nunca a do aparelho.
+// ═══════════════════════════════
+const DV_VIDA=1800000,DV_TEMPO=60000,DV_CONTAGEM=3000,DV_FOLGA=2000,DV_SEM_COLEGA=30000,DV_FINAIS=10;
+let DV_REVELA=7000;   // tempo para ler o comentario antes da proxima
+const DV_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let _dv=null;
+function dvCodigoOk(c){return typeof c==='string'&&/^[A-HJ-NP-Z2-9]{6}$/.test(c);}
+function dvNovoCodigo(){
+  let r=null;try{r=crypto.getRandomValues(new Uint32Array(6));}catch(e){}
+  return Array.from({length:6},(_,i)=>DV_ABC[(r?r[i]:Math.floor(Math.random()*4294967296))%32]).join('');
+}
+function dvApto(){return !!(currentUser&&userProfile&&userProfile.aprovado);}
+function dvAgora(){return Date.now()+((_dv&&_dv.offset)||0);}
+// n perguntas da area escolhida + 10 finais. A area (12 rapidas) acaba nas finais: completa com as outras.
+function dvSortear(area,n){
+  const ids=duSortear(area,n);
+  if(!ids)return null;
+  const resto=a=>shuffle(DU_RAPIDAS.filter(q=>(a==='todas'||q.a===a)&&!ids.includes(q.id)).map(q=>q.id));
+  const fila=resto(area).concat(area==='todas'?[]:resto('todas'));
+  for(const id of fila){
+    if(ids.length>=n+DV_FINAIS)break;
+    if(!ids.includes(id)&&!duConflita(id,ids))ids.push(id);
+  }
+  return ids.length===n+DV_FINAIS?ids:null;
+}
+// Sala lida do banco: tudo desconfiavel. A regra nao confere repeticao nem existencia dos ids.
+function dvValidar(s){
+  if(!s||typeof s!=='object'||typeof s.criador!=='string'||typeof s.criadoEm!=='number')return null;
+  if((s.n!==5&&s.n!==10)||!(s.area==='todas'||TESTE_AREAS.includes(s.area)))return null;
+  const ids=Array.isArray(s.ids)?s.ids:Object.keys(s.ids||{}).sort((a,b)=>a-b).map(k=>s.ids[k]);
+  if(ids.length<s.n||ids.length>s.n+DV_FINAIS||new Set(ids).size!==ids.length||!ids.every(i=>typeof i==='string'&&duQ(i)))return null;
+  const a=s.atual;
+  if(a&&!(Number.isInteger(a.i)&&a.i>=0&&a.i<ids.length&&a.k==='q'+a.i&&typeof a.ini==='number'))return null;
+  return Object.assign({},s,{ids,convidado:typeof s.convidado==='string'?s.convidado:null,atual:a||null,j:s.j||{}});
+}
+function dvLado(s,uid){return (uid&&s.j[uid])||{};}
+function dvResp(s,uid,i){
+  const r=(dvLado(s,uid).r||{})['q'+i];
+  return r&&Number.isInteger(r.o)&&r.o>=0&&r.o<4?r.o:null;
+}
+function dvOutro(s,eu){return s.criador===eu?s.convidado:s.criador;}
+function dvInicio(s){return s.atual.ini+(s.atual.i===0?DV_CONTAGEM:0);}
+function dvFora(s,eu,agora){   // ms desde que o colega saiu; null = presente
+  const f=dvLado(s,dvOutro(s,eu)).fora;
+  return typeof f==='number'?Math.max(0,agora-f):null;
+}
+// A pergunta atual acabou? Os dois responderam, o tempo passou, ou fiquei sozinho por escolha.
+function dvFechada(s,eu,agora,sozinho){
+  if(!s.atual)return false;
+  const i=s.atual.i,meu=dvResp(s,eu,i)!==null,dele=dvResp(s,dvOutro(s,eu),i)!==null;
+  if(meu&&dele)return true;
+  if(agora>=dvInicio(s)+DV_TEMPO+DV_FOLGA)return true;
+  const f=dvFora(s,eu,agora);
+  return !!(sozinho&&meu&&f!==null&&f>=DV_SEM_COLEGA);
+}
+function dvPontos(s,uid,ate){
+  let t=0;
+  for(let i=0;i<=ate;i++){const q=duQ(s.ids[i]);if(q&&dvResp(s,uid,i)===q.g)t++;}
+  return t;
+}
+function dvDecidido(s,eu,i){   // depois das n: acabou quando o placar desempata ou as finais se esgotam
+  return i>=s.n-1&&(dvPontos(s,eu,i)!==dvPontos(s,dvOutro(s,eu),i)||i>=s.ids.length-1);
+}
+
+// ── Guardar e apagar salas ──
+function _dvSalas(){
+  try{const r=JSON.parse(localStorage.getItem('pr_salas')||'[]');if(Array.isArray(r))return r.filter(x=>x&&dvCodigoOk(x.c)&&typeof x.t==='number'&&typeof x.u==='string');}catch(e){}
+  return[];
+}
+function _dvGravarSalas(l){try{localStorage.setItem('pr_salas',JSON.stringify(l.slice(-20)));}catch(e){}}
+function _dvLembrar(c,t){
+  if(!currentUser)return;
+  _dvGravarSalas(_dvSalas().filter(x=>x.c!==c).concat({c,t,u:currentUser.uid}));
+}
+// tudo=true (exclusao de conta): tenta todas. Sem tudo: so as vencidas. Criador apaga sempre; convidado so vencida (regra).
+async function dvApagarSalas(tudo){
+  if(!currentUser)return;
+  const uid=currentUser.uid,agora=dvAgora();
+  const alvo=_dvSalas().filter(x=>x.u===uid&&(tudo||agora-x.t>DV_VIDA+60000));
+  await Promise.all(alvo.map(async x=>{
+    let saiu=false;
+    try{await withTimeout(db.ref('salas/'+x.c).remove(),3000);saiu=true;}catch(e){}
+    // negado depois de um dia = a sala ja nao existe (ou nao e minha): para de tentar
+    if(saiu||agora-x.t>86400000)_dvGravarSalas(_dvSalas().filter(y=>y.c!==x.c));
+  }));
+}
+
+// ── Entrar na tela ──
+function dvCapa(titulo,texto,botoes){dvDesligar();_duAviso(titulo,texto,botoes);}
+function _dvSemConta(cod){
+  dvCapa('Desafio ao vivo','Para jogar ao vivo é preciso ter conta aprovada na Prontidão. O teste de 7 dias serve.'+(cod?' Código da sala: '+cod+'.':''),
+    currentUser?[{rotulo:'Fechar',fn:_duFecharJa}]:[{rotulo:'Criar conta e começar 7 dias grátis',fn:()=>{const c=cod;_duFecharJa();if(c)_dvGuardarPendente(c);verLogin('register');}},{rotulo:'Já tenho conta',fn:()=>{const c=cod;_duFecharJa();if(c)_dvGuardarPendente(c);verLogin('login');}}]);
+}
+function _dvGuardarPendente(c){
+  _dvMem=c;
+  try{localStorage.setItem('pr_sala_link',JSON.stringify({c,ts:Date.now()}));}catch(e){}
+}
+function _dvPendente(){
+  try{const r=JSON.parse(localStorage.getItem('pr_sala_link')||'null');if(r&&dvCodigoOk(r.c)&&Date.now()-r.ts<DV_VIDA)return r.c;}catch(e){}
+  return _dvMem;
+}
+function _dvLimparPendente(){_dvMem=null;try{localStorage.removeItem('pr_sala_link');}catch(e){}}
+let _dvMem=null;
+function dvAbrirPendente(){
+  const c=_dvPendente();
+  if(!c)return false;
+  if(_du&&_duEl().aberto)return true;
+  if(!dvApto()){_dvSemConta(c);return true;}   // fica guardado ate a conta entrar
+  _dvLimparPendente();
+  dvEntrar(c);
+  return true;
+}
+(function _dvCapturar(){
+  try{
+    const p=new URLSearchParams(location.search),s=p.get('s');
+    if(s===null)return;
+    const c=s.trim().toUpperCase();
+    if(dvCodigoOk(c))_dvGuardarPendente(c);
+    if(ehNavegadorInstagram())return;
+    p.delete('s');const qs=p.toString();
+    history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+  }catch(e){}
+})();
+
+// ── Banco ──
+function _dvSemRede(){return navigator.onLine===false||_conectado===false;}
+const DV_MSG_REDE='Não deu para conectar. Pode ser a sua internet ou o limite de conexões ao mesmo tempo. Tente de novo em instantes.';
+const DV_MSG_NEGADO='O desafio ao vivo pode ainda não estar liberado para a sua conta. O desafio por link continua funcionando.';
+function _dvNegado(e){return /permission[_ ]denied/i.test(String((e&&(e.code||e.message))||''));}
+function _dvEspera(titulo){
+  dvDesligar();_du={fase:'vivo'};
+  _duTela(_duTopo(titulo)+'<p role="status">Conectando...</p><div class="dz-acoes">'+_duBtn('du-fim','Cancelar')+'</div>');
+  _duClique('du-fim',()=>fecharDuelo());
+}
+function _dvFalha(e,negado){
+  dvCapa('Desafio ao vivo',_dvNegado(e)?negado:DV_MSG_REDE,[{rotulo:'Voltar',fn:duMontar},{rotulo:'Fechar',fn:_duFecharJa}]);
+}
+// Cria a sala e devolve o codigo (ou lanca). Codigo repetido e negado pela regra: tenta outro uma vez.
+async function _dvCriarSala(area,n){
+  const ids=dvSortear(area,n);
+  if(!ids)throw new Error('sem questoes');
+  let erro;
+  for(let t=0;t<2;t++){
+    const cod=dvNovoCodigo();
+    try{
+      await withTimeout(db.ref('salas/'+cod).set({criador:currentUser.uid,criadoEm:firebase.database.ServerValue.TIMESTAMP,area,n,ids}));
+      _dvLembrar(cod,Date.now());
+      return cod;
+    }catch(e){
+      erro=e;
+      if(!_dvNegado(e)){db.ref('salas/'+cod).remove().catch(()=>{});break;}   // o set() pode chegar depois: a fila do SDK apaga em seguida
+    }
+  }
+  throw erro;
+}
+async function dvCriar(area,n){
+  if(!dvApto()){_dvSemConta();return;}
+  if(_dvSemRede()){showToast('Sem conexão. O desafio ao vivo precisa de internet.');return;}
+  _dvEspera('Abrindo a sala');
+  const meu=_du;
+  dvApagarSalas(false);
+  let cod;
+  try{cod=await _dvCriarSala(area,n);}catch(e){if(_du===meu)_dvFalha(e,'Não deu para abrir a sala. '+DV_MSG_NEGADO);return;}
+  if(_du!==meu){db.ref('salas/'+cod).remove().catch(()=>{});return;}   // fechou enquanto criava
+  _dvLigar(cod);
+}
+async function dvEntrar(bruto){
+  const cod=String(bruto||'').trim().toUpperCase();
+  if(!dvApto()){_dvSemConta(dvCodigoOk(cod)?cod:'');return;}
+  if(!dvCodigoOk(cod)){showToast('O código tem 6 letras e números.');return;}
+  if(_dvSemRede()){showToast('Sem conexão. O desafio ao vivo precisa de internet.');return;}
+  _dvEspera('Entrando na sala');
+  const meu=_du,uid=currentUser.uid,ref=db.ref('salas/'+cod);
+  dvApagarSalas(false);
+  const volta=[{rotulo:'Voltar',fn:duMontar},{rotulo:'Fechar',fn:_duFecharJa}];
+  const cheia='Não deu para entrar: a sala está cheia ou o desafio ao vivo ainda não está liberado para a sua conta.';
+  // a regra nao deixa soltar `convidado`: se a escrita foi tentada e desisti (cancelei ou estourou o tempo), marco a saida
+  let tentou=false;
+  const largar=()=>{if(tentou&&!(_dv&&_dv.cod===cod))ref.child('j/'+uid+'/fora').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});};
+  try{
+    const [snap,off]=await withTimeout(Promise.all([ref.once('value'),db.ref('.info/serverTimeOffset').once('value')]));
+    if(_du!==meu)return;
+    const s=dvValidar(snap.val());
+    if(!s){dvCapa('Sala não encontrada','Confira o código com o colega ou abra uma sala nova.',volta);return;}
+    const dentro=s.criador===uid||s.convidado===uid;
+    if(Date.now()+(off.val()||0)>=s.criadoEm+DV_VIDA){dvCapa('Essa sala venceu','Cada sala vale 30 minutos. Abra uma sala nova.',volta);return;}
+    if(!dentro){
+      tentou=true;
+      await withTimeout(ref.child('convidado').set(uid));
+      if(_du!==meu){largar();return;}
+    }
+    _dvLembrar(cod,s.criadoEm-(off.val()||0));
+    _dvLigar(cod);
+  }catch(e){largar();if(_du===meu)_dvFalha(e,cheia);}
+}
+
+// ── Sala ligada: listeners, presenca e relogio ──
+function _dvLigar(cod){
+  dvDesligar();
+  const uid=currentUser.uid,ref=db.ref('salas/'+cod),lado=ref.child('j/'+uid);
+  const v=_dv={cod,uid,ref,lado,sala:null,offset:0,conectado:true,vista:'',revelada:-1,fechouEm:0,tentouEm:0,sozinho:false,fim:null,ant:null,revCriando:false,off:[]};
+  _du={fase:'vivo'};
+  const ouvir=(r,fn,erro)=>{const cb=r.on('value',fn,erro);v.off.push(()=>r.off('value',cb));};
+  ouvir(db.ref('.info/serverTimeOffset'),s=>{v.offset=s.val()||0;});
+  ouvir(ref,s=>{
+    if(_dv!==v)return;
+    const d=dvValidar(s.val());
+    if(!d){if(!v.fim){dvCapa('A sala foi encerrada','Quem abriu a sala fechou antes do fim.',[{rotulo:'Nova sala',fn:duMontar},{rotulo:'Fechar',fn:_duFecharJa}]);}return;}
+    v.sala=d;dvRender();
+  },e=>{if(_dv===v&&!v.fim)_dvFalha(e,'Você não tem mais acesso a essa sala.');});
+  // presenca: rearmada a cada reconexao; primeiro o onDisconnect, depois apaga a saida antiga
+  ouvir(db.ref('.info/connected'),s=>{
+    if(_dv!==v)return;
+    v.conectado=s.val()===true;
+    if(v.conectado)lado.child('fora').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP).then(()=>{if(_dv===v)return lado.child('fora').remove();}).catch(()=>{});
+    dvRender();
+  });
+  v.timer=setInterval(dvRender,500);
+}
+// Solta tudo. avisar=true: conta ao colega que sai.
+function dvDesligar(avisar){
+  const v=_dv;
+  if(!v)return;
+  _dv=null;
+  clearInterval(v.timer);
+  v.off.forEach(f=>{try{f();}catch(e){}});
+  const s=v.sala,sozinhoNaSala=s&&s.criador===v.uid&&!s.convidado;
+  try{v.lado.child('fora').onDisconnect().cancel().catch(()=>{});}catch(e){}
+  if(sozinhoNaSala)v.ref.remove().catch(()=>{});   // ninguem entrou: nao deixa lixo
+  else if(s&&avisar!==false&&!v.fim)v.lado.child('fora').set(firebase.database.ServerValue.TIMESTAMP).catch(()=>{});
+}
+function dvSair(){
+  const v=_dv;
+  if(!v||v.fim||!v.sala){_duFecharJa();return;}
+  confirmarAcao({titulo:'Sair do desafio ao vivo?',texto:v.sala.convidado?'O colega fica sabendo. Para voltar, entre de novo com o código '+v.cod+' enquanto a sala vale.':'Ninguém entrou ainda: saindo agora, a sala é fechada e o código deixa de valer.',
+    acoes:[{rotulo:'Sair',primaria:true,fn:_duFecharJa},{rotulo:'Continuar no desafio',fn:()=>{}}]});
+}
+function _dvGravar(caminho,valor,falhou){   // escrita normal; o outro aparelho chegar antes e negado e nao e erro
+  return _dv.lado.child(caminho).set(valor).catch(e=>{if(falhou)falhou(e);});
+}
+
+// Os dois aparelhos tentam abrir a proxima: um chega antes e o outro e negado, o que e normal. Sem aplicar local (nao pisca).
+function _dvAbrirPergunta(i){
+  _dv.ref.child('atual').transaction(a=>a&&a.i>=i?undefined:{i,k:'q'+i,ini:firebase.database.ServerValue.TIMESTAMP},undefined,false).catch(()=>{});
+}
+// ── Desenho: uma tela por "vista"; so redesenha quando a vista muda, o relogio atualiza no lugar ──
+function _dvPoe(id,texto){const e=document.getElementById(id);if(e&&e.textContent!==texto)e.textContent=texto;}
+function dvRender(){
+  const v=_dv;
+  if(!v||!v.sala)return;
+  if(v.fim){_dvRevanche();return;}
+  const s=v.sala,agora=dvAgora(),outro=dvOutro(s,v.uid),fora=dvFora(s,v.uid,agora),venceu=agora>=s.criadoEm+DV_VIDA;
+  if(fora===null)v.sozinho=false;
+  const i=s.atual?s.atual.i:-1;
+  const fechada=dvFechada(s,v.uid,agora,v.sozinho),acabou=fechada&&(dvDecidido(s,v.uid,i)||(v.sozinho&&i>=s.n-1));   // sozinho nao ha desempate
+  if(venceu&&!acabou){_dvFim('venceu',fechada?i:i-1);return;}
+  if(!s.atual){_dvEsperando(s,outro,fora);return;}
+  if(fora!==null&&fora>=DV_SEM_COLEGA&&!v.sozinho&&!acabou){_dvCaiu(i);return;}
+  if(i===0&&agora<dvInicio(s)){
+    const seg=Math.ceil((dvInicio(s)-agora)/1000);
+    if(v.vista!=='conta'){v.vista='conta';_duTela(_duTopo('Atenção')+'<p class="dv-conta" id="dv-conta" role="status"></p>');}
+    _dvPoe('dv-conta',String(seg));return;
+  }
+  if(v.vista!=='q'+i){v.vista='q'+i;v.revelada=-1;v.fechouEm=0;_dvPergunta(s,i);}
+  const meu=dvResp(s,v.uid,i),dele=dvResp(s,outro,i);
+  _dvPoe('dv-colega',fora!==null&&!fechada?'Colega sem conexão. Esperando até 30 s.':dele!==null?'O colega já respondeu.':'O colega está pensando.');
+  _dvPoe('dv-rede',v.conectado?'':'Sem conexão. Tentando voltar...');
+  if(!fechada){
+    const falta=Math.ceil((dvInicio(s)+DV_TEMPO-agora)/1000);
+    _dvPoe('dv-tempo',falta>0?falta+' s':'Tempo esgotado');
+    if(falta<=0)_dvTravar();
+    return;
+  }
+  if(v.revelada!==i){v.revelada=i;v.fechouEm=agora;_dvRevelar(s,i,meu,dele);}
+  const resta=Math.ceil((v.fechouEm+DV_REVELA-agora)/1000);
+  _dvPoe('dv-tempo',resta>0?(acabou?'Placar em '+resta+' s':'Próxima em '+resta+' s'):'');
+  if(resta>0)return;
+  if(acabou){_dvFim(fora!==null&&fora>=DV_SEM_COLEGA?'sozinho':'fim',i);return;}
+  if(v.conectado&&agora-v.tentouEm>=2000){
+    v.tentouEm=agora;
+    _dvAbrirPergunta(i+1);
+  }
+}
+function _dvEsperando(s,outro,fora){
+  const v=_dv,meu=dvLado(s,v.uid).qap===true,dele=!!outro&&dvLado(s,outro).qap===true,dono=s.criador===v.uid;
+  const vista='e'+[!!outro,meu,dele,fora!==null].join('');
+  if(v.vista!==vista){
+    v.vista=vista;
+    const hora=new Date(s.criadoEm-v.offset+DV_VIDA).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const status=!outro?'Esperando o colega entrar.':fora!==null?'O colega saiu da sala.':dele?'O colega está em QAP.':'O colega entrou.';
+    _duTela(_duTopo('Sala aberta',s.n+' questões '+duAreaTxt({ids:s.ids.slice(0,s.n)}))
+      +'<p class="dv-lbl">Código da sala</p><p class="dv-cod">'+sanitize(v.cod)+'</p>'
+      +'<p class="du-nota">Vale até '+sanitize(hora)+'. O colega toca em Desafiar um colega, no Quiz, e digita o código.</p>'
+      +'<p class="dv-status" role="status">'+status+'</p><p class="dv-status" id="dv-rede" role="status"></p>'
+      +'<div class="dz-acoes">'+(outro?'<button type="button" class="btn-primary" id="dv-qap"'+(meu?' disabled':'')+'>'+(meu?'QAP enviado':'QAP')+'</button>':'')
+      +(dono&&!outro?_duBtn('dv-link','Mandar o link',true):'')+_duBtn('du-fim','Sair')+'</div>');
+    _duClique('dv-qap',()=>{const b=document.getElementById('dv-qap');if(b)b.disabled=true;_dvGravar('qap',true,()=>{v.vista='';showToast('Não deu para marcar. Toque de novo.');});});
+    _duClique('dv-link',()=>duCompartilhar('Bora um desafio ao vivo na Prontidão? Código da sala: '+v.cod+'.',DU_BASE+'desafio/?s='+v.cod));
+    _duClique('du-fim',()=>fecharDuelo());
+  }
+  _dvPoe('dv-rede',v.conectado?'':'Sem conexão. Tentando voltar...');
+  if(meu&&dele&&v.conectado&&dvAgora()-v.tentouEm>=2000){
+    v.tentouEm=dvAgora();
+    _dvAbrirPergunta(0);
+  }
+}
+function _dvPergunta(s,i){
+  const v=_dv,q=duQ(s.ids[i]),final=i>=s.n;
+  const meu=dvResp(s,v.uid,i);
+  const cont=final?'Pergunta final '+(i-s.n+1):'Questão '+(i+1)+' de '+s.n;
+  const aviso=final&&s.area!=='todas'&&q.a!==s.area?'<p class="du-nota">As rápidas dessa área acabaram: esta vem de outra.</p>':'';
+  const tela=_duPergunta(q,cont,final?1:i/s.n,'<div class="dv-barra"><span id="dv-tempo" class="dv-tempo"></span><span id="dv-colega" role="status"></span></div><p class="dv-status" id="dv-rede" role="status"></p>'+aviso);
+  if(meu!==null){tela.marcar(meu);tela.travar();tela.ok.textContent='Resposta enviada';return;}
+  tela.ok.onclick=()=>{
+    if(tela.sel()<0||_dv!==v)return;
+    const o=tela.sel();
+    tela.travar();tela.ok.textContent='Resposta enviada';
+    _dvGravar('r/q'+i,{o,t:firebase.database.ServerValue.TIMESTAMP},()=>showToast('Sua resposta não chegou a tempo.'));
+  };
+}
+function _dvTravar(){
+  const{c}=_duEl(),ok=document.getElementById('du-ok');
+  if(!ok||ok.dataset.fim)return;
+  ok.dataset.fim='1';ok.disabled=true;
+  c.querySelectorAll('.te-op').forEach(x=>{x.disabled=true;});
+}
+function _dvRevelar(s,i,meu,dele){
+  const v=_dv,q=duQ(s.ids[i]),{c}=_duEl(),outro=dvOutro(s,v.uid);
+  c.querySelectorAll('.te-op').forEach((x,k)=>{x.disabled=true;x.classList.remove('sel');if(k===q.g)x.classList.add('certa');else if(k===meu)x.classList.add('errada');});
+  const ok=document.getElementById('du-ok');if(ok)ok.classList.add('hidden');
+  const diz=(r,quem)=>r===null?quem+' não respondeu':quem+(r===q.g?' acertou':' errou');
+  const exp=document.getElementById('du-exp');
+  if(exp)exp.innerHTML='<div class="te-exp"><b>'+diz(meu,'Você')+'. '+diz(dele,'O colega')+'.</b> Resposta certa: '+'ABCD'[q.g]+'. '+sanitize(q.x)
+    +'</div><p class="dv-parcial">Você '+dvPontos(s,v.uid,i)+' x '+dvPontos(s,outro,i)+' colega</p>';
+}
+function _dvCaiu(i){
+  const v=_dv;
+  if(v.vista==='caiu')return;
+  v.vista='caiu';
+  _duTela(_duTopo('O colega caiu')+'<p role="status">Sem conexão há mais de 30 segundos. Daqui em diante, ninguém vence.</p>'
+    +'<div class="dz-acoes">'+_duBtn('dv-sigo','Continuar sozinho',true)+_duBtn('dv-encerrar','Encerrar')+'</div>');
+  _duClique('dv-sigo',()=>{v.sozinho=true;v.vista='';dvRender();});
+  _duClique('dv-encerrar',()=>_dvFim('encerrado',i-1));
+}
+// motivo: fim | venceu | sozinho | encerrado. Sem os dois presentes ate o fim, ninguem vence.
+function _dvFim(motivo,ate){
+  const v=_dv,s=v.sala,outro=dvOutro(s,v.uid);
+  const eu=dvPontos(s,v.uid,ate),ele=dvPontos(s,outro,ate);
+  const jogou=ate>=0;
+  const titulo=motivo==='fim'?(eu===ele?'Empate técnico':duVeredito(eu,ele)):motivo==='venceu'?(s.atual?'A sala venceu':'Essa sala venceu'):'Desafio encerrado';
+  const sub=motivo==='fim'?'Ao vivo':motivo==='venceu'?'Passaram os 30 minutos. Ninguém venceu.':'O colega saiu. Ninguém venceu.';
+  v.fim={motivo,ate,eu,ele,chave:''};
+  const erros=[];
+  for(let i=0;i<=ate;i++){const q=duQ(s.ids[i]);if(dvResp(s,v.uid,i)!==q.g)erros.push(q);}
+  _duTela(_duTopo(titulo,sub,jogou?_duPlacarHtml(eu,ele):'',jogou?_DU_LADOS:'')
+    +'<p class="dv-status" id="dv-revinfo" role="status"></p><div class="dz-acoes">'
+    +(s.convidado?_duBtn('dv-rev',motivo==='fim'?'Revanche':'Nova sala com o colega',true):_duBtn('dv-rev','Abrir sala nova',true))
+    +(motivo==='fim'?_duBtn('du-img','Imagem para o story'):'')+_duBtn('du-fim','Fechar')+'</div>'
+    +_duRever(erros));
+  _duClique('dv-rev',dvRevanche);
+  _duClique('du-img',()=>duImagem({ids:s.ids.slice(0,s.n),r:[],aovivo:true},eu,ele));
+  _duClique('du-fim',()=>fecharDuelo());
+  _dvRevanche();
+}
+// Revanche: quem pede abre a sala nova e deixa o codigo no proprio lado da sala antiga. Se os dois pedem, vale o do criador antigo.
+function _dvRevanche(){
+  const v=_dv,s=v.sala,rev=dvLado(s,dvOutro(s,v.uid)).rev,b=document.getElementById('dv-rev');
+  if(!dvCodigoOk(rev)||!b||v.fim.chave===rev)return;
+  v.fim.chave=rev;
+  b.textContent='Entrar na revanche';
+  _dvPoe('dv-revinfo','O colega abriu a revanche.');
+}
+async function dvRevanche(){
+  const v=_dv;
+  if(!v||v.revCriando)return;
+  const s=v.sala,rev=dvLado(s,dvOutro(s,v.uid)).rev;
+  if(dvCodigoOk(rev)){dvEntrar(rev);return;}
+  if(!s.convidado){dvCriar(s.area,s.n);return;}
+  if(_dvSemRede()){showToast('Sem conexão. O desafio ao vivo precisa de internet.');return;}
+  v.revCriando=true;
+  let cod;
+  try{cod=await _dvCriarSala(s.area,s.n);}catch(e){v.revCriando=false;if(_dv===v)showToast(_dvNegado(e)?'Não deu para abrir a revanche.':DV_MSG_REDE);return;}
+  if(_dv!==v){db.ref('salas/'+cod).remove().catch(()=>{});return;}
+  try{await withTimeout(v.lado.child('rev').set(cod));}catch(e){}
+  if(_dv!==v){return;}
+  const ant={cod:v.cod,outro:dvOutro(s,v.uid),souDono:s.criador===v.uid};
+  _dvLigar(cod);
+  if(!ant.souDono)_dvVigiarRevanche(ant);
+}
+// Os dois pediram revanche ao mesmo tempo: quem era convidado larga a sua sala e entra na do criador.
+function _dvVigiarRevanche(ant){
+  const v=_dv,r=db.ref('salas/'+ant.cod+'/j/'+ant.outro+'/rev');
+  const cb=r.on('value',x=>{
+    const c=x.val();
+    if(_dv===v&&dvCodigoOk(c)&&c!==v.cod&&!(v.sala&&v.sala.convidado))dvEntrar(c);
+  },()=>{});
+  v.off.push(()=>r.off('value',cb));
+}
+// fim b317
 // ═══════════════════════════════
 // b297 (item 7): Teste de Prontidão grátis, origem ?o= e uso das Aulas.
 // O teste roda no aparelho e NAO grava BKT/FSRS/userStats de ninguem (exposicao, nao evidencia de dominio).

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N09jonAD+HU8bZPErXvy+y7VtisToxgfT8bIm1zdEaw='; style-src 'sha256-70ug6df4oMSurDksLVqeTQGg+ZW/+U2y4ag+vPsEiAc='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Mvkp1EqqKajMGlX9qwCl+o63AU9p9DhY/mxCRJ3SPYc='; style-src 'sha256-70ug6df4oMSurDksLVqeTQGg+ZW/+U2y4ag+vPsEiAc='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -28,7 +28,8 @@
 <script>(function(){
   var d=new URLSearchParams(location.search).get('d');
   if(!d||d.length>300||!/^1\.[pb]\.(10|[0-9])\.[a-z0-9_]{2,12}(-[a-z0-9_]{2,12}){4}((-[a-z0-9_]{2,12}){5})?$/.test(d))d=null;
-  var u='../'+(d?'?d='+d+(d.charAt(2)==='p'?'&o=desafio':''):'');
+  var s=(new URLSearchParams(location.search).get('s')||'').toUpperCase();
+  var u='../'+(d?'?d='+d+(d.charAt(2)==='p'?'&o=desafio':''):/^[A-HJ-NP-Z2-9]{6}$/.test(s)?'?s='+s+'&o=desafio':'?o=desafio');
   document.getElementById('ir').href=u;
   location.replace(u);
 })();</script>
