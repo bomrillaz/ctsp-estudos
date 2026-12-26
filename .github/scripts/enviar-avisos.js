@@ -1,10 +1,10 @@
 /* Dispara o push de verdade pros avisos da central de notificações — Prontidão · CBMRS (b103).
-   Roda no GitHub Actions, agendado a cada ~5 min. Lê notificacoes/ via firebase-admin
+   Roda dentro do push-novo-usuario.yml, disparado a cada 10 min (b317). Lê notificacoes/ via firebase-admin
    (ignora as regras), acha as que têm pushPendente:true, manda FCM pra todo usuário
    aprovado com token em push/{uid}, e vira pushPendente:false pra não reenviar.
 
    Não é instantâneo de propósito: o projeto decidiu não ter Cloud Function/webhook
-   (CLAUDE.md), então o "tempo real" possível é o intervalo do cron.
+   (CLAUDE.md), então o "tempo real" possível é o intervalo do disparo.
 
    Segredo: FIREBASE_SERVICE_ACCOUNT (mesmo já usado por enviar-push.js). */
 

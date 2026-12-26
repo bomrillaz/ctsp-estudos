@@ -1,16 +1,19 @@
 name: Push dos avisos CTSP
 
-# b103. Roda a cada 5 min e manda o push de verdade dos avisos disparados pelo painel
-# admin (central de notificações). Silencioso quando não há pushPendente:true.
+# b317: envio MANUAL, de reserva. O envio normal dos avisos do painel roda no push-novo-usuario.yml,
+# disparado a cada 10 min; o cron daqui atrasava de 3 a 8 horas. Silencioso sem pushPendente:true.
 on:
   workflow_dispatch: {}
-  schedule:
-    - cron: '*/5 * * * *'
 
 # Menor privilegio: estes jobs so leem o repo. O acesso ao Firebase vem do
 # service account no env, nao do GITHUB_TOKEN.
 permissions:
   contents: read
+
+# Mesma fila do push-novo-usuario.yml: os dois ao mesmo tempo mandariam o aviso em dobro.
+concurrency:
+  group: aviso-novo-usuario
+  cancel-in-progress: false
 
 jobs:
   avisar:

@@ -49,4 +49,13 @@ async function enviarEmLotes(msg, itens, data, aoFalhar) {
   return r;
 }
 
-module.exports = { LOTE, tokensDoNo, enviarEmLotes };
+// Turno do lembrete diário em Brasília (UTC-3, sem horário de verão): manhã 8h-11h59, noite 19h-21h59.
+// Fora das janelas devolve null: disparo atrasado não vira notificação de madrugada (b317).
+function turnoDoLembrete(ms) {
+  const d = new Date(ms - 3 * 3600 * 1000);
+  const h = d.getUTCHours();
+  const turno = h >= 8 && h < 12 ? 'manha' : h >= 19 && h < 22 ? 'noite' : null;
+  return turno && d.toISOString().slice(0, 10) + '-' + turno;
+}
+
+module.exports = { LOTE, tokensDoNo, enviarEmLotes, turnoDoLembrete };

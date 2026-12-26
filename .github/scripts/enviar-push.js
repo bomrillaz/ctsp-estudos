@@ -13,7 +13,7 @@
    (PUSH_TITULO/PUSH_CORPO) sempre prevalece. Clientes antigos sem `agenda` caem no default. */
 
 const admin = require('firebase-admin');
-const { tokensDoNo, enviarEmLotes } = require('./lib-push');
+const { tokensDoNo, enviarEmLotes, turnoDoLembrete } = require('./lib-push');
 
 let svc;
 try {
@@ -68,14 +68,26 @@ function corpoContagem(n) {
   return 'Você tem ' + rev + '. ' + cta;
 }
 
+// b317: PUSH_JANELA=1 = chamado a cada ~10 min pelo push-novo-usuario.yml. Envia 1x por turno; a marca é
+// tomada por transação ANTES do envio (melhor perder um lembrete do que mandar dois).
+const JANELA = process.env.PUSH_JANELA === '1';
+const MARCA_REF = 'sistema/pushDiario/ultimoTurno';
+
 (async () => {
+  const turno = JANELA ? turnoDoLembrete(Date.now()) : null;
+  if (JANELA && !turno) { console.log('Fora da janela do lembrete.'); process.exit(0); }
+  // Lê antes de tomar a marca: leitura que falha não pode consumir o turno.
   const snap = await db.ref('push').get();
   const val = snap.val() || {};
+  if (turno) {
+    const t = await db.ref(MARCA_REF).transaction((v) => (v === turno ? undefined : turno));
+    if (!t.committed) { console.log('Lembrete deste turno ja enviado:', turno); process.exit(0); }
+  }
 
   const agora = Date.now();
-  // Disparo agendado (cron) = CONDICIONAL: só quem tem revisão vencida.
+  // Disparo agendado (cron ou PUSH_JANELA) = CONDICIONAL: só quem tem revisão vencida.
   // Disparo manual (workflow_dispatch) = FORÇADO: envia a todos (teste/aviso).
-  const forcar = (process.env.GITHUB_EVENT_NAME || '') !== 'schedule';
+  const forcar = !JANELA && (process.env.GITHUB_EVENT_NAME || '') !== 'schedule';
 
   // push/{uid}/{chave} = {token, ts, ua} · push/{uid}/_agenda = {prox, agenda, ts}
   // Agrupamos por usuário para personalizar o corpo pela contagem dele.
@@ -129,7 +141,9 @@ function corpoContagem(n) {
   if (remocoes.length) console.log('Tokens inválidos removidos:', remocoes.length);
 
   // Falha sistêmica (nada foi entregue e algo deu erro) fica vermelha no Actions; dado ruim isolado não.
-  process.exit(sucesso === 0 && (lotesComErro > 0 || usuariosComErro > 0) ? 1 : 0);
+  const falhou = sucesso === 0 && (lotesComErro > 0 || usuariosComErro > 0);
+  if (falhou && turno) await db.ref(MARCA_REF).remove(); // nada saiu: o próximo disparo tenta de novo
+  process.exit(falhou ? 1 : 0);
 })().catch((e) => {
   console.error('Erro no envio:', e && e.message ? e.message : e);
   process.exit(1);

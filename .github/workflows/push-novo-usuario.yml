@@ -1,5 +1,8 @@
 name: Aviso de novo cadastro CTSP
 
+# b317: este workflow também envia os avisos do painel e o lembrete das 8h e das 19h, porque é o
+# único disparado de fora (Apps Script, a cada 10 min); o cron do GitHub atrasa horas.
+
 # b103. Roda a cada 20 min e manda push só para o admin quando há cadastro novo desde o
 # último disparo (carimbo em sistema/avisoNovoUsuario/ultimoTs). Silencioso quando não há
 # nada novo. workflow_dispatch serve pra testar sem esperar o cron.
@@ -40,3 +43,19 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ADMIN_UID: ${{ secrets.ADMIN_UID }}
         run: node avisar-novo-usuario.js
+
+      # Passos independentes: a falha de um não segura os outros.
+      - name: Enviar avisos pendentes do painel
+        if: ${{ !cancelled() }}
+        working-directory: .github/scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node enviar-avisos.js
+
+      - name: Lembrete diario (8h e 19h, uma vez por turno)
+        if: ${{ !cancelled() }}
+        working-directory: .github/scripts
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          PUSH_JANELA: '1'
+        run: node enviar-push.js

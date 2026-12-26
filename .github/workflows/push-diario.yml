@@ -1,7 +1,8 @@
 name: Push diário CTSP
 
 # Fase 4c. Disparo MANUAL (workflow_dispatch) = teste/aviso, força envio a todos.
-# Disparo AGENDADO (schedule) = condicional: só quem tem revisão vencida.
+# b317: o lembrete das 8h e das 19h saiu daqui para o push-novo-usuario.yml. O cron do GitHub
+# atrasava de 2 a 9 horas (medido em dez/2026).
 on:
   workflow_dispatch:
     inputs:
@@ -13,9 +14,6 @@ on:
         description: 'Texto da notificação (opcional)'
         required: false
         default: ''
-  schedule:
-    - cron: '0 11 * * *'    # 08:00 (horário de Brasília, UTC-3) — manhã
-    - cron: '0 22 * * *'    # 19:00 (horário de Brasília) — início da noite
 
 # Menor privilegio: estes jobs so leem o repo. O acesso ao Firebase vem do
 # service account no env, nao do GITHUB_TOKEN.
