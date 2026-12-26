@@ -1740,6 +1740,19 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-ov-l{list-style:none;margin:10px 0 14px;padding:0;font-size:14px;color:var(--text);line-height:1.7;}
 .pat-ov-c{width:100%;margin-top:8px;padding:12px;}
 .pat-ov-box .pat-ov-dica{margin-top:12px;}
+/* b315 imagem do estudo: abre por cima do fim de sessao (que vem depois no DOM) */
+#pat-overlay{z-index:calc(var(--z-modal) + 1);}
+.st-cv{display:block;width:min(210px,62vw);height:auto;aspect-ratio:9/16;margin:12px auto;border-radius:14px;background:var(--navy);box-shadow:var(--shadow);}
+.st-ops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px;}
+.st-ops button{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:700;}
+.st-ops button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--surface);}
+.st-ops button:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
+.st-ops .hidden{display:none;}
+.st-minha{margin-bottom:14px;text-align:left;}
+.st-minha.hidden{display:none;}
+.st-minha label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;}
+.st-minha input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;}
+.st-minha input:focus-visible{outline:2px solid var(--text);outline-offset:2px;}
 .pg-terr{background:var(--surface);border:1px solid var(--line-soft);border-radius:16px;padding:14px;margin-bottom:16px;box-shadow:var(--shadow);}
 .pg-terr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
 .pg-terr-h b{font-family:var(--font-display);font-size:20px;color:var(--text);}
@@ -4172,7 +4185,20 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <p class="pat-ov-p" id="pat-ov-p"></p>
       <ul class="pat-ov-l" id="pat-ov-l"></ul>
       <div class="hidden" id="pat-ov-share">
-        <button type="button" class="btn-primary" onclick="patCompartilhar()">Gerar imagem para o story</button>
+        <canvas class="st-cv" id="pat-cv" width="1080" height="1920" role="img" aria-label="Prévia da imagem"></canvas>
+        <div class="st-ops" role="group" aria-label="Ajustes da imagem">
+          <button type="button" onclick="stOutraFrase()">Outra frase</button>
+          <button type="button" onclick="stOutroFundo()">Outro fundo</button>
+          <button type="button" id="st-escrever" aria-expanded="false" aria-controls="st-minha-w" onclick="stEscrever()">Escrever a minha</button>
+          <button type="button" id="st-tema" aria-pressed="false" onclick="stAlternar('verTema')">Mostrar tema</button>
+          <button type="button" id="st-nums" aria-pressed="false" onclick="stAlternar('verNums')">Mostrar números</button>
+        </div>
+        <div class="st-minha hidden" id="st-minha-w">
+          <label for="st-minha">Sua frase (até 90 letras)</label>
+          <input type="text" id="st-minha" maxlength="90" autocomplete="off" enterkeyhint="done" oninput="stMinha(this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+        </div>
+        <button type="button" class="btn-primary" onclick="patCompartilhar()">Compartilhar imagem</button>
+        <button type="button" class="btn-weak btn-neutral pat-ov-c hidden" id="st-baixar" onclick="stBaixar()">Baixar imagem</button>
         <p class="config-sub pat-ov-dica">No Instagram, escreva <span data-ig-arroba></span> para marcar a gente. Para pôr link no story, use a figurinha Link.</p>
         <button type="button" class="btn-weak btn-neutral pat-ov-c" onclick="patCopiarLink()">Copiar link para a figurinha</button>
       </div>
@@ -6001,17 +6027,112 @@ function patInsignia(div){
 // Retrospectiva: só volume e constância (history guarda dia, n, c, w; ~60 dias). Sem acerto %, sem nota.
 function patRetroMes(hist,chave){
   const h=(hist||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===chave&&((e.n||0)+(e.fc||0)+(e.rs||0))>0);   // dia de estudo: questão, card ou resumo (igual à sequência)
-  return{dias:h.length,questoes:h.reduce((s,e)=>s+(e.n||0),0)};
+  const on=[...new Set(h.map(e=>+e.date.slice(8,10)))].sort((a,b)=>a-b);
+  let seq=0,at=0;on.forEach((d,i)=>{at=i&&on[i-1]===d-1?at+1:1;seq=Math.max(seq,at);});   // dias seguidos de verdade, sem o dia perdoado da sequência
+  return{dias:h.length,questoes:h.reduce((s,e)=>s+(e.n||0),0),on,seq};
 }
 function patMesAnterior(hoje){
   const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
   return{chave:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),nome:PAT_MESES[d.getMonth()]};
 }
 function patMesAtual(hoje){return{chave:diaLocal(hoje).slice(0,7),nome:PAT_MESES[hoje.getMonth()]};}
-// Imagem do mês: só dias e questões. Sem patente, tópicos, nome nem nota.
-function patStoryMes(nome,ret){
-  return{kicker:'PRONTIDÃO',titulo:ret.dias+(ret.dias===1?' dia de estudo':' dias de estudo'),mes:'em '+nome,
-    questoes:ret.questoes?ret.questoes+(ret.questoes===1?' questão respondida':' questões respondidas'):''};
+// b315 IMAGEM DO ESTUDO: a imagem fala da pessoa; a Prontidão só assina. Nunca nome, patente, nota, % de acerto, data de prova nem
+// promessa. Número só aparece se a pessoa ligar. Frase sem autor = autoral. Autor citado = domínio público e texto conferido na obra
+// (b315): Pessoa, Mensagem, "Mar Português"; Machado, Proverbios y cantares XXIX; Gonçalves Dias, Canção do Tamoio; Ovídio, Ponto IV,10,5;
+// Lao Tsé, cap. 64; Sêneca, carta 104,26. Traduções nossas. Lemas: busca e salvamento da FAB; "esse quam videri", latino. Não entra fala de filme nem de livro protegido (o app é pago).
+const ST_CONHECIDAS=[
+  {t:'Tudo vale a pena se a alma não é pequena.',a:'Fernando Pessoa'},
+  {t:'Para que outros possam viver.',a:'Lema da busca e salvamento'},
+  {t:'A gota escava a pedra.',a:'Ovídio'},
+  {t:'Ser, mais do que parecer.',a:'Lema latino'},
+  {t:'O caminho se faz ao caminhar.',a:'Antonio Machado'},
+  {t:'Viver é lutar.',a:'Gonçalves Dias'},
+  {t:'A viagem de mil léguas começa debaixo dos pés.',a:'Lao Tsé'},
+  {t:'Não é porque as coisas são difíceis que não ousamos. É porque não ousamos que elas são difíceis.',a:'Sêneca'}];
+const ST_DIA=['Estudei hoje. Pouco, mas estudei.','No tempo que o serviço deixou.','Nó se aprende repetindo. Matéria também.','Não foi o dia perfeito. Foi o dia possível.','Entre um serviço e outro, eu sigo.','Cansado, sim. Parado, não.','Treino para a ocorrência. Estudo para a carreira.','Sessão feita. Agora descanso.','Ninguém viu o estudo de hoje. Eu vi.','Uma questão por vez.','Hoje foi uma página. Amanhã tem outra.','A vontade foi embora. Eu fiquei.','Deu vontade de parar. Fiz mais uma.','Estudo hoje por quem vou socorrer amanhã.','Fogo se estuda antes de se enfrentar.','Minha equipe conta comigo. Eu me preparo.'];
+const ST_INICIO=['Comecei a estudar.','O primeiro passo foi abrir o caderno.'];
+const ST_VOLTA=['Voltei. Recomeçar também conta.','De volta aos estudos.'];
+const ST_MARCOS={3:'3 dias de estudo. Já é um começo.',7:'7 dias de estudo. Um de cada vez.',14:'14 dias de estudo. Página por página.',30:'30 dias de estudo. Contados um a um.'};
+const ST_FUNDOS=['noite','manha','tarde','frente'];   // assets/arte/story_<nome>.jpg, com o mascote; 'frente' abre marco e volta
+const ST_CENAS=['mes_noite','mes_manha','mes_tarde'];   // o calendário do mês ocupa o lugar do mascote: só o cenário
+function stFundos(d){return d.cal?ST_CENAS:ST_FUNDOS;}
+let _stSessao=null;
+function stFrases(proprias){   // intercala autorais e conhecidas, para "Outra frase" variar o tom
+  const r=[],a=proprias.map(t=>({t}));
+  for(let i=0;i<Math.max(a.length,ST_CONHECIDAS.length);i++){if(a[i])r.push(a[i]);if(ST_CONHECIDAS[i])r.push(ST_CONHECIDAS[i]);}
+  return r;
+}
+function stFundoDaHora(h){return h>=5&&h<11?1:h>=11&&h<19?2:0;}
+function stTema(t){   // nome curto do tópico; sem a sigla da corporação na imagem
+  if(t==='T4.1')return 'Organização institucional';
+  const x=typeof TOPICOS!=='undefined'&&TOPICOS[t];
+  return x&&x.n?x.n.replace(/\s*\(.*$/,'').replace(/:.*$/,'').trim():'';
+}
+function stMaisFrequente(ts,min){
+  const c={};let m='';ts.forEach(t=>{if(!t)return;c[t]=(c[t]||0)+1;if(!m||c[t]>c[m])m=t;});
+  return m&&c[m]>=(min||1)?stTema(m):'';
+}
+function stPlural(n,um,varios){return n?n+' '+(n===1?um:varios):'';}
+function stBase(frases,i,mais){return Object.assign({frases,i,fundo:stFundoDaHora(new Date().getHours()),tema:'',nums:'',verTema:false,verNums:false,cal:null},mais);}
+function patStoryMes(mes,ret){
+  const N=mes.nome.charAt(0).toUpperCase()+mes.nome.slice(1),ano=+mes.chave.slice(0,4),m=+mes.chave.slice(5,7)-1;
+  // tema: só no mês corrente (a data guardada é a da ÚLTIMA resposta de cada questão; em mês passado ela já pode ter mudado)
+  let tema='';
+  if(mes.chave===diaLocal().slice(0,7)&&typeof allQuestoes!=='undefined'){
+    const f=userStats.questoesFSRS||{};
+    tema=stMaisFrequente(Object.keys(f).filter(k=>f[k]&&f[k].last&&allQuestoes[k]&&diaLocal(new Date(f[k].last)).slice(0,7)===mes.chave).map(k=>allQuestoes[k].topico),3);
+  }
+  const nums=[stPlural(ret.dias,'dia de estudo','dias de estudo'),stPlural(ret.questoes,'questão','questões'),ret.seq>1?'maior sequência: '+ret.seq+' dias':''].filter(Boolean).join(' · ');
+  return stBase([{t:N+', no meu ritmo'},{t:'Meu mês de estudo'},{t:N+', um dia de cada vez'}],0,
+    {tema:tema?'Mais estudado: '+tema:'',nums,verTema:!!tema,cal:{ini:(new Date(ano,m,1).getDay()+6)%7,n:new Date(ano,m+1,0).getDate(),on:ret.on||[]}});
+}
+// Fim da sessão: chamada por mostrarFimSessao ANTES de a fila ser zerada.
+function stGuardarSessao(fila,sc){
+  _stSessao={tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
+}
+// Marco (3, 7, 14, 30 dias de estudo) ou volta depois de 7+ dias parado. O histórico guarda 60 dias: marco maior exige campo novo no banco.
+function stMarco(hist,hoje){
+  const ds=[...new Set((hist||[]).filter(e=>e&&typeof e.date==='string'&&((e.n||0)+(e.fc||0)+(e.rs||0))>0).map(e=>e.date))].sort();
+  if(ds[ds.length-1]!==hoje)return '';
+  if(ds.length>1&&diffDias(ds[ds.length-2],hoje)>7)return ST_VOLTA[0];
+  return (hist||[]).length<60&&ST_MARCOS[ds.length]||'';
+}
+function patStorySessao(){
+  const s=_stSessao||{},marco=stMarco(userStats.history,diaLocal()),fr=stFrases(ST_DIA);
+  if(marco)fr.unshift({t:marco});
+  return stBase(fr,marco?0:Math.floor(Math.random()*fr.length),Object.assign({tema:s.tema?'Hoje: '+s.tema:'',nums:s.nums||'',verTema:!!s.tema},marco?{fundo:3}:{}));
+}
+function abrirImagemSessao(){if(_stSessao)abrirPatente('sessao',null);}
+function stMudar(m){if(!_patStory)return;_patStory=Object.assign({},_patStory,m);stControles();patPreparar();}
+function stOutraFrase(){if(_patStory)stMudar({i:(_patStory.i+1)%_patStory.frases.length});}
+function stOutroFundo(){if(_patStory)stMudar({fundo:(_patStory.fundo+1)%stFundos(_patStory).length});}
+function stAlternar(k){if(_patStory)stMudar({[k]:!_patStory[k]});}
+// Frase da pessoa: fica só na memória deste aparelho, nunca vai ao banco.
+let _stMinhaT=null;
+function stEscrever(fechar){
+  const w=document.getElementById('st-minha-w'),b=document.getElementById('st-escrever'),c=document.getElementById('st-minha');
+  if(!w||!b||!c)return;
+  const abrir=!fechar&&w.classList.contains('hidden');
+  w.classList.toggle('hidden',!abrir);b.setAttribute('aria-expanded',String(abrir));
+  if(abrir)c.focus();else if(fechar)c.value='';
+}
+function stMinha(v){
+  if(!_patStory)return;
+  _patBlob=null;_patArq=null;_patPronto=false;   // compartilhar durante a digitação não pode mandar a frase anterior
+  const d=_patStory,x=String(v).replace(/\s+/g,' ').trim().slice(0,90),resto=d.frases.filter(f=>!f.minha);
+  _patStory=Object.assign({},d,{frases:x?[{t:x,minha:true}].concat(resto):resto,i:0});
+  clearTimeout(_stMinhaT);
+  _stMinhaT=setTimeout(()=>{if(_patStory){stControles();patPreparar();}},250);
+}
+function stControles(){
+  const d=_patStory,g=id=>document.getElementById(id);
+  [['st-tema','tema','verTema'],['st-nums','nums','verNums']].forEach(([id,dado,ver])=>{
+    const b=g(id);if(!b)return;
+    b.classList.toggle('hidden',!d||!d[dado]);
+    if(b.setAttribute)b.setAttribute('aria-pressed',String(!!(d&&d[ver])));
+  });
+  const cv=g('pat-cv');
+  if(cv&&cv.setAttribute&&d){const f=d.frases[d.i];cv.setAttribute('aria-label','Prévia da imagem: '+[f.t,f.a,d.verTema&&d.tema,d.verNums&&d.nums].filter(Boolean).join('. '));}
 }
 function renderPatente(){
   const el=document.getElementById('pat-topo'),rt=document.getElementById('pat-retro'),pn=document.getElementById('pat-card'),nm=document.getElementById('dash-nome');
@@ -6208,9 +6329,7 @@ function patMesParaCompartilhar(hoje){
   return recente&&ra.dias?{mes:ma,ret:ra}:null;
 }
 function patJaEstudou(){return (userStats.correct||0)+(userStats.wrong||0)>0||(userStats.history||[]).some(e=>e&&((e.n||0)+(e.fc||0)+(e.rs||0))>0);}
-function patStoryInicio(volta){
-  return{kicker:'PRONTIDÃO',titulo:volta?'De volta aos estudos':'Começando a estudar',mes:'para o CTSP',questoes:''};
-}
+function patStoryInicio(volta){return stBase(stFrases(volta?ST_VOLTA:ST_INICIO),0,volta?{fundo:3}:{});}
 function dispensarRetroMes(){
   patGravar({mesVisto:patMesAnterior(new Date()).chave});
   const rt=document.getElementById('pat-retro');if(rt)rt.classList.add('hidden');
@@ -6221,23 +6340,26 @@ function abrirPatente(modo,est,extra){
   _patModo=modo;
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   const linhasMes=r=>[r.dias+(r.dias===1?' dia estudado':' dias estudados')].concat(r.questoes?r.questoes+(r.questoes===1?' questão respondida':' questões respondidas'):[]);
+  const semNome='Feita no seu aparelho. Sem nome e sem nota.';
   let linhas=[];
-  if(modo==='corrente'){   // sem patente: est é null (não depende de 20 respostas)
-    linhas=linhasMes(extra.ret);
+  if(modo==='sessao'){   // b315: fim da Sessão do dia
+    set('pat-ov-t','Compartilhar meu estudo');
+    set('pat-ov-p',semNome);
+    _patStory=patStorySessao();
+  }else if(modo==='corrente'){   // sem patente: est é null (não depende de 20 respostas)
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
-    set('pat-ov-p','A imagem leva só os dias e as questões. Sem nome e sem patente.');
-    _patStory=patStoryMes(extra.mes.nome,extra.ret);
+    set('pat-ov-p',semNome);
+    _patStory=patStoryMes(extra.mes,extra.ret);
   }else if(modo==='inicio'){
+    set('pat-ov-t',extra.volta?'De volta aos estudos':'Começando a estudar');
+    set('pat-ov-p',semNome);
     _patStory=patStoryInicio(extra.volta);
-    linhas=['Depois que você estudar, ela leva seus dias e questões do mês'];
-    set('pat-ov-t',_patStory.titulo);
-    set('pat-ov-p','A imagem conta que você está estudando para o CTSP. Sem nome e sem números.');
   }else if(modo==='mes'){
     _patMesChave=extra.mes.chave;
     linhas=linhasMes(extra.ret).concat(est.firmes+' de '+est.total+' tópicos do edital firmes');
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
     set('pat-ov-p','Patente atual: '+est.rank.n+'.');
-    _patStory=patStoryMes(extra.mes.nome,extra.ret);
+    _patStory=patStoryMes(extra.mes,extra.ret);
   }else{
     linhas=[est.firmes+' de '+est.total+' tópicos do edital firmes'];
     set('pat-ov-t','Nova patente: '+est.rank.n);
@@ -6248,6 +6370,10 @@ function abrirPatente(modo,est,extra){
   const ins=document.getElementById('pat-ov-ins');if(ins){ins.classList.toggle('hidden',!est);ins.innerHTML=est?patInsignia(est.rank.div):'';}
   const sh=document.getElementById('pat-ov-share');if(sh)sh.classList.toggle('hidden',modo==='promocao');
   const ct=document.getElementById('pat-ov-cont');if(ct)ct.className=modo==='promocao'?'btn-primary':'btn-weak btn-neutral pat-ov-c';
+  clearTimeout(_stMinhaT);stEscrever(true);
+  if(_patStory){const cv=document.getElementById('pat-cv'),g=cv&&cv.getContext&&cv.getContext('2d');if(g&&g.clearRect)g.clearRect(0,0,1080,1920);}   // não mostrar a imagem da vez anterior
+  stControles();
+  const bx=document.getElementById('st-baixar');if(bx)bx.classList.toggle('hidden',!stPodeBaixarAParte());
   ov.classList.remove('hidden');
   patPreparar();
   _histSync();
@@ -6262,36 +6388,63 @@ function fecharPatente(e){
   _histSync();
   try{renderPatente();}catch(err){}
 }
-// Imagem do story (mês de estudo): desenhada no aparelho (canvas 1080x1920); nada sai dele até o usuário compartilhar.
-// Texto entre o topo (250 px) e a cabeça da arte (~1060 px): fora das faixas do Instagram e sem cobrir o rosto.
-const PAT_ARTE='assets/arte/story_constancia.jpg';
+// Desenhada no aparelho (canvas 1080x1920); nada sai dele até o usuário compartilhar.
+// Texto à esquerda entre y 250 e 1500, com 170 px livres à direita: fora das faixas e da coluna de botões do Instagram.
 function patDesenharFundo(g,W,H,arte){
   const gr=g.createLinearGradient(0,0,W*.35,H);
   gr.addColorStop(0,'#1B2A55');gr.addColorStop(.6,'#0B1430');gr.addColorStop(1,'#3A1712');
   g.fillStyle=gr;g.fillRect(0,0,W,H);
   if(arte){try{g.drawImage(arte,0,0,W,H);}catch(e){}}   // sem arte (rede, falha) fica o degradê
 }
+function stQuebrar(g,s,larg){
+  const ls=[];let l='';
+  s.split(' ').forEach(p=>{const x=l?l+' '+p:p;if(l&&g.measureText(x).width>larg){ls.push(l);l=p;}else l=x;});
+  if(l)ls.push(l);
+  return ls;
+}
 function patDesenharStory(g,W,H,d,arte){
   patDesenharFundo(g,W,H,arte);
-  g.textAlign='center';g.textBaseline='alphabetic';
-  const texto=(s,y,cor,peso,px)=>{g.fillStyle=cor;g.font=peso+' '+px+"px 'Barlow Condensed',sans-serif";g.fillText(s,W/2,y);};
-  texto(d.kicker,300,'#A7AEC5',600,46);
-  let px=150;
-  do{g.font='700 '+px+"px 'Barlow Condensed',sans-serif";px-=6;}while(g.measureText(d.titulo).width>W-120&&px>40);
-  g.fillStyle='#FFFFFF';g.fillText(d.titulo,W/2,470);
-  texto(d.mes,590,'#FFB26B',700,100);
-  if(d.questoes)texto(d.questoes,690,'#C9CEDF',500,58);
-  texto(IG_ARROBA,840,'#FFFFFF',700,76);
-  texto('bomrillaz.github.io/ctsp-estudos',916,'#C9CEDF',600,40);
+  const X=96,L=W-X-170,f=d.frases[d.i];
+  const fonte=(peso,px)=>{g.font=peso+' '+px+"px 'Barlow Condensed',sans-serif";};
+  if(d.cal){const v=g.createLinearGradient(0,800,0,1450);v.addColorStop(0,'rgba(11,20,48,.72)');v.addColorStop(1,'rgba(11,20,48,0)');g.fillStyle=v;g.fillRect(0,800,W,650);}   // calendário por cima da arte
+  g.textAlign='left';g.textBaseline='alphabetic';
+  // tudo o que vem abaixo da frase é medido antes: sem calendário, o bloco termina em y 880, acima do rosto do mascote
+  const alt=(s,peso,tam)=>{fonte(peso,tam);return stQuebrar(g,s,L).length*tam*1.2+18;};
+  const tema=d.verTema&&d.tema,nums=d.verNums&&d.nums;
+  const extras=(f.a?alt(f.a,600,50):0)+(tema?alt(tema,500,50):0)+(nums?alt(nums,500,50):0)+80;
+  let px=d.cal?128:150,ls;
+  const teto=d.cal?270:Math.max(230,580-extras);
+  for(;;){fonte(700,px);ls=stQuebrar(g,f.t,L);if(px<=56||(ls.length*px*1.04<=teto&&ls.every(s=>g.measureText(s).width<=L)))break;px-=6;}
+  ls=ls.flatMap(s=>{const r=[];let l='';for(const c of s){if(l&&g.measureText(l+c).width>L){r.push(l);l='';}l+=c;}return r.concat(l);});   // palavra maior que a linha (frase da pessoa)
+  let y=280+px*.8;
+  g.fillStyle='#F7F3EC';ls.forEach(s=>{g.fillText(s,X,y);y+=px*1.04;});
+  y+=20-px*.8;
+  const linha=(s,peso,tam,cor)=>{fonte(peso,tam);g.fillStyle=cor;stQuebrar(g,s,L).forEach(x=>{y+=tam*1.2;g.fillText(x,X,y);});y+=18;};
+  if(f.a)linha(f.a,600,50,'#E0B25C');
+  if(d.cal){
+    const cw=104,ch=70,bola=(x,yy,r,cor)=>{g.fillStyle=cor;g.beginPath();g.arc(x,yy,r,0,Math.PI*2);g.fill();};
+    y+=50;fonte(600,36);g.fillStyle='#A7AEC5';g.textAlign='center';
+    ['S','T','Q','Q','S','S','D'].forEach((s,i)=>g.fillText(s,X+26+i*cw,y));
+    g.textAlign='left';y+=48;
+    for(let k=1;k<=d.cal.n;k++){
+      const p=d.cal.ini+k-1,on=d.cal.on.includes(k);
+      bola(X+26+(p%7)*cw,y+Math.floor(p/7)*ch,on?26:10,on?'#E0B25C':'#4A5682');
+    }
+    y+=Math.ceil((d.cal.ini+d.cal.n)/7)*ch-20;
+  }
+  if(tema)linha(tema,500,50,'#D5D9E6');
+  if(nums)linha(nums,500,50,'#D5D9E6');
+  linha(IG_ARROBA,600,44,'#A7AEC5');   // assinatura logo abaixo do texto: nunca em cima da cena
 }
 // O arquivo é gerado ao ABRIR o overlay: o iOS só deixa chamar navigator.share dentro do gesto, e o canvas/fonte/arte são assíncronos.
-let _patBlob=null,_patArq=null,_patPrep=null,_patArte=null,_patPronto=false;
-function patCarregarArte(){
-  if(_patArte)return Promise.resolve(_patArte);
+let _patBlob=null,_patArq=null,_patPrep=null,_patPronto=false;
+const _patArtes={};
+function patCarregarArte(nome){
+  if(_patArtes[nome])return Promise.resolve(_patArtes[nome]);
   return new Promise(r=>{
     const t=setTimeout(()=>r(null),4000);   // rede presa não pode segurar a imagem
     const fim=a=>{clearTimeout(t);r(a);};
-    try{const im=new Image();im.onload=()=>{_patArte=im;fim(im);};im.onerror=()=>fim(null);im.src=PAT_ARTE;}catch(e){fim(null);}
+    try{const im=new Image();im.onload=()=>{_patArtes[nome]=im;fim(im);};im.onerror=()=>fim(null);im.src='assets/arte/story_'+nome+'.jpg';}catch(e){fim(null);}
   });
 }
 function patPreparar(){
@@ -6300,8 +6453,9 @@ function patPreparar(){
   if(!d)return;
   _patPrep=(async()=>{
     const fontes=Promise.all([500,600,700].map(p=>document.fonts.load(p+" 80px 'Barlow Condensed'"))).catch(()=>{});
-    const [arte]=await Promise.all([patCarregarArte(),fontes]);
-    const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;
+    const [arte]=await Promise.all([patCarregarArte(stFundos(d)[d.fundo]),fontes]);
+    if(d!==_patStory)return;   // outra frase/fundo já pediu desenho novo
+    const cv=document.getElementById('pat-cv');   // a prévia É a imagem final
     patDesenharStory(cv.getContext('2d'),1080,1920,d,arte);
     const blob=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.9);}catch(e){r(null);}});
     if(d!==_patStory||!blob)return;   // overlay já fechou/trocou
@@ -6309,6 +6463,11 @@ function patPreparar(){
     try{_patArq=new File([blob],'prontidao.jpg',{type:'image/jpeg'});}catch(e){_patArq=null;}
   })().catch(()=>{}).then(()=>{if(d===_patStory)_patPronto=true;});
 }
+// Baixar à parte só onde existe folha de compartilhar fora do iOS (lá, "Salvar imagem" já está na folha; no PC, Compartilhar já baixa).
+function stPodeBaixarAParte(){
+  try{return !(typeof ehIOS==='function'&&ehIOS())&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]});}catch(e){return false;}
+}
+function stBaixar(){if(_patBlob)patBaixar(_patBlob);else showToast('Preparando a imagem. Toque de novo em instantes.');}
 function patBaixar(blob){
   // Sem compartilhar arquivo (PC, iOS antigo): baixa a imagem.
   const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -10422,7 +10581,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.460';
+const APP_VERSAO='v1.461';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12492,6 +12651,7 @@ function mostrarFimSessao(){
     // (decisão do João: terminar o quiz não deve sequestrar o usuário sem aviso).
     cfg={...cfg,extras:[{b:'← Voltar ao Foco',primaria:true,fn:()=>navTo('foco')},...cfg.extras.map(x=>({...x,primaria:false}))]};
   }
+  if(cfg.diario)stGuardarSessao(quizQueue,quizSessao);   // b315: antes de encerrarSessaoQuiz zerar a fila
   const semQ=!t; // b261: sessão só de cards (nenhuma questão em 1ª tentativa): sem Acertos/% e sem mensagem de desempenho
   g('fim-stat-acertos').classList.toggle('hidden',semQ);
   g('fim-stat-aproveitamento').classList.toggle('hidden',semQ);
@@ -12506,7 +12666,7 @@ function mostrarFimSessao(){
   window._fimSessaoFns=cfg.extras.map(x=>x.fn);
   g('fim-acoes').innerHTML=cfg.extras.map((x,i)=>
     `<button class="${x.primaria?'btn-primary':'btn-weak btn-neutral'}" onclick="fimIr(_fimSessaoFns[${i}])">${x.b}</button>`
-  ).join('')+`
+  ).join('')+(cfg.diario?'<button class="btn-weak btn-neutral" onclick="abrirImagemSessao()">Compartilhar meu estudo</button>':'')+`
     <div class="acao-chips">
     ${(()=>{const tu=topicoUnicoDaFila();return tu&&materialDoTopico(tu).resumos.length?acaoChipHTML('resumo','Resumo do tópico',`fimIr(()=>revisarTopico('${tu}'))`,'Resumo deste tópico'):'';})()}
     ${(()=>{const tu=topicoUnicoDaFila();return tu&&temAulaOuvir(tu)?acaoChipHTML('aula','Aula',`fimIr(()=>abrirAulaDoTopico('${tu}'))`,'Ouvir a aula deste tópico'):'';})()}
@@ -17539,7 +17699,7 @@ const DOCS={
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
-    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. A patente fica dentro do app. Para compartilhar, em Meu progresso há o botão “Compartilhar meu mês” (e, do dia 1 ao 7, o cartão do mês anterior no Início): a imagem leva só os dias de estudo e as questões respondidas, sem nome e sem patente; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
+    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. A patente fica dentro do app. Para compartilhar seu estudo, use o botão no fim da Sessão do dia ou “Compartilhar meu mês”, em Meu progresso (do dia 1 ao 7, também no cartão do mês anterior no Início): você escolhe ou escreve a frase, escolhe o fundo e diz se quer mostrar o tema e os números. A imagem não leva nome, nota nem patente; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
     <h3>Existe um teste de questões sem criar conta?</h3>
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões.</p>
     <h3>Como funciona o teste grátis?</h3>
