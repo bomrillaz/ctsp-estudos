@@ -178,14 +178,25 @@ harness_b13_cirurgico_novasPorCobertura|lento e instavel: estoura o heap do Node
 # Timeout por harness (segundos); padrao 120. Os b13_* sao simulacoes pesadas.
 timeout_de() { case "$1" in harness_b13_*) echo 300;; *) echo 120;; esac; }
 H_FALHAS=0; H_RODADOS=0; H_EXC=0
+# Em paralelo (b320): os harnesses so leem o repo, cada um no seu processo Node. Teto de 4 por causa da
+# memoria (PC de 8 GB); VERIFY_JOBS=1 volta ao modo em serie. Os b13_* (mais longos) saem na frente.
+roda_harness() {
+  local h; h="$(basename "$1" .js)"
+  timeout "$(timeout_de "$h")" node "$1" > "$W_ABS/_h_$h.log" 2>&1; echo $? > "$W_ABS/_rc_$h"
+}
+export -f roda_harness timeout_de; export W_ABS
 if [ -d "$HDIR" ]; then
+  rm -f "$W_ABS"/_rc_*
+  for f in "$HDIR"/harness_b13_*.js "$HDIR"/harness_*.js "$HDIR"/teste_mascote_motor.js "$HDIR"/teste_p3b_mascote_reacoes.js "$HDIR"/teste_b4_mascote_cards.js; do
+    [ -f "$f" ] && ! echo "$EXCECOES" | grep -q "^$(basename "$f" .js)|" && printf '%s\0' "$f"
+  done | awk 'BEGIN{RS=ORS="\0"} !v[$0]++' | xargs -0 -P "${VERIFY_JOBS:-4}" -I{} bash -c 'roda_harness "$1"' _ {}
   for f in "$HDIR"/harness_*.js "$HDIR"/teste_mascote_motor.js "$HDIR"/teste_p3b_mascote_reacoes.js "$HDIR"/teste_b4_mascote_cards.js; do
     h="$(basename "$f" .js)"
     [ -f "$f" ] || { echo "$h=SKIP (arquivo ausente)"; continue; }
     motivo="$(echo "$EXCECOES" | grep "^$h|" | cut -d'|' -f2)"
     if [ -n "$motivo" ]; then echo "$h=EXCECAO ($motivo)"; H_EXC=$((H_EXC+1)); continue; fi
     H_RODADOS=$((H_RODADOS+1))
-    timeout "$(timeout_de "$h")" node "$f" > "$W_ABS/_h_$h.log" 2>&1; rc=$?
+    rc="$(cat "$W_ABS/_rc_$h" 2>/dev/null)"; rc="${rc:-99}" # sem codigo gravado = nao rodou = falha
     if [ $rc -eq 0 ]; then echo "$h=OK"; else echo "$h=FALHOU$([ $rc -eq 124 ] && echo ' [TIMEOUT]') (ver $W_ABS/_h_$h.log)"; H_FALHAS=$((H_FALHAS+1)); fi
   done
 else
