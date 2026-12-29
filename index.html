@@ -1414,6 +1414,8 @@ mark{background:var(--amber-light);color:inherit;border-radius:3px;padding:0 1px
 .resumos-list{display:flex;flex-direction:column;gap:10px;}
 .resumo-list-item .resumo-dif-tag{flex-shrink:0;white-space:nowrap;}
 .resumo-list-item{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;cursor:pointer;}
+/* b326: resultado da busca empilha (título, trecho, tópico); o item base é uma linha flex. */
+.resumo-list-item.busca-item{flex-direction:column;align-items:stretch;gap:0;min-height:44px;margin-bottom:8px;overflow-wrap:anywhere;}
 .resumo-list-vence{font-size:var(--fs-mini);color:var(--text3);}
 .resumo-list-vence--pend{color:var(--amber);font-weight:800;}
 /* "Praticar toda a área" é a ação do painel, não mais um tópico igual aos de baixo */
@@ -4443,8 +4445,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   <div class="modal-box" onclick="event.stopPropagation()" style="max-width:540px;width:94%;max-height:82vh;display:flex;flex-direction:column">
     <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
       <input type="search" id="busca-global-input" data-foco-inicial aria-label="Buscar em resumos, flashcards, glossário e normas" placeholder="🔎 Buscar em resumos, flashcards, glossário e normas…" autocomplete="off" oninput="onBuscaGlobal(this.value)"
-        style="flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--line-soft);background:var(--surface);color:var(--text);font-size:15px;font-family:inherit;box-sizing:border-box">
-      <button class="btn-weak btn-neutral" onclick="fecharBuscaGlobal()" style="padding:10px 12px;border-radius:10px;font-weight:700">Fechar</button>
+        style="flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line-soft);background:var(--surface);color:var(--text);font-size:15px;font-family:inherit;box-sizing:border-box">
+      <button class="btn-weak btn-neutral" onclick="fecharBuscaGlobal()" style="flex-shrink:0;padding:10px 12px;border-radius:10px;font-weight:700">Fechar</button>
     </div>
     <div id="busca-global-resultados" style="overflow-y:auto;flex:1;min-height:0"></div>
   </div>
@@ -11055,7 +11057,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.483';
+const APP_VERSAO='v1.484';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13611,7 +13613,7 @@ function renderBuscaResultados(q,resumos,cards,glossario,normas){
   if(!resumos.length&&!cards.length&&!glossario.length&&!normas.length){
     return `<div style="text-align:center;padding:30px 16px;color:var(--text2)">Nada encontrado para “<b>${sanitize(q)}</b>”.<br><span style="font-size:12.5px;color:var(--text3)">Tente outra palavra, não a pergunta inteira.</span></div>`;
   }
-  const item=(titulo,corpo,tag,onclick)=>`<div class="resumo-list-item"${onclick?` role="button" tabindex="0" onclick="${onclick}" style="cursor:pointer"`:' style="border-left:3px solid var(--blue)"'}>
+  const item=(titulo,corpo,tag,onclick)=>`<div class="resumo-list-item busca-item"${onclick?` role="button" tabindex="0" onclick="${onclick}" style="cursor:pointer"`:' style="border-left:3px solid var(--blue)"'}>
       <div style="font-weight:700;font-size:14px">${titulo}</div>
       <div style="font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.5">${corpo}</div>
       ${tag?`<div style="font-size:var(--fs-mini);color:var(--text3);margin-top:4px">${tag}</div>`:''}
