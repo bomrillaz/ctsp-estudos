@@ -198,7 +198,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #loading-erro-conteudo .btn-primary,#loading-renovacao .btn-primary,#loading-confirmar-email .btn-primary{width:auto;padding:14px 28px;}
 #loading-renovacao-espera{display:none;}
 #loading-renovacao div#loading-renovacao-espera.show{display:block;font-size:14px;}
-#loading-renovacao-whats{color:var(--w-80);font-size:13px;text-decoration:underline;}
+#loading-renovacao-whats,#loading-erro-whats{color:var(--w-80);font-size:13px;text-decoration:underline;}
 /* PS3/A1: "Renovar acesso" abre o Pix por cima do #loading (z 9999) — sem isso o modal
    (z 1000) e o toast de falha do Pix (z 9998) nascem escondidos atrás da tela. */
 #pix-overlay{z-index:var(--z-pix);}
@@ -2855,8 +2855,10 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   <div class="welcome-text" id="welcome-text">Bem-vindo,<br>vamos iniciar os estudos?</div>
   <p id="loading-sub">PRONTIDÃO · BOMRILLAZ</p>
   <div id="loading-erro-conteudo">
-    <div>Não foi possível carregar o conteúdo de estudo. Confira sua conexão e tente de novo.</div>
+    <div id="loading-erro-texto">Não foi possível carregar o conteúdo de estudo. Confira sua conexão e tente de novo.</div>
     <button class="btn-primary" onclick="location.reload()">Tentar de novo</button>
+    <a id="loading-erro-whats" class="hidden" href="#" target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a>
+    <button class="btn-primary btn-ghost-dark hidden" id="loading-erro-sair" onclick="doLogout()">Sair</button>
   </div>
   <div id="loading-renovacao">
     <div id="loading-renovacao-texto"></div>
@@ -4767,7 +4769,7 @@ let savePendente=false;      // progresso aguardando sincronização
 let alertaConexao=false;
 function chaveEspelho(){return 'ctsp_prog_'+(currentUser?currentUser.uid:'anon');}
 function gravarEspelho(){try{localStorage.setItem(chaveEspelho(),JSON.stringify(userStats));}catch(e){}}
-function lerEspelho(){try{const r=localStorage.getItem(chaveEspelho());return r?JSON.parse(r):null;}catch(e){return null;}}
+function lerEspelho(){try{const r=localStorage.getItem(chaveEspelho());return r?_semMarcacao(JSON.parse(r)):null;}catch(e){return null;}}
 // item 2/auditoria jul/26: espelho local de userCards — flashcards passam a sobreviver
 // offline (antes só existiam no Firebase; nota se perdia sem conexão). Simétrico ao de progresso.
 function chaveEspelhoCards(){return 'ctsp_cards_'+(currentUser?currentUser.uid:'anon');}
@@ -5423,7 +5425,7 @@ function perfilTopicos(agora){
   return Object.keys(TOPICOS).map(t=>{
     const b=userStats.bkt&&userStats.bkt[t];
     // pL já com decaimento temporal (S52) — todo consumidor de perfil herda isso.
-    return{t,nome:TOPICOS[t].n,area:TOPICOS[t].a,pL:b?bktPLefetivo(b,agora):BKT_P.L0,n:b?b.n:0,nQ:cont[t]||0};
+    return{t,nome:TOPICOS[t].n,area:TOPICOS[t].a,pL:b?bktPLefetivo(b,agora):BKT_P.L0,n:b?+b.n||0:0,nQ:cont[t]||0};
   });
 }
 
@@ -6381,7 +6383,7 @@ function terrGradeHTML(){
 function terrPainelHTML(){
   const m=_terrMod[_terrSel];if(!m)return '';
   const x=m.x,f=m.f,agora=Date.now(),rev=terrRevisao(m.b,agora);   // agora lido na hora de montar o painel (app aberto por horas)
-  const meta=x.n?x.n+(x.n===1?' resposta':' respostas')+(rev?' · última revisão '+rev:''):'ainda sem nenhuma resposta';
+  const n=+x.n||0,meta=n?n+(n===1?' resposta':' respostas')+(rev?' · última revisão '+rev:''):'ainda sem nenhuma resposta';
   return '<div class="pg-terr-pt"><b>'+sanitize(x.t.slice(1))+'</b>'+sanitize(x.nome)+'</div>'
     +'<div class="pg-terr-pm" style="--ar:'+(AI[x.area]?AI[x.area].color:'var(--text3)')+'"><i class="terr-sw terr-c '+f.k+'"></i><span>'+f.n+' · '+meta+'</span></div>'
     +'<div class="pg-terr-pr"><span>'+terrProximo(x,f,m.b,agora)+'</span><button type="button" data-t="'+sanitize(x.t)+'" onclick="abrirIntro(\'topico\',this.dataset.t)">Praticar</button></div>';
@@ -6721,7 +6723,7 @@ function _diaDoBackup(iso){const d=iso?new Date(iso):null;return d&&!isNaN(d)?di
 // MOT-18 (b266): backup é arquivo editável e pode vir de outra versão. O SDK lança SÍNCRONO em set() com NaN/Infinity, e o saveProg
 // trata isso como "sem conexão": o progresso deixaria de subir. Entrada FSRS (questão ou card) só entra com os campos numéricos
 // finitos; chave ilegal no RTDB (`. # $ / [ ]`) derruba o set() inteiro. Limite conhecido: tipo errado (texto no lugar de número) só é
-// checado nos campos conhecidos e nas entradas FSRS; NaN/Infinity são removidos em qualquer profundidade (_semNaoFinito).
+// checado em qualquer profundidade por _sanearTipos (b323).
 const _CAMPOS_FSRS=['S','D','reps','last','next','interval'];
 function _entradaFsrsOk(e){
   if(!e||typeof e!=='object'||Array.isArray(e))return false;
@@ -6733,15 +6735,24 @@ function _mapaFsrsSaneado(m){
   Object.keys(m).forEach(k=>{if(!/[.#$\/\[\]]/.test(k)&&_entradaFsrsOk(m[k]))out[k]=m[k];});
   return out;
 }
-// Troca número não finito por REMOÇÃO do campo (em lista, do elemento), em qualquer profundidade.
-function _semNaoFinito(v){
-  if(Array.isArray(v))return v.filter(x=>!(typeof x==='number'&&!isFinite(x))).map(_semNaoFinito);
-  if(v&&typeof v==='object'){
-    const o={};
-    Object.keys(v).forEach(k=>{const x=v[k];if(typeof x==='number'&&!isFinite(x))return;o[k]=_semNaoFinito(x);});
-    return o;
+// b323 X1: o progresso vira HTML em várias telas e a regra do RTDB aceita texto onde se espera número. Duas camadas:
+// _semMarcacao = fronteira de LEITURA (nuvem e espelho): só tira texto/chave que viraria marcação, nunca decide tipo (campo de
+// uma versão mais nova do app sobrevive). _sanearTipos = IMPORTAÇÃO (arquivo editável): texto e booleano só nos caminhos abaixo,
+// o resto é número finito. Teto: campo novo de texto ou booleano no userStats tem de entrar aqui, senão o backup o perde.
+function _sanearTipos(v,cam){
+  if(v===null)return v;
+  if(typeof v==='number')return isFinite(v)?v:undefined;
+  if(typeof v==='boolean')return /^(diagFeito|foco\/[^\/]+\/(fc|q|done))$/.test(cam)?v:undefined;
+  if(typeof v==='string'){
+    if(/^simHistorico\/\d+\/modo$/.test(cam))return v==='completo'||v==='inteligente'?v:undefined;
+    return /^(lastStudyDate|lastAccessDate|diaCelebrado|treinoDia|dataProva|seenIds\/\d+|history\/\d+\/date|semanas\/\d+\/s|foco\/[^\/]+\/r\/\d+)$/.test(cam)&&!/[<>\x22\x27\x60&]/.test(v)?v:undefined;
   }
-  return v;
+  if(typeof v!=='object')return undefined;
+  const filho=k=>_sanearTipos(v[k],cam?cam+'/'+k:String(k));
+  if(Array.isArray(v))return v.map((x,i)=>filho(i)).filter(x=>x!==undefined);
+  const o={};
+  Object.keys(v).forEach(k=>{if(/[<>\x22\x27\x60&\/]/.test(k)||k==='__proto__')return;const x=filho(k);if(x!==undefined)o[k]=x;});
+  return o;
 }
 function _sanearBackup(stats,cards){
   if(!stats||typeof stats!=='object'||Array.isArray(stats))return null;
@@ -6752,9 +6763,9 @@ function _sanearBackup(stats,cards){
   ['seenIds','history'].forEach(k=>{if(k in s&&!Array.isArray(s[k]))delete s[k];});
   ['byArea','bkt','erroHistorico','foco','fmt'].forEach(k=>{if(k in s&&(!s[k]||typeof s[k]!=='object'||Array.isArray(s[k])))delete s[k];});
   if('questoesFSRS' in s)s.questoesFSRS=_mapaFsrsSaneado(s.questoesFSRS);
-  Object.keys(s).forEach(k=>{if(k.indexOf('resumo_')===0&&!_entradaFsrsOk(s[k]))delete s[k];});   // resumos: mesma regra das entradas FSRS
-  // varredura recursiva do resto (itemStats, tempoQ, questoesSM2, byArea, bkt, foco...): nenhum NaN/Infinity chega ao set() do SDK
-  return {stats:_semNaoFinito(Object.assign({},PROG_DEFAULT,s)),cards:_semNaoFinito(_mapaFsrsSaneado(cards))};
+  Object.keys(s).forEach(k=>{if(k.indexOf('resumo_')===0&&k.indexOf('resumo_visto_')!==0&&!_entradaFsrsOk(s[k]))delete s[k];});   // resumos: mesma regra das entradas FSRS
+  // varredura recursiva do resto: nenhum NaN/Infinity chega ao set() do SDK, e texto só onde o app grava texto (b323 X1).
+  return {stats:Object.assign({},PROG_DEFAULT,_sanearTipos(s,'')),cards:_sanearTipos(_mapaFsrsSaneado(cards),'')};
 }
 // MOT-08/COM-23 (b266, decisão D8): restaurar SUBSTITUI de verdade. Mesmo mecanismo do reiniciarEstudos: carimba `wipe`, que faz o merge
 // descartar a geração velha em vez de fundi-la (o saveProg antigo juntava o backup com o remoto por máximo/união e o backup não tinha efeito).
@@ -6990,17 +7001,19 @@ async function doRegister(){
   finally{btn.disabled=false;btn.textContent='Criar conta';_registroEmAndamento=false;}
 }
 
-function doLogout(){
+async function doLogout(){
   simLimparEspelho();if(simTimer){clearInterval(simTimer);simTimer=null;}   // b267/D11 (ROB-05): antes do signOut, a chave usa currentUser
   try{if('speechSynthesis' in window)speechSynthesis.cancel();}catch(e){}
   _ttsTocando=false;
   try{db.ref('notificacoes').off();}catch(e){}
   notifCache=[];
+  _limparVerifOnline(); // só logout explícito; queda de rede não passa por aqui
+  // b266 E1-B4 SEG-08: só logout explícito apaga conteúdo e áudio das Aulas do aparelho (compartilhado). Queda de rede,
+  // sessão expirada e onAuthStateChanged(null) NÃO passam por aqui: o cache offline segue valendo (decisão do João).
+  // b323 S1: apaga ANTES do signOut, que dispara onAuthStateChanged(null) e recarrega a página no meio da limpeza.
+  // Teto de tempo: IndexedDB travado não pode travar o Sair.
+  await withTimeout(_limparCachesIndexedDB(),3000).catch(()=>{});
   auth.signOut().then(()=>{
-    _limparVerifOnline(); // só logout explícito; queda de rede não passa por aqui
-    // b266 E1-B4 SEG-08: só logout explícito apaga conteúdo e áudio das Aulas do aparelho (compartilhado). Queda de rede,
-    // sessão expirada e onAuthStateChanged(null) NÃO passam por aqui: o cache offline segue valendo (decisão do João).
-    _limparCachesIndexedDB().catch(()=>{});
     document.getElementById('app').classList.remove('active');
     document.getElementById('auth-screen').classList.add('active');
     document.getElementById('splash-screen').classList.remove('active');
@@ -7193,6 +7206,8 @@ const _CAMPOS_CONTEUDO=['topicos','qi','fci','resumos','incidencia','subtopicos'
 function _cobBloqueiaConteudo(estado,perfilIncerto){
   return estado==='vencido'||(estado==='sem_data'&&!perfilIncerto);
 }
+// b323 A2: no SDK 9.23.0 o get() negado rejeita SEM `code` (só "Permission denied"); quem traz o código é o once().
+function _leituraNegada(e){return !!e&&(e.code==='PERMISSION_DENIED'||/permission[ _]denied/i.test(e.message||''));}
 // Compara conteudo/versao com o cache local: igual → 0 download. Diferente/vazio → baixa
 // o nó inteiro. Falha de rede sem cache local: devolve false (o chamador mostra erro e
 // NUNCA deixa o app entrar com o banco vazio).
@@ -7212,11 +7227,11 @@ async function carregarConteudo(){
         // decide qual dos dois é, comparando com estadoCobranca(). Log explícito pra não
         // parecer queda de rede genérica.
         console.warn('carregarConteudo: versão remota indisponível.',e.code||'',e.message);
-        return {val:null,code:e.code||null};
+        return {val:null,code:_leituraNegada(e)?'PERMISSION_DENIED':(e.code||null)};
       }
     })(),
   ]);
-  const versaoRemota=leitura.val;
+  let versaoRemota=leitura.val;
   // PS3/A1: só é corte por assinatura quando o SERVIDOR negou de fato (PERMISSION_DENIED
   // real) E o cliente concorda que venceu — nunca o inverso. estadoCobranca() é ATÉ MAIS
   // rígido que a regra (marca vencido sem a carência de 3d que a regra dá aos planos
@@ -7228,6 +7243,18 @@ async function carregarConteudo(){
   if(leitura.code==='PERMISSION_DENIED'&&!isAdmin()&&_cobBloqueiaConteudo(estadoCobranca(userProfile).estado,!!userProfile._perfilIncerto)){
     await _apagarConteudoCache();
     return 'vencido';
+  }
+  // b323 A2: o servidor negou e o relógio do aparelho diz "em dia" (relógio atrasado, por exemplo). Negação passageira existe
+  // (token antigo logo após confirmar o e-mail, auto-reparo): token novo e UMA nova leitura. Negou de novo: não serve o
+  // cache e NÃO apaga; derruba o carimbo offline para o modo avião não abrir o que o servidor acabou de negar.
+  if(leitura.code==='PERMISSION_DENIED'&&!isAdmin()&&!userProfile._perfilIncerto&&!userProfile._semRede){
+    try{
+      await withTimeout(currentUser.getIdToken(true),12000);
+      versaoRemota=(await withTimeout(db.ref('conteudo/versao').get(),12000)).val();
+    }catch(e){
+      if(_leituraNegada(e)){_limparVerifOnline();return 'negado';}
+      console.warn('carregarConteudo: nova tentativa falhou.',e.message);
+    }
   }
   // Cache bate com a versão remota E populou sem erro: pronto. Se estiver corrompido,
   // cai para os ramos abaixo (rede indisponível → falha; rede disponível → baixa de novo).
@@ -7243,6 +7270,12 @@ async function carregarConteudo(){
     console.warn('carregarConteudo: download falhou.',e.message);
     return cache?_usarConteudo(cache):false;
   }
+}
+// b323 B4: perfil lido do SERVIDOR com aprovado:false explícito apaga conteúdo e áudio do aparelho. Perfil ausente (recriado
+// agora), incerto ou sem rede não apaga nada.
+async function _apagarSeRevogado(dados,noInexistente,isAdm){
+  if(noInexistente||isAdm||!dados||dados.admin===true||dados.aprovado!==false)return;
+  await withTimeout(_limparCachesIndexedDB(),3000).catch(()=>{});
 }
 // A4 (PS3, v18): storage persistente evita o navegador despejar o IndexedDB do cache de
 // conteúdo (e o resto do app) sob pressão de espaço. Uma vez por sessão (a flag de módulo
@@ -7264,8 +7297,15 @@ function _reexibirLoading(){
   const L=document.getElementById('loading');
   if(L){L.classList.remove('fade-out');L.style.display='';}
 }
-function mostrarErroConteudo(){
+function mostrarErroConteudo(negado){
   _reexibirLoading();
+  if(negado){   // b323 A2: o servidor recusou com o aparelho achando que está em dia
+    document.getElementById('loading-erro-texto').textContent='Não conseguimos liberar o conteúdo agora. Confira se a data e a hora do aparelho estão certas e toque em Tentar de novo. Se continuar, chame no WhatsApp.';
+    const a=document.getElementById('loading-erro-whats');
+    a.href=linkWhats('Olá! O app Prontidão não liberou o conteúdo, mesmo depois de conferir a data e a hora do aparelho.');
+    a.classList.remove('hidden');
+    document.getElementById('loading-erro-sair').classList.remove('hidden');
+  }
   const v=document.getElementById('loading-video'),w=document.getElementById('welcome-text'),
     s=document.getElementById('loading-sub'),er=document.getElementById('loading-erro-conteudo');
   if(v)v.classList.add('hidden');
@@ -7605,6 +7645,7 @@ auth.onAuthStateChanged(async user=>{
     const freshSnap=await withTimeout(db.ref('usuarios/'+user.uid).get());
     userProfile={nome:user.email,email:user.email,admin:false,aprovado:isAdmEmail,...(freshSnap.val()||{}),_isAdmEmail:isAdmEmail};
     if(userProfile.aprovado===true)_marcarVerifOnline(user.uid);else _limparVerifOnline();
+    await _apagarSeRevogado(freshSnap.val(),_noInexistente,isAdmEmail);
   }catch(e){
     console.warn('Auth profile fallback:',e.message);
     userProfile={nome:user.email,email:user.email,admin:false,aprovado:isAdmEmail,_perfilIncerto:true,_isAdmEmail:isAdmEmail};
@@ -7647,6 +7688,9 @@ auth.onAuthStateChanged(async user=>{
   const conteudoOk=await carregarConteudo();
   if(conteudoOk==='vencido'){
     mostrarTelaRenovacao(estadoCobranca(userProfile));return;
+  }
+  if(conteudoOk==='negado'){
+    mostrarErroConteudo(true);return;
   }
   if(!conteudoOk){
     mostrarErroConteudo();return;
@@ -10505,8 +10549,18 @@ function bktParaFirebase(st){
   });
   return out;
 }
+// b323 X1: tira só o texto e a chave que virariam marcação (ver a nota em _sanearTipos).
+function _semMarcacao(v){
+  if(typeof v==='string')return /[<>\x22\x27\x60&]/.test(v)?undefined:v;
+  if(Array.isArray(v))return v.map(_semMarcacao).filter(x=>x!==undefined);
+  if(!v||typeof v!=='object')return v;
+  const o={};
+  Object.keys(v).forEach(k=>{if(/[<>\x22\x27\x60&]/.test(k)||k==='__proto__')return;const x=_semMarcacao(v[k]);if(x!==undefined)o[k]=x;});
+  return o;
+}
 function bktDoFirebase(st){
   if(!st)return st;
+  st=_semMarcacao(st);   // b323 X1: o dado ruim pode já estar no banco
   const out={...st};
   CAMPOS_CHAVE_TOPICO.forEach(campo=>{
     if(!st[campo]||typeof st[campo]!=='object')return;
@@ -10765,7 +10819,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.472';
+const APP_VERSAO='v1.473';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11128,7 +11182,7 @@ function renderHoje(){
   // A barra de meta diária foi removida (a Meta do dia da home já cobre) — código morto limpo.
   const today=diaLocal();
   const h=(userStats.history||[]).find(e=>e.date===today)||{n:0,c:0,w:0};
-  const n=h.n||0,c=h.c||0,w=h.w||0,res=c+w;
+  const n=+h.n||0,c=+h.c||0,w=+h.w||0,res=c+w;
   const pct=res>0?Math.round(c/res*100):null;
   const kh=document.getElementById('kpi-hoje');
   if(kh)kh.innerHTML='Hoje: <b>'+n+'</b>'+(pct===null?'':' · '+pct+'% acerto');
@@ -11752,15 +11806,15 @@ function renderChart(){
   const bm=document.getElementById('pg-compartilhar-mes');if(bm)bm.classList.toggle('hidden',!dataLoaded&&!progressoLocalOk);if(bm)bm.textContent=patMesParaCompartilhar(new Date())?'Compartilhar meu mês':patJaEstudou()?'Compartilhar minha volta aos estudos':'Compartilhar que estou começando';
   const bars=document.getElementById('chart-bars');
   const labels=document.getElementById('chart-labels');
-  const meta=userStats.metaDiaria||10;
+  const meta=+userStats.metaDiaria||10;
   const hist=userStats.history||[];
-  const maxN=Math.max.apply(null,[1,meta].concat(hist.map(h=>h.n||0)));
+  const maxN=Math.max.apply(null,[1,meta].concat(hist.map(h=>+h.n||0)));
   const nomes=['dom','seg','ter','qua','qui','sex','sáb'];
   let totalSemana=0,naMeta=0,bhtml='',lhtml='';
   for(let i=6;i>=0;i--){
     const d=diaLocalAtras(i);
     const key=diaLocal(d);
-    const n=(hist.find(h=>h.date===key)||{}).n||0;
+    const n=+(hist.find(h=>h.date===key)||{}).n||0;
     totalSemana+=n;if(n>=meta&&n>0)naMeta++;
     const bh=n>0?Math.max(6,Math.round(n/maxN*72)):3;
     bhtml+='<div class="chart-bar-col"><div class="chart-bar'+(i===0?' hoje':'')+'" style="height:'+bh+'px" title="'+n+' em '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+'"></div></div>';
@@ -11773,7 +11827,7 @@ function renderChart(){
   const ct=document.getElementById('chart-total-week');
   if(ct)ct.textContent=totalSemana>0?totalSemana+' essa semana':'Comece hoje: seu progresso aparece aqui';
   const st=document.getElementById('atividade-streak');
-  if(st)st.innerHTML='<span class="pg-streak-badge">'+naMeta+'/7 dias na meta</span>'+((userStats.streak||0)>0?'<span class="pg-streak-badge">'+userStats.streak+' '+_rotDias(userStats.streak)+'</span>':'');
+  if(st)st.innerHTML='<span class="pg-streak-badge">'+naMeta+'/7 dias na meta</span>'+((+userStats.streak||0)>0?'<span class="pg-streak-badge">'+(+userStats.streak)+' '+_rotDias(+userStats.streak)+'</span>':'');
 }
 
 // Piso de confiança: nº mínimo de respostas numa área para exibir % (abaixo disso = "poucos dados").
@@ -15574,10 +15628,10 @@ function renderSimHome(){
   if(!hist.length){el.innerHTML='<div style="text-align:center;padding:18px 12px;"><p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Você ainda não fez nenhum simulado.<br>Faça o primeiro para medir seu desempenho.</p><button class="btn-weak btn-bloco" onclick="iniciarSimulado(\'completo\')">Começar Simulado Real</button></div>';return;}
   el.innerHTML=hist.map(h=>`<div class="sim-hist-item">
     <div>
-      <div class="sim-hist-date">${new Date(h.data).toLocaleDateString('pt-BR')} · ${h.modo||'Completo'}</div>
-      <div style="font-size:var(--fs-mini);color:var(--text3)">${h.total} questões</div>
+      <div class="sim-hist-date">${new Date(+h.data).toLocaleDateString('pt-BR')} · ${sanitize(String(h.modo||'Completo'))}</div>
+      <div style="font-size:var(--fs-mini);color:var(--text3)">${+h.total||0} questões</div>
     </div>
-    <div class="sim-hist-score" style="color:${h.pct>=60?'var(--green)':'var(--red)'}">${h.pct}%</div>
+    <div class="sim-hist-score" style="color:${h.pct>=60?'var(--green)':'var(--red)'}">${+h.pct||0}%</div>
   </div>`).join('');
 }
 
