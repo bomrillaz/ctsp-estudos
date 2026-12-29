@@ -4702,8 +4702,9 @@ async function _emailBateAdmin(email){
 const MATERIAIS_ON=true;
 const BOASVINDAS_ON=false;
 const ASSINATURA_ATIVA_ON=true;   // b323: tela "Assinatura ativa" no 1º pagamento
-// Preço e link: fonte única. Sem link, o botão de compra (ou de amostra) não aparece. linkMensal já leva o cupom.
-const MAT={precoAvulso:'R$ 39,90',precoMensal:'R$ 24,90',linkAvulso:'',linkMensal:'',amostra:''};
+// Preço e link: fonte única. Sem link, o botão de compra (ou de amostra) não aparece. linkMensal é a oferta do mensalista.
+// amostra: arquivo público do próprio site (12 páginas), regerado por materiais/produtos/ebook/amostra.py.
+const MAT={precoAvulso:'R$ 39,90',precoMensal:'R$ 24,90',linkAvulso:'',linkMensal:'',amostra:'assets/amostra-ebook.pdf'};
 const MAT_ARQUIVOS={ebook:{nome:'Ebook para ler na tela',arquivo:'Bomrillaz - Ebook.pdf'},ebook_imprimir:{nome:'Ebook para imprimir',arquivo:'Bomrillaz - Ebook para imprimir.pdf'},flashcards:{nome:'Flashcards em PDF',arquivo:'Bomrillaz - Flashcards.pdf'}};
 // Quem chegou por QR do ebook ou por desafio não vê as boas-vindas (marcado no boot: o hash pode se perder no cadastro).
 if(BOASVINDAS_ON){try{if(/^#[tp]=/.test(location.hash)||/[?&](d|s)=/.test(location.search)||localStorage.getItem('pr_duelo_link'))localStorage.setItem('boasVindasVista','1');}catch(_){}}
@@ -10839,7 +10840,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.477';
+const APP_VERSAO='v1.478';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -17768,7 +17769,9 @@ function _matHTML(){
   const link=mensal?MAT.linkMensal:MAT.linkAvulso;
   // Sem link de compra não se mostra preço: seria oferta sem porta.
   return '<p>O ebook e os flashcards em PDF formam um pacote para estudar fora da tela.'+(_matLinkOk(link)?'':' Ele está incluído no plano anual.')+'</p>'
-    +(_matLinkOk(MAT.amostra)?'<a class="btn-weak btn-neutral" href="'+sanitize(MAT.amostra)+'" target="_blank" rel="noopener">Ver a amostra</a>':'')
+    +(MAT.amostra?'<div class="mat-item"><b>Amostra grátis do ebook</b><span>12 páginas em PDF, com um tópico completo</span>'
+    +'<button type="button" class="btn-weak btn-neutral" id="mat-btn-amostra" onclick="'+(_matProntos.amostra?"_matEntregar('amostra')":'_matBaixarAmostra()')+'"'+(_matBaixando?' disabled':'')+'>'
+    +(_matBaixando==='amostra'?'Baixando…':_matProntos.amostra?(_matPodeCompartilhar()?'Salvar ou compartilhar':'Salvar de novo'):'Baixar amostra')+'</button></div>':'')
     +(_matLinkOk(link)?'<div class="mat-item"><b>'+(mensal?MAT.precoMensal:MAT.precoAvulso)+'</b><span>'+(mensal?'Preço para quem assina o mensal':'Pacote avulso')+' · Incluído no plano anual</span>'
     +'<a class="btn-primary" href="'+sanitize(link)+'" target="_blank" rel="noopener">Comprar</a></div>':'')
     +(_matLinkOk(link)?'<p class="mat-nota">Compras online têm 7 dias de arrependimento, conforme o Código de Defesa do Consumidor.</p>':'');
@@ -17835,6 +17838,27 @@ async function _matBaixar(k){
     _matBaixando='';_matProg='';_matPintar();
   }
 }
+// Amostra: mesmo caminho de entrega dos materiais. Um link direto para o PDF abriria por cima do app instalado no iPhone, sem voltar.
+async function _matBaixarAmostra(){
+  if(_matBaixando||!MAT.amostra||!currentUser)return;
+  const uid=currentUser.uid;
+  _matBaixando='amostra';_matPintar();
+  try{
+    const r=await withTimeout(fetch(MAT.amostra),30000);
+    if(!r.ok)throw new Error('http '+r.status);
+    const b=await withTimeout(r.arrayBuffer(),30000);
+    if(String.fromCharCode(...new Uint8Array(b,0,Math.min(4,b.byteLength)))!=='%PDF')throw new Error('não é PDF');   // rede de hotel devolve página de login com 200
+    if(!currentUser||currentUser.uid!==uid)return;
+    _matProntos.amostra={blob:new Blob([b],{type:'application/pdf'})};
+    if(_matAberto()&&!_matPodeCompartilhar())_matLink('amostra');
+  }catch(err){
+    console.warn('materiais: amostra falhou.',err&&err.message);
+    showToast('Não foi possível baixar. Verifique a conexão e toque de novo.');
+  }finally{
+    _matBaixando='';_matPintar();
+  }
+}
+function _matArquivo(k){return k==='amostra'?'Bomrillaz - Amostra do ebook.pdf':MAT_ARQUIVOS[k].arquivo;}
 function _matPodeCompartilhar(){
   const ios=ehIOS()||(/Mac/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
   return ios&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function';
@@ -17842,7 +17866,7 @@ function _matPodeCompartilhar(){
 function _matEntregar(k){
   const p=_matProntos[k];if(!p)return;
   if(_matPodeCompartilhar()){
-    const file=new File([p.blob],MAT_ARQUIVOS[k].arquivo,{type:'application/pdf'});
+    const file=new File([p.blob],_matArquivo(k),{type:'application/pdf'});
     if(navigator.canShare({files:[file]})){
       navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')_matLink(k);});
       return;
@@ -17853,7 +17877,7 @@ function _matEntregar(k){
 function _matLink(k){
   const p=_matProntos[k];if(!p)return;
   const url=URL.createObjectURL(p.blob),a=document.createElement('a');
-  a.href=url;a.download=MAT_ARQUIVOS[k].arquivo;a.rel='noopener';
+  a.href=url;a.download=_matArquivo(k);a.rel='noopener';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
@@ -17874,7 +17898,8 @@ function _matAvisarLiberado(){
 function _matFaqHTML(){
   return '<h3>O ebook e os flashcards em PDF estão incluídos?</h3><p>No plano anual, sim, enquanto ele estiver em dia. '
     +(_matLinkOk(MAT.linkMensal)?'Para quem assina o mensal, o pacote custa '+MAT.precoMensal+'. ':'')
-    +(_matLinkOk(MAT.linkAvulso)?'Sem assinatura, custa '+MAT.precoAvulso+'. ':'')+'O download fica em Meus materiais.</p>';
+    +(_matLinkOk(MAT.linkAvulso)?'Sem assinatura, custa '+MAT.precoAvulso+'. ':'')+'O download fica em Meus materiais.'
+    +(MAT.amostra?' Quem ainda não tem o anual baixa lá uma amostra grátis do ebook.':'')+'</p>';
 }
 function _matMontar(){
   if(!MATERIAIS_ON)return;
