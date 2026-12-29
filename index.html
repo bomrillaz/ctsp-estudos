@@ -1019,8 +1019,13 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
    Mobile-first. Toda largura em % ou flex com min-width:0, seguindo a lição do S51:
    filho flex com flex:1 não encolhe abaixo do texto e estoura a viewport. */
 .foco-bloco{margin-bottom:16px;}
-.foco-bloco-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
-.foco-bloco-n{font-size:var(--fs-mini);font-weight:700;color:var(--text3);font-variant-numeric:tabular-nums;flex-shrink:0;}
+.foco-todos{display:block;width:100%;min-height:44px;margin:0 0 8px;background:none;border:none;font:inherit;font-size:13px;font-weight:700;color:var(--ember-text);cursor:pointer;}
+.foco-linha{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;margin-bottom:6px;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;font:inherit;text-align:left;cursor:pointer;}
+.foco-linha-t{font-size:13px;font-weight:700;color:var(--text);}
+.foco-linha-s{flex:1;min-width:0;text-align:right;font-size:var(--fs-mini);color:var(--text2);}
+.foco-linha-arw{color:var(--text3);}
+.pg-semana{margin:16px 0;}
+.pg-semana:empty{display:none;}
 /* Notificação de UMA linha — o oposto do card gordo que ela substitui. */
 .foco-nota{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line-soft);
   border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;max-width:100%;
@@ -2213,7 +2218,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .obj-card-motivo{font-size:12px;color:var(--text2);margin-top:4px;line-height:1.4;}
 .obj-card-dom{margin-top:8px;font-size:var(--fs-mini);font-weight:700;color:var(--text);}
 .obj-card .btn-bloco{margin-top:10px;}
-/* b306 Inicio C: Foco da semana na mesma lingua dos mini-paineis do Seu foco (painel navy, barra e rotulo na cor da area; titulo em Barlow; botao secundario em latao). */
+/* b306 Inicio C: Foco da semana na mesma lingua dos mini-paineis do Seu foco (painel navy, barra e rotulo na cor da area; titulo em Barlow; botao secundario em latao). b325: vive em Meu progresso. */
 .obj-card.painel-c{position:relative;overflow:hidden;border:none;border-radius:14px;padding:14px 16px 14px 20px;}   /* border:none: o border-left latao do .obj-card antigo aparecia ao lado da barra da area */
 .obj-card.painel-c .obj-card-label{color:var(--w-85);font-weight:600;}
 .obj-card.painel-c .obj-card-area{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.15;color:var(--white);margin:2px 0 0;}
@@ -2544,7 +2549,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 #screen-inicio .dash-body .dash-col-l>.sec-title{order:2;}
 #screen-inicio .dash-body .dash-col-l>.adapt-btn.rec{order:3;}
 #screen-inicio .dash-body .dash-col-l>#foco-bloco{order:5;}
-#screen-inicio .dash-body .dash-col-l>#dash-objetivo{order:6;}
 #screen-inicio .dash-body .dash-col-r>.ver-progresso{order:7;}
 #screen-inicio .dash-body .dash-col-r>#inicio-compartilhar{margin-top:12px;}
 @media (min-width:1024px){
@@ -3749,15 +3753,11 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <button type="button" class="pat-retro-ver" onclick="abrirRetroMes()">Ver</button>
           <button type="button" class="apl-x pat-retro-x" aria-label="Dispensar a retrospectiva do mês" onclick="dispensarRetroMes()">&times;</button>
         </div>
-        <!-- S65: "Seu foco" + "Foco da semana" — agora abaixo de "Estudar agora". -->
+        <!-- S65: "Seu foco" abaixo de "Estudar agora". b325: 1 tópico + "Ver todos"; "Foco da semana" foi p/ Meu progresso. -->
         <div id="foco-bloco" class="foco-bloco hidden">
-          <div class="foco-bloco-head">
-            <span class="sec-title" style="margin:0">Seu foco</span>
-            <span class="foco-bloco-n" id="foco-bloco-n"></span>
-          </div>
+          <div class="sec-title">Seu foco</div>
           <div id="foco-fila"></div>
         </div>
-        <div id="dash-objetivo" style="margin-bottom:12px"></div>
        </div>
        <div class="dash-col-r">
         <!-- Painéis de análise migraram para a aba "Meu progresso" (bottom sheet "Mais"). -->
@@ -4198,6 +4198,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
               <div class="pg-chart-labels" id="chart-labels"></div>
               <div class="pg-streak" id="atividade-streak"></div>
             </div>
+            <!-- b325: longe do "E agora?" (dois convites colados); o botão dele segue como a única ação principal. -->
+            <div id="dash-objetivo" class="pg-semana"></div>
             <button type="button" class="btn-weak btn-contorno btn-bloco hidden" id="pg-compartilhar-mes" onclick="abrirCompartilhar()">Compartilhar</button>
           </div>
 
@@ -6277,7 +6279,7 @@ function stAprendi(fila){   // até 3 conceitos dos tópicos da sessão, em orde
 }
 // Fim da sessão: chamada por mostrarFimSessao ANTES de a fila ser zerada.
 function stGuardarSessao(fila,sc){
-  _stSessao={dia:diaLocal(),aprendi:stAprendi(fila),tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
+  _stSessao={dia:diaLocal(),semQuestao:!sc.t,aprendi:stAprendi(fila),tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
 }
 // Marco (3, 7, 14, 30 dias de estudo) ou volta depois de 7+ dias parado. O histórico guarda 60 dias: marco maior exige campo novo no banco.
 function stMarco(hist,hoje){
@@ -10927,7 +10929,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.479';
+const APP_VERSAO='v1.480';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11558,7 +11560,8 @@ function renderFilaFoco(lista){
   const bloco=document.getElementById('foco-bloco');
   const fila=document.getElementById('foco-fila');
   if(!bloco||!fila)return;
-  const notas=[];
+  const notas=[];   // mini-painéis de tópico (ou da área mais fraca)
+  const linhas=[];  // linhas finas: revisão e erros
 
   // (1) Tópicos fracos pelo BKT — cada um abre a Tela de Foco.
   (lista||focoTopicosLista()).forEach(({p,etapas,faltam})=>{
@@ -11584,14 +11587,9 @@ function renderFilaFoco(lista){
   // (2) Revisões vencidas — atravessa tópicos, então é ação direta, não Tela de Foco.
   const due=questoesDueHoje();
   if(due.length){
-    notas.push({k:'Revisão',titulo:'Revisar hoje',
-      // F4-alívio (b163): backlog grande era anunciado como dívida ("60 questões vencidas").
-      // O número não muda de valor, muda de papel: anuncia o LOTE que a ação entrega agora e
-      // deixa o resto como fila, não como atraso acumulado. A palavra "vencida" sai daqui por
-      // inteiro: quem decide a urgência é a cor do item, não um adjetivo repetido a cada dia.
-      sub:(due.length>REVISAO_LOTE?REVISAO_LOTE+' agora, de '+due.length+' na fila'
-           :due.length+(due.length===1?' questão para revisar':' questões para revisar'))+' · repetição espaçada',
-      cta:'REVISAR',acao:'iniciarRevisaoDue()'});
+    // b325: só o lote de agora; o total da fila não aparece no Início.
+    const lote=Math.min(due.length,REVISAO_LOTE);
+    linhas.push({fk:'due',titulo:'Revisar hoje',sub:lote+(lote===1?' questão agora':' questões agora'),acao:'iniciarRevisaoDue()'});
   }
 
   // (3) Caderno de erros — transversal. Só entram erros de DIAS ANTERIORES: o erro
@@ -11604,18 +11602,17 @@ function renderFilaFoco(lista){
     return !h||!h.last||h.last<t0Hoje; // erro de hoje fica de fora até amadurecer
   }).length;
   if(erros){
-    notas.push({k:'Erros',titulo:'Caderno de erros',
-      sub:erros+(erros===1?' questão pendente':' questões pendentes')+' · prioriza as mais erradas',
-      cta:'REFAZER',acao:"abrirIntro('erro')"});
+    linhas.push({fk:'erro',titulo:'Caderno de erros',sub:'Refazer as mais erradas',acao:"abrirIntro('erro')"});
   }
 
-  if(!notas.length){bloco.classList.add('hidden');fila.innerHTML='';return;}
+  if(!notas.length&&!linhas.length){bloco.classList.add('hidden');fila.innerHTML='';return;}
   bloco.classList.remove('hidden');
-  const n=document.getElementById('foco-bloco-n');
-  if(n)n.textContent=notas.length+(notas.length===1?' item':' itens');
+  // b325: foco do teclado sobrevive ao redesenho; o aberto/fechado fica na própria função.
+  const ae=document.activeElement;
+  const fk=ae&&fila.contains&&fila.contains(ae)?ae.getAttribute('data-fk'):null;
   // b306 Inicio C: mini-painel navy por item; cor da area (--atN-dk) ou latao p/ item transversal (sem area). Sem arte (o Faisca do topo e o unico personagem).
-  fila.innerHTML=notas.map(o=>
-    `<div class="foco-nota painel-c" role="button" tabindex="0" onclick="${o.acao}" style="--acd:${/^AT[1-5]$/.test(o.ak||'')?'var(--'+o.ak.toLowerCase()+'-dk)':'var(--brass)'}">
+  const painel=o=>
+    `<div class="foco-nota painel-c" role="button" tabindex="0" data-fk="${o.k}" onclick="${o.acao}" style="--acd:${/^AT[1-5]$/.test(o.ak||'')?'var(--'+o.ak.toLowerCase()+'-dk)':'var(--brass)'}">
       <span class="fn-bar"></span>
       <span class="foco-nota-info">
         <span class="fn-k">${sanitize(o.k||'')}</span>
@@ -11623,7 +11620,22 @@ function renderFilaFoco(lista){
         <span class="foco-nota-s">${sanitize(o.sub)}</span>
       </span>
       <span class="foco-nota-cta">${o.cta.charAt(0)+o.cta.slice(1).toLowerCase()} →</span>
-    </div>`).join('');
+    </div>`;
+  const aberto=!!renderFilaFoco.aberto;
+  const resto=notas.slice(1);
+  fila.innerHTML=notas.slice(0,1).map(painel).join('')
+    +(resto.length?`<div id="foco-extras"${aberto?'':' hidden'}>${resto.map(painel).join('')}</div>
+    <button type="button" class="foco-todos" id="foco-todos-btn" data-fk="todos" aria-expanded="${aberto}" aria-controls="foco-extras" onclick="alternarFocoTodos()">${aberto?'Ver menos':'Ver todos'}</button>`:'')
+    +linhas.map(o=>`<button type="button" class="foco-linha" data-fk="${o.fk}" onclick="${o.acao}"><span class="foco-linha-t">${o.titulo}</span><span class="foco-linha-s">${o.sub}</span><span class="foco-linha-arw" aria-hidden="true">→</span></button>`).join('');
+  if(fk){const alvo=fila.querySelector('[data-fk="'+fk+'"]');if(alvo)alvo.focus({preventScroll:true});}
+}
+function alternarFocoTodos(){
+  const extras=document.getElementById('foco-extras'),b=document.getElementById('foco-todos-btn');
+  if(!extras||!b)return;
+  const aberto=renderFilaFoco.aberto=extras.hidden;
+  extras.hidden=!aberto;
+  b.setAttribute('aria-expanded',String(aberto));
+  b.textContent=aberto?'Ver menos':'Ver todos';
 }
 // b306 Inicio C: atalho "Meu progresso" no visual do cabecalho do Progresso. Mesma fonte do Progresso (patEstado): 'N de Y topicos firmes · patente' + 1 segmento por topico. null (sem 20 respostas) = texto antigo, sem segmentos.
 function renderAtalhoProgresso(){
@@ -17141,7 +17153,7 @@ function renderObjetivoSemana(lista){
   const f=terrFaixa(p);   // b302 V4: mesma fonte e mesma celula dos hubs (terrFaixa sobre bktPLefetivo); nunca vira percentual
   const motivo=p.n===0
     ?'Assunto novo para você. Comece por aqui para o sistema mapear seu domínio.'
-    :`Próximo tópico fraco fora do Seu foco (domínio estimado pelo BKT), com base em ${p.n} resposta${p.n>1?'s':''}.${p.n<3?' Estimativa preliminar. Responda mais para confirmar.':''}`;
+    :`Próximo tópico fraco para esta semana, com base em ${p.n} resposta${p.n>1?'s':''}.${p.n<3?' Estimativa preliminar. Responda mais para confirmar.':''}`;
   const ak=/^AT[1-5]$/.test(p.area||'')?p.area:'';
   el.innerHTML=`<div class="obj-card painel-c" style="--acd:${ak?'var(--'+ak.toLowerCase()+'-dk)':'var(--brass)'}">
     <span class="fn-bar"></span>
@@ -17327,8 +17339,8 @@ function fecharSplash(){
 // Passo sem alvo visivel e descartado. E isso que resolve mobile x desktop sem
 // testar breakpoint: no mobile so existe #nav-mais, no desktop (>=1024px) so
 // existem os #nav-desk-*. Tambem cobre de graca o #nav-desk-admin (so criado por
-// JS para admin) e os blocos do painel que dependem de dado ("Seu foco" nasce
-// .hidden, "Foco da semana" nasce vazio).
+// JS para admin) e os blocos que dependem de dado ("Seu foco", no Inicio, nasce
+// .hidden; "Foco da semana", em Meu progresso, nasce vazio).
 const TOUR_PASSOS=[
   // ── Painel (tela inicial): casco do topo + os cartoes de acao ──
   {tela:'inicio',sel:'#metas-card',titulo:'Sua meta do dia',
@@ -17341,17 +17353,15 @@ const TOUR_PASSOS=[
    texto:'Recados e novidades da plataforma chegam aqui. Quando tiver algo novo, aparece um número no sino.'},
   {tela:'inicio',sel:'.adapt-btn.rec',titulo:'Sessão do dia',
    texto:'O caminho recomendado. O app monta a fila sozinho, intercalando questões e flashcards: primeiro o que está vencido para revisar, depois seus pontos fracos e, por fim, assunto novo na proporção do edital. Se o seu ponto mais fraco tem aula, ela é oferecida uma vez antes das questões dele (dá para pular). Na dúvida do que estudar, é por aqui.'},
-  // Dois blocos SEPARADOS de proposito: cada um nasce vazio por conta propria
-  // ("Seu foco" nasce .hidden, "Foco da semana" nasce sem HTML) e um titulo que
-  // anunciasse os dois mentiria quando so um aparecesse.
+  // "Seu foco" pode ter so topico, so area, so revisao ou so erros: o texto dele tem de valer em todos os casos.
   {tela:'inicio',sel:'#pat-topo',titulo:'Sua patente',
    texto:'De Soldado a 2º Sargento, conforme o seu domínio dos tópicos, pesado pela cota do edital. É simbólica: não é nota e não prevê a prova. Se ela estiver perto de cair, o app avisa e mostra o tópico para revisar.'},
   {tela:'inicio',sel:'#foco-bloco',titulo:'Seu foco',
-   texto:'Quando um tópico fica para trás, ele aparece aqui com resumo, flashcards e questões numa lista só. Você roda tudo em sequência, sem voltar ao painel entre um item e outro.'},
-  {tela:'inicio',sel:'#dash-objetivo',titulo:'Foco da semana',
-   texto:'O próximo tópico fraco, fora do Seu foco, com a faixa de domínio e o motivo do sistema ter escolhido ele. Vem com botão para começar por aí. Vai mudando conforme você responde.'},
+   texto:'Aqui fica o que pede atenção agora. Conforme o seu estudo, aparecem o tópico (ou a área) mais fraco, as revisões de hoje e o Caderno de erros. Quando há mais de um tópico, "Ver todos" abre os outros.'},
   {tela:'inicio',sel:'.ver-progresso',titulo:'Meu progresso',
    texto:'Seu raio-x: domínio por área, cobertura do edital, evolução no tempo e projeção para a prova. É onde você confere se o seu estudo está indo no rumo certo.'},
+  {tela:'progresso',sel:'#dash-objetivo',quando:()=>calcProntidao()!==null,titulo:'Foco da semana',
+   texto:'Dentro de Meu progresso: um próximo tópico fraco, com a faixa de domínio e um botão para começar por ele. Vai mudando conforme você responde.'},
   // ── Quiz: 3 passos porque e a tela com mais caminho de entrada ──
   {tela:'quiz',casco:true,sel:'#nav-quiz',titulo:'Quiz',
    texto:'Abri a aba para você, é esta tela aqui atrás. É onde você treina questões: o app escolhe o que cobrar pelo que você já acertou e há quanto tempo, não é sorteio.'},
