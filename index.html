@@ -300,12 +300,15 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .auth-tabs{display:flex;gap:4px;background:var(--paper-2);border-radius:12px;padding:4px;margin-bottom:22px;}
 .auth-tab{flex:1;min-height:44px;padding:9px;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:var(--text2);transition:all .2s;}
 .auth-tab.active{background:var(--navy);color:white;box-shadow:0 2px 8px var(--nv-25);}
+/* Vitrine escura: navy sobre o trilho dava 1,01:1. Pilula clara, sem competir com o botao ember. */
+#login-view .auth-tab.active{background:var(--text);color:var(--navy-deep);}
 .field{margin-bottom:14px;}
 .field-pass-wrap{position:relative;}
 .field-pass-wrap input{padding-right:44px;}
 .field-pass-toggle{position:absolute;top:0;right:0;bottom:0;width:40px;border:none;background:transparent;color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .field-pass-toggle svg{width:19px;height:19px;}
-.auth-forgot{display:block;margin-top:8px;background:none;border:none;padding:0;font-size:12.5px;font-weight:600;color:var(--blue);cursor:pointer;text-align:right;width:100%;}
+/* 44px de toque: o texto fica 8px abaixo do campo; o -14px anula a margem do .field para a area nao invadir campo nem botao. */
+.auth-forgot{display:block;width:max-content;height:44px;margin:0 0 -14px auto;background:none;border:none;padding:8px 0 21px;font-size:12.5px;line-height:15px;font-weight:600;color:var(--ember);cursor:pointer;}
 .field label{display:block;font-family:var(--font-display);font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.12em;}
 .field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:11px;font-size:16px;color:var(--text);background:var(--surface);transition:border-color .2s,box-shadow .2s;}
 .field input:focus,.field select:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--nv-08);background:var(--surface);}
@@ -314,6 +317,9 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .btn-primary:disabled{opacity:.6;}
 .auth-msg{font-size:12px;text-align:center;margin-top:10px;min-height:18px;color:var(--red);}
 .auth-msg.ok{color:var(--green);}
+.auth-promessa{font-size:var(--fs-mini);color:var(--text2);line-height:1.55;text-align:center;margin-bottom:12px;}
+/* Pre-login e vitrine: a acao principal e ember, como .lp-btn-cta (BOMRILLAZ_DESIGN: ember e da vitrine/landing). */
+#login-view .btn-primary:not(.btn-ghost-dark){background:var(--ember);color:var(--navy-deep);box-shadow:0 6px 20px var(--em-32);}
 /* ═══════════════════════════════════════════════════════════════════════
    b59 — LANDING PRÉ-LOGIN (#landing-view)
    Mobile-first, como todo o resto do arquivo. Nenhum token novo: usa a paleta
@@ -336,6 +342,8 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .lp-btn-sm{padding:8px 14px;font-size:14px;border-radius:10px;box-shadow:none;}
 .lp-btn-linha{background:none;border:1.5px solid var(--navy);color:var(--navy);border-radius:12px;padding:13px 22px;font-family:var(--font-display);font-size:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s;}
 .lp-btn-linha-claro{border-color:var(--w-40);color:var(--on-solid);}
+/* Botao solto no fim de um bloco da vitrine nunca encosta no que vem antes. */
+.lp-sec-in>.lp-btn-cta,.lp-sec-in>.lp-btn-linha{margin-top:18px;}
 
 /* Hero */
 .lp-hero{position:relative;background:var(--navy-deep);overflow:hidden;}
@@ -3149,11 +3157,10 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="lp-hero-veu"></div>
     <div class="lp-hero-in">
       <div class="lp-eyebrow">Preparação para o CTSP</div>
-      <h1 class="lp-h1">O tempo que você tem<br><em>não dá</em> para estudar tudo.</h1>
+      <h1 class="lp-h1">O tempo que você&nbsp;tem<br><em>não dá</em> para estudar tudo.</h1>
       <p class="lp-sub">Dá para estudar o certo. A Prontidão mede o que você já domina, guarda o que você ainda esquece e devolve, todo dia, só o que falta, na proporção em que o edital cobra. Ouça a aula e pratique as questões do mesmo tópico na sequência.</p>
       <div class="lp-hero-cta">
         <button type="button" class="lp-btn-cta" onclick="verLogin('register')">Começar com 7 dias grátis</button>
-        <button type="button" class="lp-btn-linha" onclick="verLogin('login')">Já tenho conta</button>
       </div>
       <div class="lp-hero-selo">Sem cartão · sem cobrança automática</div>
       <button type="button" class="lp-btn-teste" onclick="abrirTeste()">Antes, faça o Teste de Prontidão: 12 questões, sem cadastro</button>
@@ -3746,9 +3753,11 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 
 
 <div id="login-view" class="hidden pm1-vitrine-escura">
+  <!-- b328 PL: arte propria (sem brasao nem viatura identificada). Retrato pede fonte maior: o cover amplia pela altura. -->
   <picture>
-    <source srcset="img/banner.webp" type="image/webp">
-    <img class="auth-bg-img" src="img/banner.jpg" alt="" onerror="this.style.display='none'">
+    <source type="image/avif" srcset="assets/arte/hero_vitrine-672.avif 672w, assets/arte/hero_vitrine-1344.avif 1344w" sizes="(orientation:portrait) 180vh, 100vw">
+    <source type="image/webp" srcset="assets/arte/hero_vitrine-672.webp 672w, assets/arte/hero_vitrine-1344.webp 1344w" sizes="(orientation:portrait) 180vh, 100vw">
+    <img class="auth-bg-img" src="assets/arte/hero_vitrine-672.webp" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
   </picture>
   <div class="auth-bg"></div>
   <div class="auth-content">
@@ -3786,6 +3795,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             <button type="button" class="field-pass-toggle" aria-label="Mostrar senha" aria-pressed="false" onclick="toggleSenhaVisivel('reg-pass',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
+        <p class="auth-promessa">7 dias grátis, sem cartão e sem cobrança automática. O acesso abre depois que você confirmar o e-mail.</p>
         <button class="btn-primary" onclick="doRegister()">Criar conta</button>
         <p class="auth-msg" id="reg-msg" role="alert"></p>
       </div>
@@ -11253,7 +11263,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.490';
+const APP_VERSAO='v1.491';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -19035,7 +19045,7 @@ const DOCS={
     <h3>O que é a patente?</h3>
     <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. A patente fica dentro do app. Para compartilhar seu estudo, use o botão no fim da Sessão do dia ou “Compartilhar”, no Início e em Meu progresso, para o dia de hoje, a semana, o mês ou uma frase (do dia 1 ao 7, também no cartão do mês anterior no Início): você escolhe ou escreve a frase, escolhe o fundo e diz se quer mostrar o tema e os números. A imagem não leva nome, nota nem patente; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
     <h3>Existe um teste de questões sem criar conta?</h3>
-    <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões. Outra forma é responder a um desafio de um colega: o link funciona sem conta.</p>
+    <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o simulado de nivelamento não repete essas questões. Outra forma é responder a um desafio de um colega: o link funciona sem conta.</p>
     <h3>Como funciona o desafio entre colegas?</h3>
     <p>No Início, toque em “Compartilhar” e em “Desafiar um colega” (no Quiz, direto em “Desafiar um colega”), escolha a área e 5 ou 10 questões, responda e mande o link. São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, com ou sem conta, e vê o placar, sem cronômetro; você só fica sabendo se ele mandar o resultado de volta. O desafio não altera o seu Domínio, a revisão nem a sequência. Não tem prêmio nem ranking, não é nota e não prevê a prova.</p>
     <h3>Como funciona o desafio ao vivo?</h3>
@@ -20073,7 +20083,7 @@ function _teResultado(){
   const erros=TESTE_GRATIS.map((q,i)=>({q,i})).filter(x=>_te.r[x.i]!==x.q.g);
   c.innerHTML='<p class="te-enun">Seu resultado por área</p>'
     +TESTE_AREAS.map(k=>'<div class="te-area"><span>'+sanitize(AI[k].nome)+'</span><b>'+a[k].c+' de '+a[k].t+'</b></div>').join('')
-    +'<div class="te-aviso"><b>É uma amostra de 12 questões.</b> Não é nota, não mostra o que vai cair e não prevê a prova. Serve só para você ver por onde começar. Quem mede o seu domínio de verdade é o Diagnóstico, dentro da plataforma.</div>'
+    +'<div class="te-aviso"><b>É uma amostra de 12 questões.</b> Não é nota, não mostra o que vai cair e não prevê a prova. Serve só para você ver por onde começar. Quem mede o seu domínio de verdade é o simulado de nivelamento, dentro da plataforma.</div>'
     +(erros.length?'<p class="te-enun" style="margin-top:16px">Para rever</p>'+erros.map(x=>'<div class="te-erro"><p><b>'+sanitize(x.q.e)+'</b></p><p>Resposta certa: '+'ABCDE'[x.q.g]+') '+sanitize(x.q.o[x.q.g])+'</p><p>'+sanitize(x.q.x)+'</p></div>').join(''):'<p>Você acertou todas. Na plataforma o banco tem muito mais para treinar.</p>')
     +'<div class="te-acoes"><button type="button" class="te-btn" id="te-cta">Criar conta e começar 7 dias grátis</button><button type="button" class="te-btn sec" id="te-fim">Fechar</button></div>'
     +'<p style="font-size:12px;color:var(--text3);margin-top:10px">Se criar a conta neste aparelho, o resultado vai junto para o seu cadastro. Sem cartão.</p>';
@@ -20107,7 +20117,7 @@ function _item7Pos(){
     db.ref('testeGratis/'+uid).set(reg).catch(()=>{});
     try{localStorage.removeItem('pr_teste_res');localStorage.removeItem('pr_teste');}catch(e){}
     const tot=TESTE_AREAS.reduce((s,k)=>s+reg.a[k].c,0);
-    showToast('No Teste de Prontidão você acertou '+tot+' de '+TESTE_GRATIS.length+'. O Diagnóstico mede de verdade.');
+    showToast('No Teste de Prontidão você acertou '+tot+' de '+TESTE_GRATIS.length+'. O simulado de nivelamento mede de verdade.');
   }
 }
 // Uso das Aulas: conta 1 uso quando passam 30 s OUVIDOS (so avanco continuo com o audio tocando; seek e pausa nao somam). `ouv` = % da aula realmente ouvido (tempo somado, nao posicao); marcos de 50% e 90% o atualizam.
