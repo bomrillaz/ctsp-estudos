@@ -42,6 +42,7 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ADMIN_UID: ${{ secrets.ADMIN_UID }}
+          HASH_TESTE_SEGREDO: ${{ secrets.HASH_TESTE_SEGREDO }}
         run: node avisar-novo-usuario.js
 
       # Passos independentes: a falha de um não segura os outros.

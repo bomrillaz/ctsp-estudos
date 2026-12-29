@@ -27,6 +27,7 @@
    databaseURL é público (já vive no index.html). */
 
 const admin = require('firebase-admin');
+const crypto = require('crypto');
 
 let svc;
 try {
@@ -53,6 +54,69 @@ const VENC_MARCAS_REF = 'sistema/avisoVencimento';
 const VENC_JANELA_MS = 3 * 86400000; // mesma carência de 3 dias da regra do RTDB (S6)
 const LINK = 'https://bomrillaz.github.io/ctsp-estudos/';
 const LIMIAR_CADASTRO_MASSA = 3; // b117: gatilho do bot-protection, ver comentário no topo
+
+// b323 A1: excluir a conta e cadastrar o mesmo e-mail (ou apelido +N) renovava o teste grátis sem fim. Guarda um HMAC do
+// e-mail normalizado (nunca o e-mail) ligado ao 1º criadoEm, em sistema/ (nenhum cliente lê). Conta nova com hash conhecido
+// recebe o criadoEm antigo. Quem tem `cob` e o admin nunca são alterados; revogado que volta só gera aviso ao João.
+// Teto: até o próximo disparo (~10 min) a conta nova acessa; conta criada e apagada entre dois disparos não é registrada.
+const TESTE_REF = 'sistema/testeGratisEmail';
+
+function normalizarEmail(email) {
+  const [local, dominio] = String(email || '').trim().toLowerCase().split('@');
+  if (!local || !dominio) return '';
+  const gmail = dominio === 'gmail.com' || dominio === 'googlemail.com';
+  const base = local.split('+')[0];
+  return (gmail ? base.replace(/\./g, '') + '@gmail.com' : base + '@' + dominio);
+}
+
+async function barrarTesteRepetido(usuarios, agora) {
+  const segredo = process.env.HASH_TESTE_SEGREDO;
+  if (!segredo || segredo.length < 32) { console.log('A1: HASH_TESTE_SEGREDO ausente ou curto, teste repetido não conferido.'); return []; }
+  const estado = (await db.ref(TESTE_REF).get()).val() || {};
+  const visto = estado.uid || {}, primeiro = estado.hash || {}, revogados = estado.revogado || {};
+  const desde = estado.desde || agora;   // contas anteriores à 1ª execução só são registradas, nunca alteradas
+  const up = {};
+  if (!estado.desde) up[TESTE_REF + '/desde'] = desde;
+
+  // E-mail vem do Auth (o campo em usuarios/ pode faltar ou ser escolhido por quem chama a API direto).
+  const faltam = Object.keys(usuarios).filter((uid) => !visto[uid]);
+  const novos = [];
+  for (let i = 0; i < faltam.length; i += 100) {
+    const r = await admin.auth().getUsers(faltam.slice(i, i + 100).map((uid) => ({ uid })));
+    for (const a of r.users) {
+      const n = normalizarEmail(a.email);
+      if (!n) continue;
+      visto[a.uid] = crypto.createHmac('sha256', segredo).update(n).digest('hex');
+      up[TESTE_REF + '/uid/' + a.uid] = visto[a.uid];
+      novos.push(a.uid);
+    }
+  }
+  for (const [uid, u] of Object.entries(usuarios)) {
+    if (u && u.revogadoEm && visto[uid] && !revogados[visto[uid]]) {
+      revogados[visto[uid]] = true;
+      up[TESTE_REF + '/revogado/' + visto[uid]] = true;
+    }
+  }
+
+  const avisos = [], criado = (uid) => Number((usuarios[uid] || {}).criadoEm) || 0;
+  for (const uid of novos.sort((a, b) => criado(a) - criado(b))) {
+    const u = usuarios[uid] || {}, h = visto[uid], antes = primeiro[h];
+    if (typeof u.criadoEm !== 'number') continue;
+    if (!antes || u.criadoEm < antes) { primeiro[h] = u.criadoEm; up[TESTE_REF + '/hash/' + h] = u.criadoEm; continue; }
+    if (u.criadoEm === antes || u.criadoEm <= desde || u.admin === true || u.cob) continue;
+    if (revogados[h]) { avisos.push({ uid, tipo: 'revogado' }); continue; }
+    const res = await db.ref('usuarios/' + uid).transaction((cur) => {
+      if (cur === null) return cur;                 // conta apagada no meio: não recria nada
+      if (cur.cob || cur.admin === true) return;    // virou pagante: não mexer
+      cur.criadoEm = antes;
+      return cur;
+    });
+    if (res.committed && res.snapshot.exists()) avisos.push({ uid, tipo: 'repetido' });
+  }
+  // Grava as marcas só DEPOIS da correção: falha no meio = refaz no próximo disparo.
+  if (Object.keys(up).length) await db.ref().update(up);
+  return avisos;
+}
 
 (async () => {
   const [usuariosSnap, cursorSnap, tokensSnap, uidsConhecidosSnap, vencMarcasSnap] = await Promise.all([
@@ -107,7 +171,13 @@ const LIMIAR_CADASTRO_MASSA = 3; // b117: gatilho do bot-protection, ver coment�
     return vencMarcas[uid] !== prox;
   });
 
-  if (!novos.length && !vencendo.length) {
+  // Falha aqui não pode segurar os avisos de cadastro e vencimento.
+  let testes = [];
+  try { testes = await barrarTesteRepetido(usuarios, agora); }
+  catch (e) { console.error('A1: conferência de teste repetido falhou:', e && e.message); }
+  console.log('A1: teste repetido corrigido:', testes.filter((t) => t.tipo === 'repetido').length, '· revogado de volta:', testes.filter((t) => t.tipo === 'revogado').length);
+
+  if (!novos.length && !vencendo.length && !testes.length) {
     console.log('Nenhum cadastro novo nem vencimento próximo desde', new Date(ultimoTs).toISOString());
     process.exit(0);
   }
@@ -154,6 +224,18 @@ const LIMIAR_CADASTRO_MASSA = 3; // b117: gatilho do bot-protection, ver coment�
       });
       console.log('Push admin (vencimento) — sucesso:', resp.successCount, '· falha:', resp.failureCount);
     }
+  }
+
+  if (testes.length && tokens.length) {
+    const nome = (uid) => (usuarios[uid] && (usuarios[uid].nome || usuarios[uid].email)) || 'usuário';
+    const corpoTeste = testes.slice(0, 5).map((t) => nome(t.uid) + (t.tipo === 'revogado'
+      ? ' voltou com o e-mail de uma conta revogada (nada foi alterado).'
+      : ' repetiu o e-mail: o teste grátis segue a data antiga.')).join(' ');
+    const resp = await msg.sendEachForMulticast({
+      tokens,
+      data: { title: 'Prontidão · teste grátis repetido', body: corpoTeste, icon: 'assets/icon-192.png', link: LINK }
+    });
+    console.log('Push admin (teste repetido) — sucesso:', resp.successCount, '· falha:', resp.failureCount);
   }
 
   const updates = {};
