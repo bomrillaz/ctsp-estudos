@@ -3487,19 +3487,20 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   </section>
 
   <!-- ── VÍDEO · APRESENTAÇÃO ──
-       b213: auto-hospedado (assets/apresentacao.mp4, H.264, ~10,5MB, transcodificado do MOV/HEVC
-       original em materiais/marca/videos/). Sem autoplay, preload="none" -- só carrega no toque.
+       b328: auto-hospedado (assets/apresentacao-b328.mp4, H.264, ~8MB; produção em
+       materiais/entregas/comercial/video_vitrine_b327/). Sem autoplay, preload="none" -- só carrega
+       no toque. Vídeo novo = NOME DE ARQUIVO novo, senão quem já viu recebe o antigo do cache HTTP.
        NÃO entra no SHELL do sw.js: cache HTTP normal depois de assistido, não no precache do PWA.
        PM1/M4 (decisão 6-B.5): desceu de logo-após-o-A1 para depois do A3 -- a curva
-       explica a tese antes do passeio guiado pelas telas. -->
+       explica a tese antes do vídeo. -->
   <section class="lp-sec">
     <div class="lp-sec-in">
-      <div class="lp-label">Vídeo de apresentação · 7 min</div>
-      <h2 class="lp-h2">Um passeio guiado pelas funcionalidades da plataforma.</h2>
-      <p class="lp-p">Sessão do dia, questões comentadas, flashcards, resumos e o painel de domínio por área, tudo mostrado na tela real do app.</p>
+      <div class="lp-label">Vídeo de apresentação · 2 min</div>
+      <h2 class="lp-h2">Como a Prontidão nasceu e o que decide a sua próxima questão.</h2>
+      <p class="lp-p">O que a pesquisa sobre memória já testou, como isso virou a Sessão do dia e o trabalho por trás de cada questão. Com legenda e narração em voz sintética (IA).</p>
       <div class="lp-video-card">
-        <video controls preload="none" playsinline poster="assets/apresentacao-poster.jpg">
-          <source src="assets/apresentacao.mp4" type="video/mp4">
+        <video controls preload="none" playsinline poster="assets/apresentacao-b328-poster.jpg">
+          <source src="assets/apresentacao-b328.mp4" type="video/mp4">
         </video>
       </div>
     </div>
@@ -11228,7 +11229,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.488';
+const APP_VERSAO='v1.489';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
