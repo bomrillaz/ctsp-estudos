@@ -1019,6 +1019,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
    Mobile-first. Toda largura em % ou flex com min-width:0, seguindo a lição do S51:
    filho flex com flex:1 não encolhe abaixo do texto e estoura a viewport. */
 .foco-bloco{margin-bottom:16px;}
+.foco-dica{margin:-8px 0 6px;font-size:12.5px;line-height:1.35;color:var(--text2);}
 .foco-todos{display:block;position:relative;isolation:isolate;min-height:44px;margin:-4px auto 2px;padding:0 20px;background:none;border:none;font:inherit;font-size:13px;font-weight:700;color:var(--cfio);cursor:pointer;}
 .foco-todos::before{content:'';position:absolute;inset:6px 0;border-radius:999px;background:var(--cbg);box-shadow:inset 0 0 0 1px var(--cring);z-index:-1;}
 /* b325: revisao e erros = cartao azul (painel-c) fechado em 44px que abre para baixo no lugar; a seta e a mesma da Meta do dia. */
@@ -3772,7 +3773,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <div class="adapt-btn-info">
             <div id="treino-badge">Recomendado agora</div>
             <div class="adapt-btn-title">Sessão do dia<button type="button" class="ajuda-btn" aria-label="O que é a Sessão do dia" onclick="abrirAjuda('sessao',event)">?</button></div>
-            <div id="treino-sub" class="adapt-btn-sub">Questões e cards do dia</div>
+            <div id="treino-sub" class="adapt-btn-sub">O principal do dia: revisão primeiro, depois pontos fracos e assunto novo</div>
           </div>
           <div class="adapt-btn-arrow">→</div>
         </div>
@@ -3786,6 +3787,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <!-- S65: "Seu foco" abaixo de "Estudar agora". b325: 1 tópico + "Ver todos"; "Foco da semana" foi p/ Meu progresso. -->
         <div id="foco-bloco" class="foco-bloco hidden">
           <div class="sec-title">Seu foco</div>
+          <p class="foco-dica">Opcional, para estudar algo específico. O essencial do dia já está na Sessão.</p>
           <div id="foco-fila"></div>
         </div>
        </div>
@@ -3967,11 +3969,11 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
             <div class="tela-h-sub">Escolha o modo de simulado</div>
           </div>
           <div class="sim-cards">
-            <div class="sim-card sim-card-principal" onclick="iniciarSimulado('completo')">
+            <div class="sim-card sim-card-principal" onclick="apresentarSimulado('completo')">
               <div class="sim-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
               <div class="sim-card-info"><h3>Simulado Real</h3><p>60 questões · proporção do edital (14/8/14/12/12) · 3 horas</p></div>
             </div>
-            <div class="sim-card" onclick="iniciarSimulado('inteligente')">
+            <div class="sim-card" onclick="apresentarSimulado('inteligente')">
               <div class="sim-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></div>
               <div class="sim-card-info"><h3>Mini Simulado</h3><p>15 questões cronometradas · proporção do edital, puxando para suas áreas fracas</p></div>
             </div>
@@ -5851,10 +5853,25 @@ function _introReabrir(){
   _introSetReabertura(true);
   _introRenderizar(_introUltimo.titulo,_introUltimo.sub,_introUltimo.itens,'Entendi');
 }
+// Regra (b325): nenhum toque leva direto à 1ª questão ou card. Estes tipos não trocam a fila do Quiz, então não
+// pedem para descartar a sessão pausada nem mexem no "?" do cabeçalho dela.
+const INTRO_FORA_DO_QUIZ=['simulado','cards','maiscards','cardstopico'];
+const _qtd=(n,um,varios)=>n+' '+(n===1?um:varios);
+function apresentarSimulado(modo){if(!userStats.diagFeito){mostrarOnboard();return;}abrirIntro('simulado',modo);}   // b123: o gate continua vindo antes
+// Sem nada na fila, a própria ação mostra a tela certa (meta concluída, caderno vazio, aviso): intro de "0 itens" não existe.
+function apresentarCards(){cardsFiltroTopico=null;cardsFiltroSt=null;const n=doseCardsDoDia().length;if(n)abrirIntro('cards',n);else iniciarMetaCards();}
+function apresentarCardsDoTopico(t){
+  const n=Math.min(dose('cards'),cardsPendentes(t).todos.length);
+  const ir=()=>{aplCheio(false);revisarCardsDoTopico(t);};
+  if(n)abrirIntro('cardstopico',t,n);else ir();
+}
+function apresentarErrosDoSimulado(){if(simRevisao.length)abrirIntro('errosSim');else refazerErrosDoSimulado();}
+function apresentarGuardadas(){if(viaturaGuardadas().some(id=>allQuestoes[id]))abrirIntro('guardadas');else viaturaResponder();}
 function abrirIntro(tipo,arg,arg2){
   // b183/P6: guard único no topo. Se há sessão viva, pede confirmação e só reentra
   // aqui (já sem sessão) depois do "Descartar e continuar".
-  if(sessaoQuizViva()){trocarSessaoAtiva(()=>abrirIntro(tipo,arg,arg2));return;}
+  const fora=INTRO_FORA_DO_QUIZ.includes(tipo);
+  if(!fora&&sessaoQuizViva()){trocarSessaoAtiva(()=>abrirIntro(tipo,arg,arg2));return;}
   const g=id=>document.getElementById(id);
   let titulo,sub,itens,btn,acao;
   if(tipo==='diagnostico'){
@@ -5925,10 +5942,72 @@ function abrirIntro(tipo,arg,arg2){
            ['Só questões','resumo e flashcard aparecem quando você erra'],
            ['Sem meta fixa','pode sair quando quiser, sem compromisso']];
     btn='Começar'; acao=()=>praticarIds(arg,arg2);
+  } else if(tipo==='cobertura'){
+    const n=novasPorCobertura(coberturaNovaTam()).length;
+    titulo='Assunto novo';
+    sub=_qtd(n,'questão que você ainda não respondeu.','questões que você ainda não respondeu.');
+    itens=[[_qtd(n,'questão','questões'),'primeiro das áreas que valem mais pontos na prova'],
+           ['Só questões','resumo e flashcard aparecem quando você erra'],
+           ['Sem meta fixa','pode sair quando quiser, sem compromisso']];
+    btn='Começar'; acao=iniciarCoberturaNova;
+  } else if(tipo==='estudotopico'){
+    const qs=Object.values(allQuestoes).filter(q=>q.topico===arg);
+    const n=Math.min(12,semRespondidasHoje(qs).length||qs.length);
+    titulo=nomeTopico(arg);
+    sub=_qtd(n,'questão deste tópico.','questões deste tópico.');
+    itens=[[_qtd(n,'questão','questões'),'as que você nunca viu e as que estão na hora de rever entram primeiro'],
+           ['Só questões','resumo e flashcard aparecem quando você erra'],
+           ['Sem meta fixa','pode sair quando quiser, sem compromisso']];
+    btn='Começar'; acao=()=>iniciarEstudoTopico(arg);
+  } else if(tipo==='errosSim'){
+    const n=simRevisao.length;
+    titulo='Erros do simulado';
+    sub='Só o que você errou neste simulado.';
+    itens=[[_qtd(n,'questão','questões'),'com os assuntos misturados'],
+           ['Só questões','resumo e flashcard aparecem quando você erra de novo'],
+           ['Opcional','pode sair quando quiser']];
+    btn='Começar'; acao=refazerErrosDoSimulado;
+  } else if(tipo==='guardadas'){
+    const qs=viaturaGuardadas().map(id=>allQuestoes[id]).filter(Boolean);
+    const n=semRespondidasHoje(qs).length||qs.length;
+    titulo='Perguntas guardadas';
+    sub=_qtd(n,'pergunta das aulas, guardada para agora.','perguntas das aulas, guardadas para agora.');
+    itens=[[_qtd(n,'pergunta','perguntas'),'as que você deixou para responder depois'],
+           ['Ao começar','elas saem da lista; deixar sem responder não conta como erro'],
+           ['Sem meta fixa','pode sair quando quiser']];
+    btn='Começar'; acao=viaturaResponder;
+  } else if(tipo==='simulado'){
+    const real=arg!=='inteligente';
+    titulo=real?'Simulado Real':'Mini Simulado';
+    sub=real?'60 questões com 3 horas no relógio.':'15 questões com 45 minutos no relógio.';
+    itens=[real?['60 questões','na proporção do edital (14/8/14/12/12), na ordem das áreas']
+                :['15 questões','na proporção do edital, puxando para suas áreas fracas'],
+           ['Com tempo','o relógio continua correndo mesmo se você sair da tela'],
+           ['Sem correção no meio','o resultado aparece no fim']];
+    btn='Começar o simulado'; acao=()=>iniciarSimulado(arg);
+  } else if(tipo==='cards'||tipo==='maiscards'||tipo==='cardstopico'){
+    const como=['Como funciona','veja a frente, toque para virar e diga se lembrou'];
+    if(tipo==='cards'){
+      titulo='Flashcards';
+      sub=_qtd(arg,'flashcard para agora.','flashcards para agora.');
+      itens=[[_qtd(arg,'flashcard','flashcards'),'os que estão na hora de rever primeiro, depois os novos'],como,['Sem tempo','pode sair quando quiser']];
+      acao=iniciarMetaCards;
+    } else if(tipo==='maiscards'){
+      titulo='Mais flashcards';
+      sub='Uma rodada além da meta de hoje.';
+      itens=[['Mais uma rodada','os que estão na hora de rever primeiro, depois os novos'],como,['Opcional','pode sair quando quiser']];
+      acao=maisCards;
+    } else {
+      titulo=nomeTopico(arg);
+      sub=_qtd(arg2,'flashcard deste tópico.','flashcards deste tópico.');
+      itens=[[_qtd(arg2,'flashcard','flashcards'),'os que estão na hora de rever primeiro, depois os novos'],como,['Sem tempo','pode sair quando quiser']];
+      acao=()=>{aplCheio(false);revisarCardsDoTopico(arg);};
+    }
+    btn='Começar';
   } else if(tipo==='sessao'){
     titulo='Sessão do dia';
-    sub='Questões e flashcards intercalados, na medida do seu dia.';
-    itens=[['Questões e cards juntos','revisão vencida + ponto fraco + assunto novo, intercalado com seus flashcards'],
+    sub='O principal do seu dia. Os outros modos são opcionais, para estudar algo específico.';
+    itens=[['Na medida do seu dia','revisão vencida primeiro, depois pontos fracos e assunto novo, até completar a sua meta, com flashcards no meio'],
            ['Resumo só se você errar','ninguém precisa ler para começar; se o seu ponto mais fraco tem aula, ela é oferecida uma vez e dá para pular'],
            ['Errou?','o reforço vem na hora e a questão volta uma vez perto do fim'],
            ['Ao terminar','seu dia fica registrado como concluído']];
@@ -5949,9 +6028,11 @@ function abrirIntro(tipo,arg,arg2){
            ['Sem meta fixa','pode sair quando quiser, sem compromisso']];
     btn='Começar o treino'; acao=irTreinoDoDia;
   }
-  _introUltimo={titulo,sub,itens,btn};
   _introAcao=acao;
-  const rb=document.getElementById('intro-reabrir-btn');if(rb)rb.style.display='';
+  if(!fora){
+    _introUltimo={titulo,sub,itens,btn};
+    const rb=document.getElementById('intro-reabrir-btn');if(rb)rb.style.display='';
+  }
   _introRenderizar(titulo,sub,itens,btn);
 }
 function fecharIntro(e){
@@ -10661,7 +10742,9 @@ function consumirDeepLink(){
   const acao=m[1],t=m[2];
   if(!Object.prototype.hasOwnProperty.call(TOPICOS,t))return false;
   try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-  if(acao==='p'){_introLimparBotao();trocarSessaoAtiva(()=>praticarTopico(t));}else revisarTopico(t);
+  if(acao!=='p')revisarTopico(t);
+  else if(Object.values(allQuestoes).some(q=>q.topico===t))abrirIntro('topico',t);   // b325: o link apresenta antes; abrirIntro guarda a sessão viva
+  else praticarTopico(t);   // sem questões: só o aviso
   return true;
 }
 
@@ -10959,7 +11042,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.481';
+const APP_VERSAO='v1.482';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11620,7 +11703,7 @@ function renderFilaFoco(lista){
     // b325: só o lote de agora; o total da fila não aparece no Início.
     const lote=Math.min(due.length,REVISAO_LOTE);
     linhas.push({fk:'due',titulo:'Revisar hoje',sub:lote+(lote===1?' questão agora':' questões agora'),
-      frase:'Questões que você já respondeu e que estão na hora de rever.',btn:'Começar revisão',ir:'iniciarRevisaoDue()'});
+      frase:'Questões que você já respondeu e que estão na hora de rever. Use para fazer só a revisão.',btn:'Começar revisão',ir:'iniciarRevisaoDue()'});
   }
 
   // (3) Caderno de erros — transversal. Só entram erros de DIAS ANTERIORES: o erro
@@ -11635,7 +11718,7 @@ function renderFilaFoco(lista){
   if(erros){
     // b325: vai direto para a sessão (a explicação já está no cartão); o guard de sessão viva que o abrirIntro fazia fica aqui.
     linhas.push({fk:'erro',titulo:'Caderno de erros',sub:'Refazer o que errou',
-      frase:'Questões que você errou e ainda não acertou de novo, com os assuntos misturados.',btn:'Refazer erros',ir:'trocarSessaoAtiva(iniciarModoErro)'});
+      frase:'Questões que você errou e ainda não acertou de novo, com os assuntos misturados. Use para estudar só os erros.',btn:'Refazer erros',ir:'trocarSessaoAtiva(iniciarModoErro)'});
   }
 
   if(!notas.length&&!linhas.length){bloco.classList.add('hidden');fila.innerHTML='';return;}
@@ -12962,7 +13045,7 @@ function atualizarCardTreino(){
   const tb=document.getElementById('treino-badge'),tsub=document.getElementById('treino-sub');
   if(!tb||!tsub)return;
   if(treinoFeitoHoje()){tb.textContent='✓ Concluído hoje';tb.classList.add('badge-feito');tsub.textContent='Sessão do dia cumprida. Refaça se quiser.';}
-  else{tb.textContent='Recomendado agora';tb.classList.remove('badge-feito');tsub.textContent='Questões e cards do dia';}
+  else{tb.textContent='Recomendado agora';tb.classList.remove('badge-feito');tsub.textContent='O principal do dia: revisão primeiro, depois pontos fracos e assunto novo';}
 }
 function fecharFim(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('modal-fim').classList.add('hidden');}
 function fimIr(fn){document.getElementById('modal-fim').classList.add('hidden');if(typeof fn==='function')fn();}
@@ -12974,18 +13057,18 @@ function fimIr(fn){document.getElementById('modal-fim').classList.add('hidden');
 // de iniciarCoberturaNova — a tela de fim precisa saber ANTES de desenhar o botão.
 function _extraCoberturaOuTreino(){
   return temCoberturaNova()
-    ? {b:'Estudar assunto novo',fn:iniciarCoberturaNova}
+    ? {b:'Estudar assunto novo',fn:()=>abrirIntro('cobertura')}
     : {b:'Refazer o treino',fn:()=>abrirIntro('treino')};
 }
 function configFimSessao(area){
   switch(area){
     case 'TREINO': return {titulo:'Treino do dia concluído!',diario:true,extras:[
-      {b:'Continuar com Estudo rápido',primaria:true,fn:iniciarEstudoRapido},
+      {b:'Continuar com Estudo rápido',primaria:true,fn:()=>abrirIntro('rapido')},
       {b:'Treino focado no ponto fraco',fn:estudarFraco},
       _extraCoberturaOuTreino()]};
     case 'RAPIDO': return {titulo:'Estudo Rápido concluído!',extras:[
       {b:'Treino focado no ponto fraco',primaria:true,fn:estudarFraco},
-      {b:'Fazer mais um Estudo Rápido',fn:iniciarEstudoRapido}]};
+      {b:'Fazer mais um Estudo Rápido',fn:()=>abrirIntro('rapido')}]};
     case 'INTELIGENTE': return {titulo:'Treino Focado concluído!',extras:[
       {b:'Ver minha Sessão do dia',primaria:true,fn:()=>abrirIntro('sessao')},
       {b:'Fazer mais um Treino Focado',fn:()=>abrirIntro('focado')}]};
@@ -13164,7 +13247,7 @@ function _hubCards(){
   const cta = !treinoFeitoHoje()
     ? `<button class="btn-primary" style="width:100%" onclick="abrirIntro('sessao')">Ir para a Sessão do dia</button>
        <div class="hub-hint">${resta>0?resta+' card'+(resta!==1?'s':'')+' hoje':'Estudo avulso abaixo'}<button type="button" class="ajuda-btn" aria-label="Como estudar cards" onclick="abrirAjuda('cards',event)">?</button></div>`
-    : `<div class="hub-ok">✓ Sessão do dia concluída</div>${acervo>0?`<button class="btn-weak" style="width:100%" onclick="iniciarMetaCards()">Revisar mais assim mesmo</button>`:`<div class="hub-hint">Tudo revisado. Fixe com questões na Sessão do dia.</div>`}`;
+    : `<div class="hub-ok">✓ Sessão do dia concluída</div>${acervo>0?`<button class="btn-weak" style="width:100%" onclick="apresentarCards()">Revisar mais assim mesmo</button>`:`<div class="hub-hint">Tudo revisado. Fixe com questões na Sessão do dia.</div>`}`;
   body.innerHTML=`<div class="hub-inicio" role="status">${cta}</div>`+renderCardLista();
 }
 function iniciarMetaCards(){cardsModo='estudo';cardsUnico=false;cardsFiltroTopico=null;cardsFiltroSt=null;_estudoCards();irAoTopoDoConteudo();}
@@ -13226,7 +13309,7 @@ function _estudoCards(){
         : origemReforco==='quiz'
           ?`<button class="btn-weak btn-neutral" style="margin-top:12px" onclick="voltarAoQuizDoReforco()">← Voltar à questão</button>`
           :`<button class="btn-primary" style="margin-top:12px;width:100%" onclick="abrirIntro('sessao')">Fixar na Sessão do dia →</button>`,
-      extrasHTML: (restam>0&&origemReforco!=='quiz')?`<button class="btn-weak btn-neutral" style="margin-top:8px" onclick="maisCards()">Fazer mais ${Math.min(dose('cards'),restam)}</button>`:'',
+      extrasHTML: (restam>0&&origemReforco!=='quiz')?`<button class="btn-weak btn-neutral" style="margin-top:8px" onclick="abrirIntro('maiscards')">Fazer mais ${Math.min(dose('cards'),restam)}</button>`:'',
       linksHTML: origemReforco!=='quiz'?`${filtro?`<button class="fim-inline-link" onclick="limparFiltroCards()">Ver todos os tópicos</button>`:''}<button class="fim-inline-link" onclick="voltarHubCards()">← Voltar aos flashcards</button>`:''
     });
     if(mascoteOn){const fc=fcHoje();
@@ -13239,7 +13322,7 @@ function _estudoCards(){
 
 // Segunda sessão: quem tem tempo continua; quem não tem, fecha o dia sem dever nada.
 function maisCards(){doseExtra.cards+=dose('cards');renderCards();}
-function limparFiltroCards(){cardsFiltroTopico=null;cardsFiltroSt=null;doseExtra.cards=0;renderCards();}
+function limparFiltroCards(){cardsFiltroTopico=null;cardsFiltroSt=null;doseExtra.cards=0;apresentarCards();}   // b325: sem filtro cairia direto num card
 
 // Miolo do card: flip (frente/verso) + os 3 botões de avaliação. Fonte única — b171/D4 reusa
 // isto no runner da Sessão do dia dentro do Quiz. Nunca duplicar este markup em outro lugar.
@@ -13766,7 +13849,7 @@ function _semSessaoViva(fn){if(sessaoQuizViva()){trocarSessaoAtiva(fn);return fa
 function abrirAulaDoTopico(t){if(!_semSessaoViva(()=>abrirAulaDoTopico(t)))return;navTo('aulas');abrirAula(t);}
 function praticarTopicoDaAula(t){aplCheio(false);abrirIntro('topico',t);}   // abrirIntro já guarda sessão viva
 function resumoDoTopicoDaAula(t){if(!_semSessaoViva(()=>resumoDoTopicoDaAula(t)))return;aplCheio(false);revisarTopico(t);}
-function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;aplCheio(false);revisarCardsDoTopico(t);}
+function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;apresentarCardsDoTopico(t);}
 // b299 v1.429: icones de funcao (SVG de linha, stroke:currentColor) e botao de acao neutro .btn-fn (V5). Fonte unica: toda ponte/atalho por funcao nasce aqui.
 const FN_ICONES={praticar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',cards:'<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>',resumo:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',aula:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',mapa:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5l-6 5.3M12 11.5l6 5.3"/>',info:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>'};
 function fnIcone(fn){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="stroke:currentColor" aria-hidden="true">'+(FN_ICONES[fn]||'')+'</svg>';}
@@ -14997,7 +15080,7 @@ function _playerAulaHTML(t){
       <button type="button" class="apl-btn" aria-label="Avançar ${AULA_PULO} segundos" onclick="aplPular(${AULA_PULO})">${_APL_IC.avanca}<span class="apl-pulo-n" aria-hidden="true">${AULA_PULO}</span></button>
       <button type="button" class="apl-btn apl-oculto" id="apl-caps-btn" aria-label="Capítulos" aria-haspopup="dialog" onclick="aplAbrirCaps()">${_APL_IC.lista}</button>
     </div>
-    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-pq-btn" aria-pressed="true" onclick="alternarPerguntasAula()" title="Liga ou desliga a pergunta de bolso no fim de cada capítulo">Perguntas durante a aula</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="viaturaResponder()" hidden></button><button type="button" class="apl-chip" id="apl-vt-d" onclick="viaturaDescartar()" hidden></button></div>
+    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-pq-btn" aria-pressed="true" onclick="alternarPerguntasAula()" title="Liga ou desliga a pergunta de bolso no fim de cada capítulo">Perguntas durante a aula</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="apresentarGuardadas()" hidden></button><button type="button" class="apl-chip" id="apl-vt-d" onclick="viaturaDescartar()" hidden></button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
     <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}${_reelBotoesHTML(t)}</div>
     <div class="apl-parte" id="apl-parte" hidden>
@@ -15783,7 +15866,7 @@ function atuCardHTML(e){
 function renderSimHome(){
   const hist=(userStats.simHistorico||[]).slice(-5).reverse();
   const el=document.getElementById('sim-hist');
-  if(!hist.length){el.innerHTML='<div style="text-align:center;padding:18px 12px;"><p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Você ainda não fez nenhum simulado.<br>Faça o primeiro para medir seu desempenho.</p><button class="btn-weak btn-bloco" onclick="iniciarSimulado(\'completo\')">Começar Simulado Real</button></div>';return;}
+  if(!hist.length){el.innerHTML='<div style="text-align:center;padding:18px 12px;"><p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Você ainda não fez nenhum simulado.<br>Faça o primeiro para medir seu desempenho.</p><button class="btn-weak btn-bloco" onclick="apresentarSimulado(\'completo\')">Começar Simulado Real</button></div>';return;}
   el.innerHTML=hist.map(h=>`<div class="sim-hist-item">
     <div>
       <div class="sim-hist-date">${new Date(+h.data).toLocaleDateString('pt-BR')} · ${sanitize(String(h.modo||'Completo'))}</div>
@@ -16146,7 +16229,7 @@ function gerarDiagnostico(pct,byArea){
   html+=`<div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
     <button class="btn-weak" onclick="abrirIntro('sessao')">Ver minha Sessão do dia →</button>`;
   const nErr=simRevisao.length;
-  if(nErr)html+=`<button class="btn-weak" style="background:var(--paper-2);color:var(--text2)" onclick="refazerErrosDoSimulado()">Refazer ${simRevisaoTrecho()} neste simulado · opcional</button>`;
+  if(nErr)html+=`<button class="btn-weak" style="background:var(--paper-2);color:var(--text2)" onclick="apresentarErrosDoSimulado()">Refazer ${simRevisaoTrecho()} neste simulado · opcional</button>`;
   html+=`</div>`;
   el.innerHTML=html;
 }
@@ -17209,7 +17292,7 @@ function renderObjetivoSemana(lista){
     <div class="obj-card-area">${sanitize(p.nome)}</div>
     <div class="obj-card-motivo">${motivo}</div>
     <span class="lt-dom obj-card-dom">${f.n}</span>
-    <button class="btn-weak btn-bloco" onclick="iniciarEstudoTopico('${p.t}')">Estudar este tópico agora →</button>
+    <button class="btn-weak btn-bloco" onclick="abrirIntro('estudotopico','${p.t}')">Estudar este tópico agora →</button>
   </div>`;
 }
 
@@ -17399,12 +17482,12 @@ const TOUR_PASSOS=[
   {tela:'inicio',casco:true,sel:'.btn-notif',titulo:'Avisos',
    texto:'Recados e novidades da plataforma chegam aqui. Quando tiver algo novo, aparece um número no sino.'},
   {tela:'inicio',sel:'.adapt-btn.rec',titulo:'Sessão do dia',
-   texto:'O caminho recomendado. O app monta a fila sozinho, intercalando questões e flashcards: primeiro o que está vencido para revisar, depois seus pontos fracos e, por fim, assunto novo na proporção do edital. Se o seu ponto mais fraco tem aula, ela é oferecida uma vez antes das questões dele (dá para pular). Na dúvida do que estudar, é por aqui.'},
+   texto:'O principal do seu dia. O app monta a fila sozinho, intercalando questões e flashcards: primeiro o que está vencido para revisar, depois seus pontos fracos e, por fim, assunto novo na proporção do edital. Se o seu ponto mais fraco tem aula, ela é oferecida uma vez antes das questões dele (dá para pular). Na dúvida do que estudar, é por aqui.'},
   // "Seu foco" pode ter so topico, so area, so revisao ou so erros: o texto dele tem de valer em todos os casos.
   {tela:'inicio',sel:'#pat-topo',titulo:'Sua patente',
    texto:'De Soldado a 2º Sargento, conforme o seu domínio dos tópicos, pesado pela cota do edital. É simbólica: não é nota e não prevê a prova. Se ela estiver perto de cair, o app avisa e mostra o tópico para revisar.'},
   {tela:'inicio',sel:'#foco-bloco',titulo:'Seu foco',
-   texto:'Aqui fica o que pede atenção agora. Conforme o seu estudo, aparecem o tópico (ou a área) mais fraco, as revisões de hoje e o Caderno de erros. Quando há mais de um tópico, "Ver todos" abre os outros.'},
+   texto:'Opcional, para estudar algo específico: o essencial do dia já está na Sessão. Conforme o seu estudo, aparecem o tópico (ou a área) mais fraco, as revisões de hoje e o Caderno de erros. Quando há mais de um tópico, "Ver todos" abre os outros.'},
   {tela:'inicio',sel:'.ver-progresso',titulo:'Meu progresso',
    texto:'Seu raio-x: domínio por área, cobertura do edital, evolução no tempo e projeção para a prova. É onde você confere se o seu estudo está indo no rumo certo.'},
   {tela:'progresso',sel:'#dash-objetivo',quando:()=>calcProntidao()!==null,titulo:'Foco da semana',
@@ -18454,7 +18537,7 @@ const DOCS={
     <h3>A regra que vale quando as fontes brigam</h3>
     <p>Se o gabarito antigo de uma prova conflita com a norma que está em vigor hoje, <b>vale a norma</b>. A explicação diz isso abertamente em vez de repetir um gabarito vencido.</p>
     <h3>Como a plataforma decide o que te dar</h3>
-    <p>Cada resposta sua ajusta uma estimativa de quanto você domina aquele tópico. A Sessão do dia monta sua rodada nesta ordem: primeiro o que está vencido de revisão, depois os tópicos mais fracos, depois assunto novo, priorizando as áreas que valem mais pontos na prova. Você não precisa decidir o que estudar; a tela decide e explica por quê.</p>
+    <p>Cada resposta sua ajusta uma estimativa de quanto você domina aquele tópico. A Sessão do dia é o principal e monta sua rodada nesta ordem: primeiro o que está vencido de revisão, depois os tópicos mais fracos, depois assunto novo, priorizando as áreas que valem mais pontos na prova. Você não precisa decidir o que estudar; a tela decide e explica por quê. Revisar hoje, Caderno de erros e os modos do Quiz são opcionais, para quando você quiser estudar algo específico.</p>
     <h3>O que ela não faz</h3>
     <p>Não promete aprovação, não substitui a leitura da norma e não adivinha o que vai cair. O que ela faz é impedir que você estude só o que já sabe.</p>
     <h3>Erros</h3>
@@ -20189,7 +20272,7 @@ document.addEventListener('keydown',e=>{
 // ficam aqui com o texto IDENTICO ao que tinham na tela; nunca removidas, so atras do (?). Alerta/aviso de norma NAO vira (?).
 const AJUDA={
   patente:{t:'Sua patente',p:'Sobe só com domínio real dos tópicos, pesado pela cota do edital. Simbólica: não é nota nem prevê a prova.'},
-  sessao:{t:'Sessão do dia',p:'Revisão vencida + ponto fraco + assunto novo, intercalado com flashcards. Questões e flashcards intercalados, na medida do seu dia.'},
+  sessao:{t:'Sessão do dia',p:'O principal do seu dia: revisão primeiro, depois pontos fracos e assunto novo, até completar a sua meta, com flashcards no meio. Um erro volta nela quando chega a hora de rever, a partir do dia seguinte. Seu foco e o Quiz são opcionais, para estudar algo específico.'},
   nivelamento:{t:'Simulado de nivelamento',p:'15 questões pelas 5 áreas para medir seu domínio. A plataforma aprende seu nível e passa a adaptar os estudos a partir daí.'},
   cards:{t:'Cards',p:'Ou toque um card abaixo para estudar avulso.'},
   resumos:{t:'Resumos',p:'Leitura é preparo, o teste fica na Sessão do dia. Ou toque um resumo abaixo para ler avulso.'},
