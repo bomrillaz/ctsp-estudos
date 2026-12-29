@@ -6198,6 +6198,27 @@ const ST_CONHECIDAS=[
   {t:'A viagem de mil léguas começa debaixo dos pés.',a:'Lao Tsé'},
   {t:'Não é porque as coisas são difíceis que não ousamos. É porque não ousamos que elas são difíceis.',a:'Sêneca'}];
 const ST_DIA=['Estudei hoje. Pouco, mas estudei.','No tempo que o serviço deixou.','Nó se aprende repetindo. Matéria também.','Não foi o dia perfeito. Foi o dia possível.','Entre um serviço e outro, eu sigo.','Cansado, sim. Parado, não.','Treino para a ocorrência. Estudo para a carreira.','Sessão feita. Agora descanso.','Ninguém viu o estudo de hoje. Eu vi.','Uma questão por vez.','Hoje foi uma página. Amanhã tem outra.','A vontade foi embora. Eu fiquei.','Deu vontade de parar. Fiz mais uma.','Estudo hoje por quem vou socorrer amanhã.','Fogo se estuda antes de se enfrentar.','Minha equipe conta comigo. Eu me preparo.'];
+// b324 "Aprendi hoje": conceitos aprovados pelo João, cada um conferido na norma ou no manual. Só aparece o do tópico que estava na sessão.
+const ST_APRENDI={
+  'T1.1':['Mezanino grande demais conta como outro pavimento.','A carga de incêndio inclui até o revestimento de paredes, pisos e tetos.'],
+  'T1.2':['O alvará de incêndio se renova com pelo menos 2 meses de antecedência.'],
+  'T1.3':['Pela lei gaúcha, embargo cabe ao município. Multa, aos bombeiros.'],
+  'T1.4':['A alça do extintor fica a no máximo 1,60 m do piso.'],
+  'T2.1':['O fogo precisa de quatro coisas. Tire uma e ele apaga.','Um litro de água vira cerca de 1.700 litros de vapor.','Com menos de 7% de oxigênio no ar, não há combustão.','O flashover vem do calor. O backdraft, do ar que entra de repente.','A radiação leva calor até no vácuo.'],
+  'T2.2':['A mangueira trabalha a 14, mas é testada a 28 kgf/cm².'],
+  'T2.4':['A alavanca Halligan leva o nome do bombeiro que a criou.'],
+  'T2.5':['Em incêndio, a fumaça mata mais que a queimadura.','Roupa de combate molhada isola menos do calor.'],
+  'T3.1':['Quando o DEA analisa o ritmo, ninguém toca no paciente.'],
+  'T3.3':['Na prancha rígida, o limite é de 30 minutos.'],
+  'T3.4':['Sangue vermelho vivo que jorra em pulsos: hemorragia arterial.','A palma da mão do paciente, com os dedos, vale 1% do corpo dele.','Bolha é sinal de queimadura de 2º grau.','Objeto encravado não se retira. Se estabiliza.'],
+  'T3.6':['Duas unidades na mesma missão pedem um Oficial de Segurança.'],
+  'T4.2':['A licença-paternidade do militar gaúcho é de 30 dias.'],
+  'T4.3':['No LIMPE, o E é de eficiência. Não é de eficácia.','Concurso vale até 2 anos e só pode ser prorrogado uma vez.','Crime doloso contra a vida de civil vai a júri, mesmo com réu bombeiro ou PM.'],
+  'T4.5':['Só é deserção depois de mais de 8 dias de ausência.'],
+  'T5.1':['Mudou para mais de 100 km de distância? São 5 dias de trânsito.'],
+  'T5.2':['A diária de viagem cobre hospedagem e alimentação.'],
+  'T5.4':['Parte disciplinar relata o fato. Opinião fica de fora.'],
+  'T5.5':['Um reforço da FR² vai de 4 a 48 militares.']};
 const ST_INICIO=['Comecei a estudar.','O primeiro passo foi abrir o caderno.'];
 const ST_VOLTA=['Voltei. Recomeçar também conta.','De volta aos estudos.'];
 const ST_MARCOS={3:'3 dias de estudo. Já é um começo.',7:'7 dias de estudo. Um de cada vez.',14:'14 dias de estudo. Página por página.',30:'30 dias de estudo. Contados um a um.'};
@@ -6234,9 +6255,15 @@ function patStoryMes(mes,ret){
   return stBase([{t:N+', no meu ritmo'},{t:'Meu mês de estudo'},{t:N+', um dia de cada vez'}],0,
     {tema:tema?'Mais estudado: '+tema:'',nums,verTema:!!tema,cal:{ini:(new Date(ano,m,1).getDay()+6)%7,n:new Date(ano,m+1,0).getDate(),on:ret.on||[]}});
 }
+function stAprendi(fila){   // até 3 conceitos dos tópicos da sessão, em ordem sorteada
+  const ts=[...new Set((fila||[]).map(q=>q&&q.topico))].filter(t=>ST_APRENDI[t]);
+  const r=ts.flatMap(t=>ST_APRENDI[t].map(x=>({t:x,k:'Aprendi hoje',tema:'Hoje: '+stTema(t)})));
+  for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}
+  return r.slice(0,3);
+}
 // Fim da sessão: chamada por mostrarFimSessao ANTES de a fila ser zerada.
 function stGuardarSessao(fila,sc){
-  _stSessao={tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
+  _stSessao={aprendi:stAprendi(fila),tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
 }
 // Marco (3, 7, 14, 30 dias de estudo) ou volta depois de 7+ dias parado. O histórico guarda 60 dias: marco maior exige campo novo no banco.
 function stMarco(hist,hoje){
@@ -6247,8 +6274,10 @@ function stMarco(hist,hoje){
 }
 function patStorySessao(){
   const s=_stSessao||{},marco=stMarco(userStats.history,diaLocal()),fr=stFrases(ST_DIA);
+  const ap=s.aprendi||[];
+  fr.unshift(...ap);
   if(marco)fr.unshift({t:marco});
-  return stBase(fr,marco?0:Math.floor(Math.random()*fr.length),Object.assign({tema:s.tema?'Hoje: '+s.tema:'',nums:s.nums||'',verTema:!!s.tema},marco?{fundo:3}:{}));
+  return stBase(fr,marco||ap.length?0:Math.floor(Math.random()*fr.length),Object.assign({tema:s.tema?'Hoje: '+s.tema:'',nums:s.nums||'',verTema:!!s.tema},marco?{fundo:3}:{}));
 }
 function abrirImagemSessao(){if(_stSessao)abrirPatente('sessao',null);}
 function stMudar(m){if(!_patStory)return;_patStory=Object.assign({},_patStory,m);stControles();patPreparar();}
@@ -6281,7 +6310,7 @@ function stControles(){
   });
   [['st-frase',d&&d.frases.length>1],['st-fundo',d&&stFundos(d).length>1]].forEach(([id,ok])=>{const b=g(id);if(b)b.classList.toggle('hidden',!ok);});
   const cv=g('pat-cv');
-  if(cv&&cv.setAttribute&&d){const f=d.frases[d.i];cv.setAttribute('aria-label','Prévia da imagem: '+[d.du&&d.du.alt,f.t,f.a,d.verTema&&d.tema,d.verNums&&d.nums].filter(Boolean).join('. '));}
+  if(cv&&cv.setAttribute&&d){const f=d.frases[d.i];cv.setAttribute('aria-label','Prévia da imagem: '+[d.du&&d.du.alt,f.k,f.t,f.a,d.verTema&&(f.tema||d.tema),d.verNums&&d.nums].filter(Boolean).join('. '));}
 }
 function renderPatente(){
   const el=document.getElementById('pat-topo'),rt=document.getElementById('pat-retro'),pn=document.getElementById('pat-card'),nm=document.getElementById('dash-nome');
@@ -6569,14 +6598,16 @@ function patDesenharStory(g,W,H,d,arte,logo){
   g.textAlign='left';g.textBaseline='alphabetic';
   // tudo o que vem abaixo da frase é medido antes: sem calendário, o bloco termina em y 880, acima do rosto do mascote
   const alt=(s,peso,tam)=>{fonte(peso,tam);return stQuebrar(g,s,L).length*tam*1.2+18;};
-  const tema=d.verTema&&d.tema,nums=d.verNums&&d.nums;
-  const extras=(f.a?alt(f.a,600,50):0)+(tema?alt(tema,500,50):0)+(nums?alt(nums,500,50):0)+80;
+  const tema=d.verTema&&(f.tema||d.tema),nums=d.verNums&&d.nums;
+  const selo=f.k?78:0;   // "Aprendi hoje" acima da frase
+  const extras=selo+(f.a?alt(f.a,600,50):0)+(tema?alt(tema,500,50):0)+(nums?alt(nums,500,50):0)+80;
   let px=d.cal?128:150,ls;
   // 'estudando': a cabeça começa em 41% da altura (787 px); o texto tem de acabar antes
   const teto=d.cal?270:stFundos(d)[d.fundo]==='estudando'?Math.max(150,460-extras):Math.max(230,580-extras);
   for(;;){fonte(700,px);ls=stQuebrar(g,f.t,L);if(px<=56||(ls.length*px*1.04<=teto&&ls.every(s=>g.measureText(s).width<=L)))break;px-=6;}
   ls=ls.flatMap(s=>{const r=[];let l='';for(const c of s){if(l&&g.measureText(l+c).width>L){r.push(l);l='';}l+=c;}return r.concat(l);});   // palavra maior que a linha (frase da pessoa)
-  let y=280+px*.8;
+  if(f.k){fonte(600,50);g.fillStyle='#E0B25C';g.fillText(f.k,X,320);}
+  let y=280+selo+px*.8;
   g.fillStyle='#F7F3EC';ls.forEach(s=>{g.fillText(s,X,y);y+=px*1.04;});
   y+=20-px*.8;
   const linha=(s,peso,tam,cor)=>{fonte(peso,tam);g.fillStyle=cor;stQuebrar(g,s,L).forEach(x=>{y+=tam*1.2;g.fillText(x,X,y);});y+=18;};
@@ -10808,7 +10839,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.476';
+const APP_VERSAO='v1.477';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
