@@ -1821,6 +1821,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .bv-passos li{margin-bottom:8px;}
 .bv-contato a{color:var(--text);font-weight:700;text-decoration:underline;display:inline-block;padding:4px 0;}
 @media (min-width:768px){.mat-box{border-radius:24px;}}
+.cp-op{margin-top:10px;min-height:60px;}
 .pat-ov-ins{width:84px;height:84px;margin:0 auto 10px;background:var(--navy);}
 .pat-ov-ins svg{width:58px;height:58px;}
 .pat-ov-t{font-family:var(--font-display);font-size:28px;color:var(--text);}
@@ -2545,7 +2546,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 #screen-inicio .dash-body .dash-col-l>#foco-bloco{order:5;}
 #screen-inicio .dash-body .dash-col-l>#dash-objetivo{order:6;}
 #screen-inicio .dash-body .dash-col-r>.ver-progresso{order:7;}
-#screen-inicio .dash-body .dash-col-r>#inicio-desafio{margin-top:12px;}
+#screen-inicio .dash-body .dash-col-r>#inicio-compartilhar{margin-top:12px;}
 @media (min-width:1024px){
   #screen-inicio .dash-body{flex-direction:row;column-gap:24px;align-items:flex-start;}
   #screen-inicio .dash-body>.dash-col-l,
@@ -3765,10 +3766,10 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <span class="ver-progresso-txt"><span class="ver-progresso-t">Meu progresso</span><span class="ver-progresso-s">Domínio, cobertura, evolução e projeção</span><span class="vp-seg" aria-hidden="true"></span></span>
           <span class="ver-progresso-arw">→</span>
         </button>
-        <!-- b317: atalho do desafio. Fica DEPOIS do Meu progresso: o desafio nao conta como estudo e nao disputa com a Sessao do dia (b173). -->
-        <button type="button" class="ver-progresso painel-c" id="inicio-desafio" onclick="duMontar()">
-          <span class="ver-progresso-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-          <span class="ver-progresso-txt"><span class="ver-progresso-t">Desafiar um colega</span><span class="ver-progresso-s">Por link ou ao vivo</span></span>
+        <!-- b325: entrada única de compartilhar (o desafio mora dentro). Fica DEPOIS do Meu progresso: não disputa com a Sessão do dia (b173). -->
+        <button type="button" class="ver-progresso painel-c" id="inicio-compartilhar" onclick="abrirCompartilhar()">
+          <span class="ver-progresso-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></span>
+          <span class="ver-progresso-txt"><span class="ver-progresso-t">Compartilhar</span><span class="ver-progresso-s">Seu estudo ou um desafio</span></span>
           <span class="ver-progresso-arw">→</span>
         </button>
        </div>
@@ -4197,7 +4198,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
               <div class="pg-chart-labels" id="chart-labels"></div>
               <div class="pg-streak" id="atividade-streak"></div>
             </div>
-            <button type="button" class="btn-weak btn-contorno btn-bloco hidden" id="pg-compartilhar-mes" onclick="abrirMesAtual()">Compartilhar meu mês</button>
+            <button type="button" class="btn-weak btn-contorno btn-bloco hidden" id="pg-compartilhar-mes" onclick="abrirCompartilhar()">Compartilhar</button>
           </div>
 
           <!-- COMO LER ESTA TELA — rodapé, fechado por padrão (reusa .mp-item/toggleMp). -->
@@ -4361,6 +4362,15 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <p id="bv-materiais" hidden>Seus materiais estão liberados: ebook e flashcards em PDF, em Meus materiais.</p>
       <p id="bv-contato" class="bv-contato" hidden></p>
       <button type="button" class="btn-primary" id="bv-ok" data-foco-inicial onclick="confirmarBoasVindas()">Começar</button>
+    </div>
+  </div>
+
+  <!-- b325: escolha do que compartilhar (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync) -->
+  <div class="modal-overlay hidden" id="cp-overlay" role="dialog" aria-modal="true" aria-labelledby="cp-titulo" onclick="fecharCompartilhar(event)">
+    <div class="modal-box mat-box" onclick="event.stopPropagation()">
+      <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharCompartilhar()">&times;</button>
+      <div class="modal-title" id="cp-titulo" role="heading" aria-level="2">Compartilhar</div>
+      <div id="cp-lista"></div>
     </div>
   </div>
 
@@ -6199,6 +6209,9 @@ const ST_CONHECIDAS=[
   {t:'A viagem de mil léguas começa debaixo dos pés.',a:'Lao Tsé'},
   {t:'Não é porque as coisas são difíceis que não ousamos. É porque não ousamos que elas são difíceis.',a:'Sêneca'}];
 const ST_DIA=['Estudei hoje. Pouco, mas estudei.','No tempo que o serviço deixou.','Nó se aprende repetindo. Matéria também.','Não foi o dia perfeito. Foi o dia possível.','Entre um serviço e outro, eu sigo.','Cansado, sim. Parado, não.','Treino para a ocorrência. Estudo para a carreira.','Sessão feita. Agora descanso.','Ninguém viu o estudo de hoje. Eu vi.','Uma questão por vez.','Hoje foi uma página. Amanhã tem outra.','A vontade foi embora. Eu fiquei.','Deu vontade de parar. Fiz mais uma.','Estudo hoje por quem vou socorrer amanhã.','Fogo se estuda antes de se enfrentar.','Minha equipe conta comigo. Eu me preparo.'];
+// Dia só de card ou resumo: saem as frases que afirmam sessão ou questão feita.
+const ST_DIA_QUESTAO=['Sessão feita. Agora descanso.','Uma questão por vez.','Deu vontade de parar. Fiz mais uma.'];
+function stDia(semQuestao){return semQuestao?ST_DIA.filter(t=>!ST_DIA_QUESTAO.includes(t)):ST_DIA;}
 // b324 "Aprendi hoje": conceitos aprovados pelo João, cada um conferido na norma ou no manual. Só aparece o do tópico que estava na sessão.
 const ST_APRENDI={
   'T1.1':['Mezanino grande demais conta como outro pavimento.','A carga de incêndio inclui até o revestimento de paredes, pisos e tetos.'],
@@ -6264,7 +6277,7 @@ function stAprendi(fila){   // até 3 conceitos dos tópicos da sessão, em orde
 }
 // Fim da sessão: chamada por mostrarFimSessao ANTES de a fila ser zerada.
 function stGuardarSessao(fila,sc){
-  _stSessao={aprendi:stAprendi(fila),tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
+  _stSessao={dia:diaLocal(),aprendi:stAprendi(fila),tema:stMaisFrequente((fila||[]).map(q=>q&&q.topico)),nums:[stPlural(sc.t||0,'questão','questões'),stPlural(sc.cd||0,'card','cards')].filter(Boolean).join(' · ')};
 }
 // Marco (3, 7, 14, 30 dias de estudo) ou volta depois de 7+ dias parado. O histórico guarda 60 dias: marco maior exige campo novo no banco.
 function stMarco(hist,hoje){
@@ -6273,8 +6286,9 @@ function stMarco(hist,hoje){
   if(ds.length>1&&diffDias(ds[ds.length-2],hoje)>7)return ST_VOLTA[0];
   return (hist||[]).length<60&&ST_MARCOS[ds.length]||'';
 }
-function patStorySessao(){
-  const s=_stSessao||{},marco=stMarco(userStats.history,diaLocal()),fr=stFrases(ST_DIA);
+function patStorySessao(s){
+  s=s||{};
+  const marco=stMarco(userStats.history,diaLocal()),fr=stFrases(stDia(s.semQuestao));
   const ap=s.aprendi||[];
   fr.unshift(...ap);
   if(marco)fr.unshift({t:marco});
@@ -6508,6 +6522,64 @@ function patMesParaCompartilhar(hoje){
   return recente&&ra.dias?{mes:ma,ret:ra}:null;
 }
 function patJaEstudou(){return (userStats.correct||0)+(userStats.wrong||0)>0||(userStats.history||[]).some(e=>e&&((e.n||0)+(e.fc||0)+(e.rs||0))>0);}
+// b325 COMPARTILHAR: uma escolha só (Início e Meu progresso). Tudo sai do progresso já salvo; nada novo no banco.
+function cpEstudou(e){return !!e&&((e.n||0)+(e.fc||0)+(e.rs||0))>0;}
+function cpHoje(){   // refeito do salvo, para sobreviver ao app fechado; null = não estudou hoje. Sem questão respondida não há tema.
+  const hoje=diaLocal(),f=userStats.questoesFSRS||{};
+  const qs=typeof allQuestoes==='undefined'?[]:Object.keys(f).filter(k=>f[k]&&f[k].last&&allQuestoes[k]&&diaLocal(new Date(f[k].last))===hoje).map(k=>allQuestoes[k]);
+  const e=(userStats.history||[]).find(x=>x&&x.date===hoje);
+  if(!qs.length&&!cpEstudou(e))return null;
+  return{semQuestao:!qs.length&&!(e&&e.n),aprendi:stAprendi(qs),tema:stMaisFrequente(qs.map(q=>q.topico)),nums:[stPlural(e&&e.n||0,'questão','questões'),stPlural(e&&e.fc||0,'card','cards')].filter(Boolean).join(' · ')};
+}
+function cpSemana(hoje){   // posições (1 = segunda ... 7 = domingo) com estudo na semana corrente
+  const h=hoje||new Date(),seg=h.getDate()-(h.getDay()+6)%7,dias=new Set((userStats.history||[]).filter(cpEstudou).map(e=>e.date));
+  return[1,2,3,4,5,6,7].filter(k=>dias.has(diaLocal(new Date(h.getFullYear(),h.getMonth(),seg+k-1))));
+}
+// A semana usa as cenas do mês, com desenho próprio (7 dias grandes).
+function patStorySemana(on){
+  return stBase([{t:'Minha semana de estudo'},{t:'Semana no meu ritmo'},{t:'Um dia de cada vez'}],0,{nums:stPlural(on.length,'dia de estudo','dias de estudo'),cal:{semana:true,ini:0,n:7,on}});
+}
+// Sem estudo hoje só entram as citações: as frases do app afirmam que a pessoa estudou.
+function patStoryFrase(){const h=cpHoje(),fr=stFrases(h?stDia(h.semQuestao):[]);return stBase(fr,Math.floor(Math.random()*fr.length));}
+function cpOpcoes(){
+  const o=[];
+  if(dataLoaded||progressoLocalOk){   // sem progresso carregado, aluno antigo pareceria "começando"
+    if(cpHoje())o.push(['hoje','Hoje','O que você estudou hoje']);
+    if(cpSemana().length)o.push(['semana','Minha semana','Os dias em que você estudou']);
+    const m=patMesParaCompartilhar(new Date());
+    o.push(['mes',m?'Meu mês':patJaEstudou()?'Minha volta aos estudos':'Estou começando',m?'O calendário do seu mês':'Uma imagem sem números']);
+  }
+  o.push(['frase','Uma frase','Do app ou escrita por você'],['desafio','Desafiar um colega','Por link ou ao vivo']);
+  return o;
+}
+function abrirCompartilhar(){
+  const ov=document.getElementById('cp-overlay'),l=document.getElementById('cp-lista');
+  if(!ov||!l)return;
+  l.innerHTML=cpOpcoes().map(([k,t,s])=>'<button type="button" class="ver-progresso cp-op" data-cp="'+k+'" onclick="cpEscolher(this.dataset.cp)"><span class="ver-progresso-txt"><span class="ver-progresso-t">'+t+'</span><span class="ver-progresso-s">'+s+'</span></span><span class="ver-progresso-arw" aria-hidden="true">→</span></button>').join('');
+  ov.classList.remove('hidden');
+  _histSync();
+}
+function fecharCompartilhar(e){
+  if(e&&e.target!==e.currentTarget)return;
+  const ov=document.getElementById('cp-overlay');
+  if(!ov||ov.classList.contains('hidden'))return;
+  ov.classList.add('hidden');
+  _histSync();
+}
+function cpEscolher(k){
+  const ov=document.getElementById('cp-overlay');
+  if(!ov||ov.classList.contains('hidden'))return;
+  // o destino devolve o foco a quem abriu a escolha, não ao item que acabou de sumir
+  const st=typeof _ovEstado!=='undefined'&&_ovEstado.get(ov);
+  if(st&&st.gatilho){_ovGat=st.gatilho;_ovGatTs=Date.now();}
+  ov.classList.add('hidden');   // sem _histSync aqui: o destino herda a mesma entrada do Voltar
+  if(k==='mes')abrirMesAtual();
+  else if(k==='desafio')duMontar();
+  else if(k==='hoje'){const hoje=cpHoje();if(hoje)abrirPatente('sessao',null,{hoje});}
+  else if(k==='semana'){const on=cpSemana();if(on.length)abrirPatente('semana',null,{on});}
+  else abrirPatente('frase',null);
+  _histSync();   // destino que não abriu (o dia virou): devolve a entrada
+}
 function patStoryInicio(volta){return stBase(stFrases(volta?ST_VOLTA:ST_INICIO),0,volta?{fundo:3}:{});}
 function dispensarRetroMes(){
   patGravar({mesVisto:patMesAnterior(new Date()).chave});
@@ -6524,7 +6596,15 @@ function abrirPatente(modo,est,extra){
   if(modo==='sessao'){   // b315: fim da Sessão do dia
     set('pat-ov-t','Compartilhar meu estudo');
     set('pat-ov-p',semNome);
-    _patStory=patStorySessao();
+    _patStory=patStorySessao(extra&&extra.hoje||(_stSessao&&_stSessao.dia===diaLocal()?_stSessao:cpHoje()));
+  }else if(modo==='semana'){
+    set('pat-ov-t','Minha semana');
+    set('pat-ov-p',semNome);
+    _patStory=patStorySemana(extra.on);
+  }else if(modo==='frase'){
+    set('pat-ov-t','Uma frase');
+    set('pat-ov-p',semNome);
+    _patStory=patStoryFrase();
   }else if(modo==='corrente'){   // sem patente: est é null (não depende de 20 respostas)
     set('pat-ov-t','Seu mês de '+extra.mes.nome);
     set('pat-ov-p',semNome);
@@ -6613,7 +6693,14 @@ function patDesenharStory(g,W,H,d,arte,logo){
   y+=20-px*.8;
   const linha=(s,peso,tam,cor)=>{fonte(peso,tam);g.fillStyle=cor;stQuebrar(g,s,L).forEach(x=>{y+=tam*1.2;g.fillText(x,X,y);});y+=18;};
   if(f.a)linha(f.a,600,50,'#E0B25C');
-  if(d.cal){
+  if(d.cal&&d.cal.semana){   // 7 dias na largura útil, legível na tela do celular
+    const cw=L/7,r=Math.floor(cw*.4),meio=i=>X+cw*i+cw/2;
+    y+=80;fonte(700,64);g.fillStyle='#D5D9E6';g.textAlign='center';
+    ['S','T','Q','Q','S','S','D'].forEach((s,i)=>g.fillText(s,meio(i),y));
+    g.textAlign='left';y+=30+r;
+    for(let i=0;i<7;i++){const on=d.cal.on.includes(i+1);g.fillStyle=on?'#E0B25C':'#4A5682';g.beginPath();g.arc(meio(i),y,on?r:r*.55,0,Math.PI*2);g.fill();}
+    y+=r+10;
+  }else if(d.cal){
     const cw=104,ch=70,bola=(x,yy,r,cor)=>{g.fillStyle=cor;g.beginPath();g.arc(x,yy,r,0,Math.PI*2);g.fill();};
     y+=50;fonte(600,36);g.fillStyle='#A7AEC5';g.textAlign='center';
     ['S','T','Q','Q','S','S','D'].forEach((s,i)=>g.fillText(s,X+26+i*cw,y));
@@ -10840,7 +10927,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.478';
+const APP_VERSAO='v1.479';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11811,7 +11898,7 @@ function estudarFraco(){
 }
 
 function renderChart(){
-  const bm=document.getElementById('pg-compartilhar-mes');if(bm)bm.classList.toggle('hidden',!dataLoaded&&!progressoLocalOk);if(bm)bm.textContent=patMesParaCompartilhar(new Date())?'Compartilhar meu mês':patJaEstudou()?'Compartilhar minha volta aos estudos':'Compartilhar que estou começando';
+  const bm=document.getElementById('pg-compartilhar-mes');if(bm)bm.classList.toggle('hidden',!dataLoaded&&!progressoLocalOk);
   const bars=document.getElementById('chart-bars');
   const labels=document.getElementById('chart-labels');
   const meta=+userStats.metaDiaria||10;
@@ -15410,6 +15497,8 @@ function _histAbertos(){
   if(rl&&!rl.classList.contains('hidden'))a.push('reel');   // b322
   if(typeof _matAberto==='function'&&_matAberto())a.push('mat');   // b317
   if(typeof _bvAberta==='function'&&_bvAberta())a.push('bv');
+  const cp=document.getElementById('cp-overlay');
+  if(cp&&!cp.classList.contains('hidden'))a.push('cp');   // b325
   return a;
 }
 function _histSync(){
@@ -15427,6 +15516,8 @@ window.addEventListener('popstate',()=>{
   if(typeof _pb!=='undefined'&&_pb){fecharPergunta();_histSync();return;}   // pergunta de bolso por cima: fecha ela (sem gravar) e devolve a entrada do overlay de baixo
   if(typeof _matAberto==='function'&&_matAberto()){fecharMateriais();return;}   // b317
   if(typeof _bvAberta==='function'&&_bvAberta()){fecharBoasVindas();return;}
+  const cp=document.getElementById('cp-overlay');
+  if(cp&&!cp.classList.contains('hidden')){fecharCompartilhar();return;}   // b325
   const po=document.getElementById('pat-overlay');
   if(po&&!po.classList.contains('hidden')){fecharPatente();return;}   // b298
   const du=document.getElementById('duelo-overlay');
@@ -17276,7 +17367,7 @@ const TOUR_PASSOS=[
   {tela:'quiz',sel:'#hub-modos .area-row',titulo:'Outros modos de treino',
    texto:'Três atalhos para quando o tempo é curto ou você quer variar. Estudo Rápido são 10 questões soltas; Treino Focado são 15 concentradas nos seus piores tópicos; e o Intercalado mistura áreas diferentes na mesma sessão, desconfortável de propósito, porque trocar de assunto obriga você a reconhecer o tipo de questão antes de responder, que é o que a prova cobra. Aqui dentro também fica o campo do código impresso no ebook.'},
   {tela:'quiz',sel:'#area-list .area-row',titulo:'Escolher área e tópico',
-   texto:'Toque uma área para abrir os tópicos dela. Dentro dá para praticar a área inteira ou só um tópico específico, para quando você quer reforçar um assunto. Logo acima, em Desafiar um colega (também no Início), você responde 5 ou 10 questões e manda o link para ele responder às mesmas, ou abre uma sala para jogarem ao vivo.'},
+   texto:'Toque uma área para abrir os tópicos dela. Dentro dá para praticar a área inteira ou só um tópico específico, para quando você quer reforçar um assunto. Logo acima, em Desafiar um colega (também no Início, em Compartilhar), você responde 5 ou 10 questões e manda o link para ele responder às mesmas, ou abre uma sala para jogarem ao vivo.'},
   // ── Flashcards e Resumos: 1 passo cada, com a tela ja aberta atras ──
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
@@ -18325,13 +18416,13 @@ const DOCS={
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
-    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. A patente fica dentro do app. Para compartilhar seu estudo, use o botão no fim da Sessão do dia ou “Compartilhar meu mês”, em Meu progresso (do dia 1 ao 7, também no cartão do mês anterior no Início): você escolhe ou escreve a frase, escolhe o fundo e diz se quer mostrar o tema e os números. A imagem não leva nome, nota nem patente; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
+    <p>É uma patente simbólica, de Soldado a 2º Sargento, calculada no seu aparelho a partir do seu domínio dos tópicos, pesado pela cota de cada área no edital. Sobe quando você domina mais e acompanha o domínio se ele cair: quando está perto de cair, o app avisa e indica o tópico a revisar. Não tem pontos, prêmio nem ranking, não é nota e não prevê a prova. A patente fica dentro do app. Para compartilhar seu estudo, use o botão no fim da Sessão do dia ou “Compartilhar”, no Início e em Meu progresso, para o dia de hoje, a semana, o mês ou uma frase (do dia 1 ao 7, também no cartão do mês anterior no Início): você escolhe ou escreve a frase, escolhe o fundo e diz se quer mostrar o tema e os números. A imagem não leva nome, nota nem patente; ela é feita no seu aparelho e só sai dele se você compartilhar.</p>
     <h3>Existe um teste de questões sem criar conta?</h3>
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões. Outra forma é responder a um desafio de um colega: o link funciona sem conta.</p>
     <h3>Como funciona o desafio entre colegas?</h3>
-    <p>No Início ou no Quiz, toque em “Desafiar um colega”, escolha a área e 5 ou 10 questões, responda e mande o link. São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, com ou sem conta, e vê o placar, sem cronômetro; você só fica sabendo se ele mandar o resultado de volta. O desafio não altera o seu Domínio, a revisão nem a sequência. Não tem prêmio nem ranking, não é nota e não prevê a prova.</p>
+    <p>No Início, toque em “Compartilhar” e em “Desafiar um colega” (no Quiz, direto em “Desafiar um colega”), escolha a área e 5 ou 10 questões, responda e mande o link. São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, com ou sem conta, e vê o placar, sem cronômetro; você só fica sabendo se ele mandar o resultado de volta. O desafio não altera o seu Domínio, a revisão nem a sequência. Não tem prêmio nem ranking, não é nota e não prevê a prova.</p>
     <h3>Como funciona o desafio ao vivo?</h3>
-    <p>Vale entre duas contas aprovadas, com internet. No Início ou no Quiz, toque em “Desafiar um colega” e em “Abrir sala ao vivo”; passe o código ou o link. O colega digita o código na mesma tela. Quando os dois tocarem em QAP, sai a contagem 3, 2, 1 e a mesma pergunta aparece para os dois, com até 60 segundos. Empate vai para a pergunta final, até 10; se continuar, é empate técnico. A sala vale 30 minutos desde a abertura, contando a espera. Se alguém cair, o outro escolhe continuar sozinho ou encerrar, e ninguém vence. É brincadeira entre colegas: o gabarito fica no aparelho.</p>
+    <p>Vale entre duas contas aprovadas, com internet. Em “Desafiar um colega” (no Quiz, ou em “Compartilhar”, no Início), toque em “Abrir sala ao vivo”; passe o código ou o link. O colega digita o código na mesma tela. Quando os dois tocarem em QAP, sai a contagem 3, 2, 1 e a mesma pergunta aparece para os dois, com até 60 segundos. Empate vai para a pergunta final, até 10; se continuar, é empate técnico. A sala vale 30 minutos desde a abertura, contando a espera. Se alguém cair, o outro escolhe continuar sozinho ou encerrar, e ninguém vence. É brincadeira entre colegas: o gabarito fica no aparelho.</p>
     <h3>Como funciona o teste grátis?</h3>
     <p>São <b>7 dias</b> contados a partir do cadastro, sem cartão. Confirme o e-mail logo, porque a contagem já corre desde o cadastro. Terminado o teste, você escolhe se assina. Se não assinar, o acesso simplesmente para. Não há cobrança automática.</p>
     <h3>O que acontece quando o teste ou o plano acaba?</h3>
@@ -19142,7 +19233,7 @@ function _dvEsperando(s,outro,fora){
     const status=!outro?'Esperando o colega entrar.':fora!==null?'O colega saiu da sala.':dele?'O colega está em QAP.':'O colega entrou.';
     _duTela(_duTopo('Sala aberta',s.n+' questões '+duAreaTxt({ids:s.ids.slice(0,s.n)}))
       +'<p class="dv-lbl">Código da sala</p><p class="dv-cod">'+sanitize(v.cod)+'</p>'
-      +'<p class="du-nota">Vale até '+sanitize(hora)+'. O colega toca em Desafiar um colega, no Início ou no Quiz, e digita o código.</p>'
+      +'<p class="du-nota">Vale até '+sanitize(hora)+'. O colega toca em Desafiar um colega (no Quiz, ou em Compartilhar, no Início) e digita o código.</p>'
       +'<p class="dv-status" role="status">'+status+'</p><p class="dv-status" id="dv-rede" role="status"></p>'
       +'<div class="dz-acoes">'+(outro?'<button type="button" class="btn-primary" id="dv-qap"'+(meu?' disabled':'')+'>'+(meu?'QAP enviado':'QAP')+'</button>':'')
       +(dono&&!outro?_duBtn('dv-link','Mandar o link',true):'')+_duBtn('du-fim','Sair')+'</div>');
@@ -20166,7 +20257,7 @@ document.addEventListener('keydown',e=>{
   if(!overlay)return;
   const cfg=OVERLAYS_ATIVOS.find(o=>o.id===overlay.id);
   if(cfg){cfg.fechar(overlay);return;}
-  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente,'duelo-overlay':fecharDuelo,'mat-overlay':e=>fecharMateriais(e),'bv-overlay':e=>fecharBoasVindas(e)};
+  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente,'cp-overlay':fecharCompartilhar,'duelo-overlay':fecharDuelo,'mat-overlay':e=>fecharMateriais(e),'bv-overlay':e=>fecharBoasVindas(e)};
   if(FECHAR_MODAL[overlay.id])FECHAR_MODAL[overlay.id]({target:overlay,currentTarget:overlay});
 });
 
