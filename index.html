@@ -3012,6 +3012,15 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   .apres-palco .cena.numero:has(.chip+.chip+.chip) .num{font-size:3.6em}
   .apres-palco .cena.numero:has(.chip+.chip+.chip) .fio{display:none}
 }
+/* palco estreito E baixo (celular pequeno deitado em tela cheia): a grade de 3 colunas acima estoura na lateral */
+@container (max-width:300px) and (max-height:420px){
+  .apres-palco .cena.grade{padding:.4em;gap:.3em}
+  .apres-palco .cena.grade h2{font-size:1.2em}
+  .apres-palco .cena.grade .fichas{grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;gap:.15em}
+  .apres-palco .cena.grade .fichas li{gap:.2em;padding:.1em .2em;overflow-wrap:anywhere}
+  .apres-palco .cena.grade .fichas b{font-size:1.15em;min-width:.6em}
+  .apres-palco .cena.grade .chip{padding:.15em .6em}
+}
 .apres-palco .pergunta .txt{display:flex;flex-direction:column;align-items:center;gap:.6em}
 @container (max-width:300px){
   .apres-palco .cena{font-size:14px;gap:.4em;padding:.6em}
@@ -3021,11 +3030,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   .apres-palco .lista li{padding:.3em .5em}
   .apres-palco .fichas{gap:.2em}
 }
+/* palco estreito no celular; o quadro do Reel (html.reel, ~336px) fica de fora. :where nao muda a especificidade. */
 @container (max-width:340px){
-  .apres-palco .cena.grade{gap:.3em;padding:.4em}
-  .apres-palco .cena.grade h2{font-size:1.35em}
-  .apres-palco .cena.grade .fichas{gap:.2em}
-  .apres-palco .cena.grade .fichas li{font-size:var(--fs-mini,12px);gap:.3em;padding:.2em .35em}
+  :where(html:not(.reel)) .apres-palco .cena.grade{gap:.3em;padding:.4em}
+  :where(html:not(.reel)) .apres-palco .cena.grade h2{font-size:1.35em}
+  :where(html:not(.reel)) .apres-palco .cena.grade .fichas{gap:.2em}
+  :where(html:not(.reel)) .apres-palco .cena.grade .fichas li{font-size:var(--fs-mini,12px);gap:.3em;padding:.2em .35em}
 }
 /*APRESENTACAO-MOTOR:FIM:CSS*/
 </style>
@@ -11215,7 +11225,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.486';
+const APP_VERSAO='v1.487';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
