@@ -10808,7 +10808,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.474';
+const APP_VERSAO='v1.475';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -18125,6 +18125,7 @@ async function excluirMinhaConta(){
   for(const no of ['progresso','cards','push','origem','testeGratis','aulasUso']){
     try{await db.ref(no+'/'+uid).remove();}catch(e){sobrou.push(no);console.warn('exclusao '+no+':',e.message);}
   }
+  try{await db.ref('ultimoReporte/'+uid).remove();}catch(e){}   // b324: a regra nega no 1º minuto após um reporte; sobra só data e código, sem pedido
   try{await db.ref('usuarios/'+uid).remove();}
   catch(e){sobrou.push('cadastro');console.warn('exclusao usuarios:',e.message);}
   // b267 (COM-15): qualquer sobra vira pedido registrado ANTES de apagar o login (depois, o
@@ -18132,7 +18133,7 @@ async function excluirMinhaConta(){
   let pedidoRegistrado=false;
   const registrar=async lista=>{
     try{
-      await db.ref('reportes').push({texto:_textoPedidoExclusao(uid,email,lista),tipo:'exclusao',
+      await gravarReporte({texto:_textoPedidoExclusao(uid,email,lista),tipo:'exclusao',
         diag:_diagReporte('exclusao parcial: '+lista.join(',')),criadoEm:Date.now()});
       pedidoRegistrado=true;
     }catch(e2){console.warn('reporte de exclusao:',e2.message);}
@@ -18360,7 +18361,7 @@ const DOCS={
       <li><b>Cadastro:</b> nome, e-mail e data do cadastro e, para assinantes, plano e datas de pagamento e vencimento. A senha é guardada e verificada pelo Firebase Authentication (Google); nós não temos acesso a ela. Enviamos um e-mail de confirmação do endereço.</li>
       <li><b>Uso da plataforma:</b> questões respondidas, acertos e erros, flashcards e resumos vistos, datas de revisão, sequência de dias e configurações de estudo.</li>
       <li><b>Notificações (opcional):</b> se você ativar os lembretes, é guardado um identificador do aparelho para envio. Desativar remove esse identificador.</li>
-      <li><b>Reportes e avisos de pagamento:</b> ao reportar um erro, tocar em "Já paguei" ou pedir exclusão, gravamos seu nome, e-mail, identificador da conta, o texto enviado e um registro técnico: versão do app, tela, tipo de navegador e aparelho (até 120 caracteres) e os últimos erros do aparelho.</li>
+      <li><b>Reportes e avisos de pagamento:</b> ao reportar um erro, tocar em "Já paguei" ou pedir exclusão, gravamos seu nome, e-mail, identificador da conta, o texto enviado e um registro técnico: versão do app, tela, tipo de navegador e aparelho (até 120 caracteres) e os últimos erros do aparelho. Guardamos também a data do seu último envio, para impedir envio em massa.</li>
       <li><b>Segurança:</b> o acesso é protegido por login com senha e as regras do banco de dados impedem que um usuário comum veja ou altere dados de outra pessoa. O administrador da plataforma consegue ler os cadastros, o progresso de estudo e os reportes, e usa isso só para suporte, conferência de pagamento e acompanhamento do uso do serviço.</li>
       <li><b>Origem do cadastro (opcional, sem identificar você além da conta):</b> se você chegou por um link com marcação (por exemplo, o link do nosso Instagram ou o desafio de um colega), guardamos só o nome dessa marcação (como "ig_bio") e a data, junto à sua conta, para sabermos qual divulgação traz cadastros. Não registramos visitas de quem não criou conta.</li>
       <li><b>Teste de Prontidão grátis:</b> o teste da página inicial roda só no seu aparelho e não grava nada em nossos servidores. Se você criar a conta neste aparelho, guardamos o seu resultado por área (acertos e total, de uma amostra de 12 questões), junto à conta. Ele não entra no seu Domínio nem na sua revisão espaçada.</li>
@@ -18382,7 +18383,7 @@ const DOCS={
       <li><b>Desafio entre colegas:</b> o link recebido (por até 3 dias, ou até você responder ou fechar) e as suas respostas dos últimos 20 desafios ficam no armazenamento do navegador, para continuar de onde parou. No ao vivo, ficam também o código das salas em que você esteve (para apagá-las depois) e o código de um convite ainda não aberto. Limpar os dados do site no navegador apaga tudo.</li>
       <li><b>Cache do aplicativo:</b> os arquivos da plataforma ficam guardados no aparelho para que ela abra offline, como todo app instalável.</li>
     </ul>
-    <p>Como esses itens são <b>estritamente necessários</b> para o serviço que você contratou, e nenhum deles serve para rastrear ou anunciar, não existe banner de consentimento a aceitar. Sair da conta encerra a sessão; para apagar o conteúdo e os áudios do aparelho, limpe os dados do site nas configurações do navegador ou exclua a conta (isso limpa o aparelho em uso). Nada disso afeta o progresso guardado na nuvem.</p>
+    <p>Como esses itens são <b>estritamente necessários</b> para o serviço que você contratou, e nenhum deles serve para rastrear ou anunciar, não existe banner de consentimento a aceitar. Sair da conta encerra a sessão e apaga do aparelho em uso o conteúdo e os áudios baixados. Nada disso afeta o progresso guardado na nuvem.</p>
 
     <h3>3. Para que servem</h3>
     <ul>
@@ -18394,10 +18395,12 @@ const DOCS={
     <p>Seus dados <b>não são vendidos</b> nem usados para publicidade, e não alimentam perfis comerciais.</p>
 
     <h3>4. Com quem são compartilhados</h3>
-    <p>Apenas com os serviços necessários para a plataforma funcionar, que atuam como operadores: <b>Google Firebase</b> (autenticação, banco de dados, envio do e-mail de confirmação e notificações) e <b>GitHub Pages</b> (hospedagem das páginas). As fontes do site ficam hospedadas na própria plataforma e não são carregadas de servidores de terceiros. Esses serviços podem processar dados em servidores fora do Brasil; a transferência internacional se apoia nas cláusulas contratuais e nas garantias oferecidas por esses fornecedores. Nenhum outro terceiro recebe seus dados, salvo obrigação legal ou ordem judicial.</p>
+    <p>Apenas com os serviços necessários para a plataforma funcionar, que atuam como operadores: <b>Google Firebase</b> (autenticação, banco de dados, envio do e-mail de confirmação e notificações), <b>GitHub</b> (hospedagem das páginas e rotinas automáticas de aviso) e <b>Google Drive</b> (cópias de segurança). As fontes do site ficam hospedadas na própria plataforma e não são carregadas de servidores de terceiros. Esses serviços podem processar dados em servidores fora do Brasil; a transferência internacional se apoia nas cláusulas contratuais e nas garantias oferecidas por esses fornecedores. Nenhum outro terceiro recebe seus dados, salvo obrigação legal ou ordem judicial.</p>
 
     <h3>5. Por quanto tempo ficam guardados</h3>
     <p>Enquanto sua conta existir. Ao excluir a conta, apagamos seu cadastro, progresso, flashcards, notificações, origem do cadastro, resultado do teste grátis e uso das Aulas. Mantemos apenas os reportes e pedidos que você enviou, que não trazem seu progresso, pelo tempo necessário para atender obrigações legais e resolver o suporte. Registros que a lei obriga a manter, se houver, são preservados apenas pelo prazo legal e sem uso para outra finalidade.</p>
+    <p><b>Cópias de segurança:</b> fazemos cópias do banco (cadastro, progresso, flashcards e notificações) para recuperar dados em caso de falha. Elas são apagadas depois de 30 dias, então os dados de uma conta excluída podem permanecer nelas por até esse prazo.</p>
+    <p><b>Teste grátis:</b> para evitar repetição do teste grátis, guardamos um código cifrado, derivado do e-mail, com o identificador da conta e a data do primeiro cadastro, mesmo depois da exclusão da conta. O e-mail em si não fica nesse registro.</p>
 
     <h3>6. Seus direitos</h3>
     <p>A LGPD garante a você confirmar a existência do tratamento, acessar seus dados, corrigi-los, pedir anonimização ou eliminação, obter portabilidade, saber com quem foram compartilhados e revogar consentimento. Na prática, dentro do app:</p>
@@ -19479,8 +19482,17 @@ function showInfo(tipo){
 // ═══════════════════════════════
 let questaoAtualId=null;
 let repCtx={tipo:null,id:null,cat:null};
-let repRL={n:0,reset:Date.now()};
-function checkReporteRL(){const now=Date.now();if(now-repRL.reset>30000){repRL.n=0;repRL.reset=now;}if(repRL.n>=1)return false;repRL.n++;return true;}
+let repUltimo=0;
+// b324 (A3): reporte e carimbo `ultimoReporte/$uid` no MESMO update; a regra do RTDB limita a 1 por minuto por conta. `x` conta os
+// pedidos de exclusão (até 3), que não esperam a janela. O carimbo guarda o id do reporte: um carimbo não serve para dois.
+async function gravarReporte(rep){
+  const uid=currentUser.uid,id=db.ref('reportes').push().key;
+  const ant=(await withTimeout(db.ref('ultimoReporte/'+uid).get(),8000)).val()||{};
+  const x=Math.min((ant.x||0)+(rep.tipo==='exclusao'?1:0),3);   // no teto, o pedido ainda passa depois de 1 minuto
+  const carimbo={id,ts:firebase.database.ServerValue.TIMESTAMP};if(x)carimbo.x=x;
+  await db.ref().update({['reportes/'+id]:rep,['ultimoReporte/'+uid]:carimbo});
+}
+function checkReporteRL(){const now=Date.now();if(now-repUltimo<60000)return false;repUltimo=now;return true;}   // mesma janela da regra
 const REP_CATS=[['gabarito','Gabarito errado'],['fonte','Fonte/citação errada'],['digitacao','Erro de digitação'],['desatualizado','Desatualizado'],['outro','Outro']];
 const REP_CAT_LBL=Object.fromEntries(REP_CATS);
 // Reportes que não vêm do formulário de erro (não têm `categoria`) e precisam de um
@@ -19682,7 +19694,7 @@ async function avisarPagamento(plano){
     diag:_diagReporte(),
     criadoEm:Date.now(),status:'aberto'};
   try{
-    await db.ref('reportes').push(rep);
+    await gravarReporte(rep);
     fecharPagamento();
     marcarPagamentoInformadoNaRenovacao();
     showToast('Avisado! Assim que eu confirmar, seu acesso é renovado.');
@@ -19743,7 +19755,7 @@ async function enviarReporte(){
     nome:quem,
     diag:_diagReporte(),
     criadoEm:Date.now(),status:'aberto'};
-  try{await db.ref('reportes').push(rep);fecharReporte();showToast('Reporte enviado, obrigado!');}
+  try{await gravarReporte(rep);fecharReporte();showToast('Reporte enviado, obrigado!');}
   catch(e){console.error('reporte erro:',e);showToast('Não foi possível enviar agora. Tente de novo em instantes.');if(btn)btn.disabled=false;}
 }
 async function loadReportes(){
