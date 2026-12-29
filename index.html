@@ -11057,7 +11057,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.484';
+const APP_VERSAO='v1.485';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13590,20 +13590,40 @@ function buscarConteudo(q){
   resumos.sort((a,b)=>b.rk-a.rk);cards.sort((a,b)=>b.rk-a.rk);glossario.sort((a,b)=>b.rk-a.rk);normas.sort((a,b)=>b.rk-a.rk);
   return{resumos:resumos.map(x=>x.o),cards:cards.map(x=>x.o),glossario:glossario.map(x=>x.o),normas:normas.map(x=>x.o)};
 }
-// Destaca os termos no texto JÁ sanitizado (o conteúdo é texto puro, sem HTML).
-function destacarBusca(texto,q){
-  let html=sanitize(String(texto||''));
-  const sig=new Set(tokensBusca(q));
-  const palavras=String(q||'').trim().split(/\s+/).filter(w=>sig.has(normBusca(w))).map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
-  if(palavras.length){try{html=html.replace(new RegExp('('+palavras.join('|')+')','gi'),'<mark>$1</mark>');}catch(_){}}
-  return html;
+// normBusca letra a letra, guardando de onde veio cada posição do texto cru. NFKD muda o comprimento (º, …,
+// texto decomposto), então posição achada no normalizado NÃO vale no cru sem passar por ini/fim.
+function mapaBusca(cru){
+  let norm='',pos=0;const ini=[],fim=[];
+  for(const ch of cru){
+    const n=ch<'\x80'?ch.toLowerCase():normBusca(ch),prox=pos+ch.length; // ASCII não muda no NFKD: via curta
+    if(!n&&fim.length)fim[fim.length-1]=prox; // acento solto fica junto da letra anterior
+    for(let k=0;k<n.length;k++){ini.push(pos);fim.push(prox);}
+    norm+=n;pos=prox;
+  }
+  return{norm,ini,fim};
 }
-// Trecho do resumo ao redor do 1º casamento (normBusca preserva comprimento p/ acentos pt-BR).
+// Destaca os termos: acha as posições no texto CRU normalizado (sem acento) e só depois sanitiza fatia por
+// fatia. Marcar o HTML já sanitizado quebrava entidade ("39" dentro de &#039;) e errava acento.
+function destacarBusca(texto,q){
+  const cru=String(texto||'');
+  const{norm,ini,fim}=mapaBusca(cru);
+  const faixas=[];
+  tokensBusca(q).forEach(t=>{for(let p=norm.indexOf(t);p>=0;p=norm.indexOf(t,p+1))faixas.push([ini[p],fim[p+t.length-1]]);});
+  faixas.sort((a,b)=>a[0]-b[0]);
+  let html='',feito=0;
+  for(let i=0;i<faixas.length;i++){
+    const a=faixas[i][0];let b=faixas[i][1];
+    while(i+1<faixas.length&&faixas[i+1][0]<b)b=Math.max(b,faixas[++i][1]); // sobrepostas viram uma marca
+    html+=sanitize(cru.slice(feito,a))+'<mark>'+sanitize(cru.slice(a,b))+'</mark>';
+    feito=b;
+  }
+  return html+sanitize(cru.slice(feito));
+}
+// Trecho do resumo ao redor do 1º casamento.
 function snippetResumo(r,q){
-  const texto=String(r.texto||''),nTexto=normBusca(texto);
-  let pos=-1;tokensBusca(q).forEach(t=>{const i=nTexto.indexOf(t);if(i>=0&&(pos<0||i<pos))pos=i;});
-  if(pos<0)pos=0;
-  const start=Math.max(0,pos-40);
+  const texto=String(r.texto||''),{norm,ini}=mapaBusca(texto);
+  let pos=-1;tokensBusca(q).forEach(t=>{const i=norm.indexOf(t);if(i>=0&&(pos<0||i<pos))pos=i;});
+  const start=pos<0?0:Math.max(0,ini[pos]-40);
   let snip=texto.slice(start,start+160).trim();
   if(start>0)snip='…'+snip;if(start+160<texto.length)snip+='…';
   return snip;
