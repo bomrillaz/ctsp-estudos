@@ -1019,11 +1019,21 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
    Mobile-first. Toda largura em % ou flex com min-width:0, seguindo a lição do S51:
    filho flex com flex:1 não encolhe abaixo do texto e estoura a viewport. */
 .foco-bloco{margin-bottom:16px;}
-.foco-todos{display:block;width:100%;min-height:44px;margin:0 0 8px;background:none;border:none;font:inherit;font-size:13px;font-weight:700;color:var(--ember-text);cursor:pointer;}
-.foco-linha{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;margin-bottom:6px;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;font:inherit;text-align:left;cursor:pointer;}
+.foco-todos{display:block;position:relative;isolation:isolate;min-height:44px;margin:-4px auto 2px;padding:0 20px;background:none;border:none;font:inherit;font-size:13px;font-weight:700;color:var(--cfio);cursor:pointer;}
+.foco-todos::before{content:'';position:absolute;inset:6px 0;border-radius:999px;background:var(--cbg);box-shadow:inset 0 0 0 1px var(--cring);z-index:-1;}
+/* b325: revisao e erros = cartao azul (painel-c) fechado em 44px que abre para baixo no lugar; a seta e a mesma da Meta do dia. */
+.foco-linha.painel-c{position:relative;overflow:hidden;border-radius:14px;margin-bottom:8px;scroll-margin-bottom:96px;}
+.foco-linha-cab{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 14px 6px 18px;background:none;border:none;font:inherit;text-align:left;cursor:pointer;color:var(--text);}
+.foco-linha-cab:focus-visible{outline-offset:-3px;}
 .foco-linha-t{font-size:13px;font-weight:700;color:var(--text);}
 .foco-linha-s{flex:1;min-width:0;text-align:right;font-size:var(--fs-mini);color:var(--text2);}
-.foco-linha-arw{color:var(--text3);}
+.foco-linha-corpo{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s;}
+.foco-linha-corpo>div{overflow:hidden;min-height:0;}
+.foco-linha-corpo p{margin:0;padding:2px 14px 0 18px;font-size:13px;line-height:1.4;color:var(--text2);}
+.foco-linha-corpo .btn-bloco{display:block;width:calc(100% - 32px);min-height:44px;margin:10px 14px 12px 18px;}
+.foco-linha.aberta .foco-linha-corpo{grid-template-rows:1fr;visibility:visible;}
+.foco-linha.aberta .metas-chev{transform:rotate(180deg);}
+@media (prefers-reduced-motion:reduce){.foco-linha-corpo,.foco-linha .metas-chev{transition:none;}}
 .pg-semana{margin:16px 0;}
 .pg-semana:empty{display:none;}
 /* Notificação de UMA linha — o oposto do card gordo que ela substitui. */
@@ -2224,7 +2234,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .obj-card.painel-c .obj-card-area{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:1.15;color:var(--white);margin:2px 0 0;}
 .obj-card.painel-c .obj-card-motivo{color:var(--w-85);font-size:13px;}
 .obj-card.painel-c .obj-card-dom{color:var(--brass-txt);}
-.obj-card.painel-c .btn-bloco{background:var(--w-14);color:var(--brass-txt);border:1px solid var(--brass);font-weight:700;}
+.obj-card.painel-c .btn-bloco,.foco-linha .btn-bloco{background:var(--w-14);color:var(--brass-txt);border:1px solid var(--brass);font-weight:700;}
 
 /* Botão voltar quiz */
 .btn-ghost-dark{background:var(--w-12);border:1px solid var(--w-18);color:white;box-shadow:none;}
@@ -2550,7 +2560,26 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 #screen-inicio .dash-body .dash-col-l>.adapt-btn.rec{order:3;}
 #screen-inicio .dash-body .dash-col-l>#foco-bloco{order:5;}
 #screen-inicio .dash-body .dash-col-r>.ver-progresso{order:7;}
-#screen-inicio .dash-body .dash-col-r>#inicio-compartilhar{margin-top:12px;}
+#screen-inicio .dash-body .dash-col-r>#inicio-compartilhar{margin-top:8px;}
+/* b325: o Inicio nao tem cartao branco; o peso desce na ordem Sessao > Seu foco > revisao/erros > Meu progresso > Compartilhar. Ritmo: 8px dentro do grupo, 16px entre grupos. */
+#screen-inicio .adapt-btn.rec{min-height:100px;}
+#screen-inicio .adapt-btn.rec .adapt-btn-title{font-size:21px;}
+#screen-inicio .foco-nota.painel-c{padding:10px 14px 10px 18px;}
+#screen-inicio .foco-nota.painel-c .foco-nota-t{font-size:15px;}
+#screen-inicio .foco-linha.painel-c:last-child{margin-bottom:0;}
+#screen-inicio .dash-body .ver-progresso{margin-top:0;padding-right:14px;}
+#screen-inicio #inicio-compartilhar.painel-c{background:var(--cbg);box-shadow:var(--shadow-md);border-radius:14px;padding-top:10px;padding-bottom:10px;}
+#screen-inicio #inicio-compartilhar .ver-progresso-t{font-size:16px;}
+/* botao latao unico dos cartoes azuis do Inicio */
+#screen-inicio .foco-nota.painel-c .foco-nota-cta,#screen-inicio .pat-retro-ver,#screen-inicio .aviso-cob-btn,#screen-inicio .alerta-dados .btn-weak{background:var(--w-14);color:var(--brass-txt);border:1px solid var(--brass);border-radius:10px;font-weight:700;}
+#screen-inicio .foco-nota.painel-c .foco-nota-cta{padding:8px 12px;}
+/* avisos condicionais (retrospectiva, cobranca, dados): mesmo painel azul, com a barra lateral dizendo o tipo */
+#screen-inicio .painel-c.pat-retro,#screen-inicio .painel-c.aviso-cob,#screen-inicio .painel-c.alerta-dados{position:relative;overflow:hidden;background:var(--cbg);color:var(--text);padding-left:18px;}
+#screen-inicio .painel-c.pat-retro{margin:0 0 12px;}
+#screen-inicio .painel-c.aviso-cob{margin:12px 14px;}
+#screen-inicio .painel-c.alerta-dados{margin:12px 14px 0;border-radius:14px;padding-top:10px;padding-bottom:10px;padding-right:14px;}
+#screen-inicio .painel-c.aviso-cob::before,#screen-inicio .painel-c.alerta-dados::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brass);}
+#screen-inicio .painel-c.aviso-cob.urgente::before,#screen-inicio .painel-c.alerta-dados::before{background:var(--red);}
 @media (min-width:1024px){
   #screen-inicio .dash-body{flex-direction:row;column-gap:24px;align-items:flex-start;}
   #screen-inicio .dash-body>.dash-col-l,
@@ -3718,8 +3747,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <!-- números acumulados movidos para "Meu progresso → Números gerais" (menos redundância no topo) -->
       </div>
       <!-- Alerta dados não carregados -->
-      <div id="dash-reload-alert" style="display:none;background:var(--red-light);border:1px solid var(--border);border-radius:12px;margin:12px 14px 0;padding:10px 14px;align-items:center;gap:10px;justify-content:space-between;">
-        <span style="color:var(--red-dark);font-size:12px;font-weight:600;">Dados não carregaram</span>
+      <div id="dash-reload-alert" class="alerta-dados painel-c" style="display:none;align-items:center;gap:10px;justify-content:space-between;">
+        <span style="font-size:12px;font-weight:600;">Dados não carregaram</span>
         <button class="btn-weak btn-contorno" onclick="location.reload()">Recarregar</button>
       </div>
       <div class="dash-body carregando">
@@ -3748,7 +3777,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <div class="adapt-btn-arrow">→</div>
         </div>
         <!-- b298: patente de Prontidão (derivada do domínio, sem percentual) + retrospectiva do mês. Nasce .hidden: sem 20 respostas não aparece. -->
-        <div class="pat-retro hidden" id="pat-retro">
+        <div class="pat-retro painel-c hidden" id="pat-retro" style="--acd:var(--brass)">
+          <span class="fn-bar"></span>
           <div class="pat-retro-tx"><b id="pat-retro-t"></b><span id="pat-retro-s"></span></div>
           <button type="button" class="pat-retro-ver" onclick="abrirRetroMes()">Ver</button>
           <button type="button" class="apl-x pat-retro-x" aria-label="Dispensar a retrospectiva do mês" onclick="dispensarRetroMes()">&times;</button>
@@ -10929,7 +10959,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.480';
+const APP_VERSAO='v1.481';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11372,7 +11402,7 @@ function renderAvisoCobranca(){
   // (planoEscolhido() já cai no anual quando não há escolha registrada). De todo jeito
   // a própria folha tem o seletor, então ninguém fica preso.
   const planoBtn=(st.plano==='anual'||st.plano==='mensal')?st.plano:planoEscolhido();
-  el.innerHTML=`<div class="aviso-cob ${cls}"><span class="aviso-cob-ic">${ic}</span><span>${txt}<span class="aviso-cob-sub">${sub}</span></span><button class="aviso-cob-btn" onclick="abrirPagamento('${planoBtn}')">Pagar</button></div>`;
+  el.innerHTML=`<div class="aviso-cob painel-c ${cls}"><span class="aviso-cob-ic">${ic}</span><span>${txt}<span class="aviso-cob-sub">${sub}</span></span><button class="aviso-cob-btn" onclick="abrirPagamento('${planoBtn}')">Pagar</button></div>`;
 }
 
 function renderDashboard(){
@@ -11561,7 +11591,7 @@ function renderFilaFoco(lista){
   const fila=document.getElementById('foco-fila');
   if(!bloco||!fila)return;
   const notas=[];   // mini-painéis de tópico (ou da área mais fraca)
-  const linhas=[];  // linhas finas: revisão e erros
+  const linhas=[];  // cartões que abrem no lugar: revisão e erros
 
   // (1) Tópicos fracos pelo BKT — cada um abre a Tela de Foco.
   (lista||focoTopicosLista()).forEach(({p,etapas,faltam})=>{
@@ -11589,7 +11619,8 @@ function renderFilaFoco(lista){
   if(due.length){
     // b325: só o lote de agora; o total da fila não aparece no Início.
     const lote=Math.min(due.length,REVISAO_LOTE);
-    linhas.push({fk:'due',titulo:'Revisar hoje',sub:lote+(lote===1?' questão agora':' questões agora'),acao:'iniciarRevisaoDue()'});
+    linhas.push({fk:'due',titulo:'Revisar hoje',sub:lote+(lote===1?' questão agora':' questões agora'),
+      frase:'Questões que você já respondeu e que estão na hora de rever.',btn:'Começar revisão',ir:'iniciarRevisaoDue()'});
   }
 
   // (3) Caderno de erros — transversal. Só entram erros de DIAS ANTERIORES: o erro
@@ -11602,7 +11633,9 @@ function renderFilaFoco(lista){
     return !h||!h.last||h.last<t0Hoje; // erro de hoje fica de fora até amadurecer
   }).length;
   if(erros){
-    linhas.push({fk:'erro',titulo:'Caderno de erros',sub:'Refazer as mais erradas',acao:"abrirIntro('erro')"});
+    // b325: vai direto para a sessão (a explicação já está no cartão); o guard de sessão viva que o abrirIntro fazia fica aqui.
+    linhas.push({fk:'erro',titulo:'Caderno de erros',sub:'Refazer o que errou',
+      frase:'Questões que você errou e ainda não acertou de novo, com os assuntos misturados.',btn:'Refazer erros',ir:'trocarSessaoAtiva(iniciarModoErro)'});
   }
 
   if(!notas.length&&!linhas.length){bloco.classList.add('hidden');fila.innerHTML='';return;}
@@ -11626,8 +11659,22 @@ function renderFilaFoco(lista){
   fila.innerHTML=notas.slice(0,1).map(painel).join('')
     +(resto.length?`<div id="foco-extras"${aberto?'':' hidden'}>${resto.map(painel).join('')}</div>
     <button type="button" class="foco-todos" id="foco-todos-btn" data-fk="todos" aria-expanded="${aberto}" aria-controls="foco-extras" onclick="alternarFocoTodos()">${aberto?'Ver menos':'Ver todos'}</button>`:'')
-    +linhas.map(o=>`<button type="button" class="foco-linha" data-fk="${o.fk}" onclick="${o.acao}"><span class="foco-linha-t">${o.titulo}</span><span class="foco-linha-s">${o.sub}</span><span class="foco-linha-arw" aria-hidden="true">→</span></button>`).join('');
+    +linhas.map(o=>{const ab=renderFilaFoco.linha===o.fk;return `<div class="foco-linha painel-c${ab?' aberta':''}" id="foco-ln-${o.fk}" style="--acd:var(--brass)">
+      <span class="fn-bar"></span>
+      <button type="button" class="foco-linha-cab" data-fk="${o.fk}" aria-expanded="${ab}" aria-controls="foco-corpo-${o.fk}" onclick="alternarFocoLinha('${o.fk}')"><span class="foco-linha-t">${o.titulo}</span><span class="foco-linha-s">${o.sub}</span><span class="metas-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+      <div class="foco-linha-corpo" id="foco-corpo-${o.fk}"><div><p>${o.frase}</p><button type="button" class="btn-weak btn-bloco" data-fk="${o.fk}-ir" onclick="${o.ir}">${o.btn}</button></div></div>
+    </div>`;}).join('');
   if(fk){const alvo=fila.querySelector('[data-fk="'+fk+'"]');if(alvo)alvo.focus({preventScroll:true});}
+}
+function alternarFocoLinha(fk){   // um aberto por vez
+  const atual=renderFilaFoco.linha=renderFilaFoco.linha===fk?null:fk;
+  ['due','erro'].forEach(k=>{
+    const c=document.getElementById('foco-ln-'+k);if(!c)return;
+    c.classList.toggle('aberta',k===atual);
+    c.querySelector('.foco-linha-cab').setAttribute('aria-expanded',String(k===atual));
+    // depois de crescer, rola o minimo p/ o botao nao ficar atras da barra inferior (scroll-margin-bottom)
+    if(k===atual&&c.scrollIntoView)setTimeout(()=>c.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),270);
+  });
 }
 function alternarFocoTodos(){
   const extras=document.getElementById('foco-extras'),b=document.getElementById('foco-todos-btn');
