@@ -4699,12 +4699,12 @@ async function _emailBateAdmin(email){
 // ── Sanitize XSS ──
 // b317: MEUS MATERIAIS e BOAS-VINDAS nascem DESLIGADOS. Ligar só depois de: regra v25 publicada, PDFs enviados
 // (publicar_materiais.js), Termos/Política atualizados e Aviso publicado (planos/TERMOS_rascunho_materiais.md).
-const MATERIAIS_ON=false;
+const MATERIAIS_ON=true;
 const BOASVINDAS_ON=false;
 const ASSINATURA_ATIVA_ON=true;   // b323: tela "Assinatura ativa" no 1º pagamento
 // Preço e link: fonte única. Sem link, o botão de compra (ou de amostra) não aparece. linkMensal já leva o cupom.
 const MAT={precoAvulso:'R$ 39,90',precoMensal:'R$ 24,90',linkAvulso:'',linkMensal:'',amostra:''};
-const MAT_ARQUIVOS={ebook:{nome:'Ebook',arquivo:'Bomrillaz - Ebook.pdf'},flashcards:{nome:'Flashcards em PDF',arquivo:'Bomrillaz - Flashcards.pdf'}};
+const MAT_ARQUIVOS={ebook:{nome:'Ebook para ler na tela',arquivo:'Bomrillaz - Ebook.pdf'},ebook_imprimir:{nome:'Ebook para imprimir',arquivo:'Bomrillaz - Ebook para imprimir.pdf'},flashcards:{nome:'Flashcards em PDF',arquivo:'Bomrillaz - Flashcards.pdf'}};
 // Quem chegou por QR do ebook ou por desafio não vê as boas-vindas (marcado no boot: o hash pode se perder no cadastro).
 if(BOASVINDAS_ON){try{if(/^#[tp]=/.test(location.hash)||/[?&](d|s)=/.test(location.search)||localStorage.getItem('pr_duelo_link'))localStorage.setItem('boasVindasVista','1');}catch(_){}}
 function sanitize(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
@@ -10808,7 +10808,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.475';
+const APP_VERSAO='v1.476';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -17735,10 +17735,11 @@ function _matHTML(){
   }
   const mensal=e.tipo==='mensal';
   const link=mensal?MAT.linkMensal:MAT.linkAvulso;
-  return '<p>O ebook e os flashcards em PDF formam um pacote para estudar fora da tela.</p>'
+  // Sem link de compra não se mostra preço: seria oferta sem porta.
+  return '<p>O ebook e os flashcards em PDF formam um pacote para estudar fora da tela.'+(_matLinkOk(link)?'':' Ele está incluído no plano anual.')+'</p>'
     +(_matLinkOk(MAT.amostra)?'<a class="btn-weak btn-neutral" href="'+sanitize(MAT.amostra)+'" target="_blank" rel="noopener">Ver a amostra</a>':'')
-    +'<div class="mat-item"><b>'+(mensal?MAT.precoMensal:MAT.precoAvulso)+'</b><span>'+(mensal?'Preço para quem assina o mensal':'Pacote avulso')+' · Incluído no plano anual</span>'
-    +(_matLinkOk(link)?'<a class="btn-primary" href="'+sanitize(link)+'" target="_blank" rel="noopener">Comprar</a>':'')+'</div>'
+    +(_matLinkOk(link)?'<div class="mat-item"><b>'+(mensal?MAT.precoMensal:MAT.precoAvulso)+'</b><span>'+(mensal?'Preço para quem assina o mensal':'Pacote avulso')+' · Incluído no plano anual</span>'
+    +'<a class="btn-primary" href="'+sanitize(link)+'" target="_blank" rel="noopener">Comprar</a></div>':'')
     +(_matLinkOk(link)?'<p class="mat-nota">Compras online têm 7 dias de arrependimento, conforme o Código de Defesa do Consumidor.</p>':'');
 }
 // Redesenhar troca os botões: se o foco estava aqui, devolve a um botão vivo (senão cai fora do modal).
@@ -17834,14 +17835,14 @@ function _matAvisarLiberado(){
   setTimeout(()=>{
     if(!currentUser||_assMostrada===currentUser.uid||overlayAberto()||sessaoEstudoAberta())return;   // fica para a próxima vez (b323: não repete o que a tela de assinatura já disse)
     try{if(localStorage.getItem(chave))return;localStorage.setItem(chave,'1');}catch(_){return;}
-    confirmarAcao({titulo:'Seus materiais estão liberados',texto:'O ebook e os flashcards em PDF estão incluídos no seu plano anual. Você encontra os dois em Meus materiais.',
+    confirmarAcao({titulo:'Seus materiais estão liberados',texto:'O ebook e os flashcards em PDF estão incluídos no seu plano anual. Você encontra tudo em Meus materiais.',
       acoes:[{rotulo:'Ver meus materiais',primaria:true,fn:abrirMateriais},{rotulo:'Depois',fn:()=>{}}]});
   },400);
 }
 // Textos da vitrine e das Dúvidas: saem da mesma chave que a tela.
 function _matFaqHTML(){
-  return '<h3>O ebook e os flashcards em PDF estão incluídos?</h3><p>No plano anual, sim, enquanto ele estiver em dia. Quem já assinava o mensal quando os materiais foram lançados também recebe sem pagar a mais. '
-    +(_matLinkOk(MAT.linkMensal)?'Para os demais assinantes do mensal, o pacote custa '+MAT.precoMensal+'. ':'')
+  return '<h3>O ebook e os flashcards em PDF estão incluídos?</h3><p>No plano anual, sim, enquanto ele estiver em dia. '
+    +(_matLinkOk(MAT.linkMensal)?'Para quem assina o mensal, o pacote custa '+MAT.precoMensal+'. ':'')
     +(_matLinkOk(MAT.linkAvulso)?'Sem assinatura, custa '+MAT.precoAvulso+'. ':'')+'O download fica em Meus materiais.</p>';
 }
 function _matMontar(){
@@ -18317,6 +18318,7 @@ const DOCS={
       <li><b>Mensal:</b> R$ 59,90, pago por Pix, com 1 mês de acesso por pagamento, sem fidelidade.</li>
       <li><b>Anual:</b> R$ 478,80, à vista no Pix ou em até 12x de R$ 39,90 sem juros no cartão, dando <b>13 meses</b> de acesso.</li>
       <li><b>Teste grátis de 7 dias</b> a partir do cadastro, sem cartão e sem cobrança automática ao final.</li>
+      <li><b>Ebook e flashcards em PDF:</b> incluídos no plano anual, com download em "Meus materiais" enquanto o plano estiver em dia. O plano mensal e o teste grátis não dão acesso ao download.</li>
       <li>O plano vale pelo período contratado <b>a partir da assinatura</b>, independentemente da data de publicação do edital, do adiamento ou do cancelamento do concurso.</li>
       <li>Não há renovação automática: o mensal só continua se você fizer o próximo Pix.</li>
       <li>Os pagamentos são processados fora da plataforma. O pagamento é recebido na conta de ${EMPRESA.recebedor}, e o nome dela é o que aparece no Pix. Nenhum dado de cartão é coletado, transmitido ou armazenado por nós.</li>
@@ -18330,6 +18332,7 @@ const DOCS={
       <li>As questões, os resumos, os flashcards, os comentários e a organização do banco são <b>obra autoral</b>, redigidos originalmente para esta plataforma e protegidos pela Lei 9.610/98.</li>
       <li>Textos de leis, manuais e demais normas são de acesso público e aparecem citados como referência de estudo, com indicação da fonte.</li>
       <li>É proibido copiar, imprimir em escala, redistribuir, revender ou usar o conteúdo para montar outro curso ou material.</li>
+      <li>O ebook e os flashcards em PDF são para uso pessoal de quem os recebeu: você pode baixar e imprimir para estudar, mas não repassar, publicar nem revender.</li>
       <li>O acesso concedido é uma licença de uso pessoal, não uma transferência de direitos.</li>
       <li>A narração das aulas em áudio é feita com <b>vozes sintéticas (IA)</b>, inspiradas nos autores da plataforma, e não é gravação de pessoa real. O infográfico e o mapa mental são revisados contra as normas.</li>
     </ul>
