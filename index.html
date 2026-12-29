@@ -3317,8 +3317,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   <section class="lp-sec lp-sec-escura">
     <div class="lp-sec-in">
       <div class="lp-label lp-label-claro">Como foi feito</div>
-      <h2 class="lp-h2 lp-h2-claro">Nasceu do caderno de quem está fazendo a mesma prova.</h2>
-      <p class="lp-p lp-p-claro">A Prontidão começou como o material de estudo de um bombeiro se preparando para o próprio CTSP. Questões, resumos e flashcards são todos autorais, escritos a partir das mesmas normas que a prova cobra. O que era caderno virou plataforma quando ficou claro que o problema não era falta de conteúdo. Era falta de método.</p>
+      <h2 class="lp-h2 lp-h2-claro">Nasceu de um caderno de estudo.</h2>
+      <p class="lp-p lp-p-claro">A Prontidão começou como um caderno de estudo para o CTSP. Questões, resumos e flashcards são todos autorais, escritos a partir das mesmas normas que a prova cobra. O que era caderno virou plataforma quando ficou claro que o problema não era falta de conteúdo. Era falta de método.</p>
       <!-- contagem-varia, ver nota em :25. PM1/M4 (A5): data-conta guarda o valor
            real (SEO/no-JS já mostra o número certo); o JS só anima 0→valor quando a
            faixa entra na tela. "4 provas" fica de fora (não é contagem do banco). -->
@@ -10660,7 +10660,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.465';
+const APP_VERSAO='v1.466';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -17758,7 +17758,7 @@ function _docRodape(){
 const DOCS={
   // contagem-varia, ver nota em :25
   sobre:{titulo:'Como este material foi feito',html:()=>`
-    <p>O <b>${EMPRESA.produto}</b> nasceu do estudo de um bombeiro para o CTSP. Não é material oficial da Corporação, não é endossado pelo CBMRS nem pela banca. Independente, sem vínculo com órgão público.</p>
+    <p>O <b>${EMPRESA.produto}</b> nasceu de um caderno de estudo para o CTSP. Idealização e desenvolvimento: João Victor Santos Ferreira. Não é material oficial da Corporação, não é endossado pelo CBMRS nem pela banca. Independente, sem vínculo com órgão público.</p>
     <h3>De onde vem o conteúdo</h3>
     <ul>
       <li><b>620 questões autorais</b>, redigidas do zero para esta plataforma e conferidas contra a norma vigente: legislação, manuais e o programa do Edital 004/ABM-DENS/2025 e seu aditamento.</li>
