@@ -5812,6 +5812,7 @@ function montarSessaoDoDia(tam=userStats.metaDiaria||DOSE_PADRAO.questoes){
 // ── Tela-intro: apresenta a sessão ANTES de cair na 1ª questão (o que é, quantas,
 // só questões, o que acontece ao errar e ao terminar). Uma vez, um toque para começar.
 let _introAcao=null;
+let _introTrocar=false;      // b325: true = há sessão pausada, descartada só no "Começar"
 let _introUltimo=null;      // {titulo,sub,itens,btn} do último abrirIntro() — pro "?" reabrir sob demanda
 let _introReabertura=false; // true = modal reaberto só pra CONSULTA (não reinicia a sessão ao fechar)
 // Fonte única do HTML da lista de itens — usada tanto no 1º acesso quanto na reabertura,
@@ -5824,6 +5825,7 @@ function _introRenderizar(titulo,sub,itens,btnTxt){
   g('intro-start').textContent=btnTxt;
   g('intro-fechar').style.display='';   // b308: o estado vazio do Modo Erro esconde "Fechar"; qualquer outra intro volta com ele
   g('modal-intro').classList.remove('hidden');
+  _histSync();
 }
 // Fonte única de quem controla o texto do botão secundário ("Agora não"/"Fechar") —
 // achado do code-review: antes 3 lugares reescreviam o textContent na mão, um jeito
@@ -5856,22 +5858,24 @@ function _introReabrir(){
 // Regra (b325): nenhum toque leva direto à 1ª questão ou card. Estes tipos não trocam a fila do Quiz, então não
 // pedem para descartar a sessão pausada nem mexem no "?" do cabeçalho dela.
 const INTRO_FORA_DO_QUIZ=['simulado','cards','maiscards','cardstopico'];
+const cardsAgoraDoTopico=t=>Math.min(dose('cards')+doseExtra.cards,cardsPendentes(t).todos.length);   // o mesmo corte de _estudoCards com filtro de tópico
 const _qtd=(n,um,varios)=>n+' '+(n===1?um:varios);
 function apresentarSimulado(modo){if(!userStats.diagFeito){mostrarOnboard();return;}abrirIntro('simulado',modo);}   // b123: o gate continua vindo antes
 // Sem nada na fila, a própria ação mostra a tela certa (meta concluída, caderno vazio, aviso): intro de "0 itens" não existe.
 function apresentarCards(){cardsFiltroTopico=null;cardsFiltroSt=null;const n=doseCardsDoDia().length;if(n)abrirIntro('cards',n);else iniciarMetaCards();}
-function apresentarCardsDoTopico(t){
-  const n=Math.min(dose('cards'),cardsPendentes(t).todos.length);
-  const ir=()=>{aplCheio(false);revisarCardsDoTopico(t);};
-  if(n)abrirIntro('cardstopico',t,n);else ir();
+function apresentarCardsDoTopico(t,trocar){
+  const n=cardsAgoraDoTopico(t);
+  if(n){abrirIntro('cardstopico',t,n,trocar);return;}
+  // nada pendente: a tela "tudo revisado" abre direto, sem passo de zero cards; a sessão pausada do Quiz fica (cards não usam a fila dela)
+  aplCheio(false);revisarCardsDoTopico(t);
 }
 function apresentarErrosDoSimulado(){if(simRevisao.length)abrirIntro('errosSim');else refazerErrosDoSimulado();}
 function apresentarGuardadas(){if(viaturaGuardadas().some(id=>allQuestoes[id]))abrirIntro('guardadas');else viaturaResponder();}
-function abrirIntro(tipo,arg,arg2){
-  // b183/P6: guard único no topo. Se há sessão viva, pede confirmação e só reentra
-  // aqui (já sem sessão) depois do "Descartar e continuar".
+function abrirIntro(tipo,arg,arg2,trocar){
+  // b183/P6: guard único no topo. Se há sessão viva, pede confirmação e só reentra aqui com `trocar`;
+  // a sessão continua intacta até o "Começar" (b325).
   const fora=INTRO_FORA_DO_QUIZ.includes(tipo);
-  if(!fora&&sessaoQuizViva()){trocarSessaoAtiva(()=>abrirIntro(tipo,arg,arg2));return;}
+  if(!fora&&!trocar&&sessaoQuizViva()){trocarSessaoAtiva(()=>abrirIntro(tipo,arg,arg2,true),true);return;}
   const g=id=>document.getElementById(id);
   let titulo,sub,itens,btn,acao;
   if(tipo==='diagnostico'){
@@ -5999,7 +6003,8 @@ function abrirIntro(tipo,arg,arg2){
       acao=maisCards;
     } else {
       titulo=nomeTopico(arg);
-      sub=_qtd(arg2,'flashcard deste tópico.','flashcards deste tópico.');
+      const pend=cardsPendentes(arg).todos.length;
+      sub=pend>arg2?arg2+' de '+pend+' flashcards pendentes deste tópico.':_qtd(arg2,'flashcard deste tópico.','flashcards deste tópico.');
       itens=[[_qtd(arg2,'flashcard','flashcards'),'os que estão na hora de rever primeiro, depois os novos'],como,['Sem tempo','pode sair quando quiser']];
       acao=()=>{aplCheio(false);revisarCardsDoTopico(arg);};
     }
@@ -6029,9 +6034,11 @@ function abrirIntro(tipo,arg,arg2){
     btn='Começar o treino'; acao=irTreinoDoDia;
   }
   _introAcao=acao;
+  _introTrocar=!!trocar;
   if(!fora){
-    _introUltimo={titulo,sub,itens,btn};
-    const rb=document.getElementById('intro-reabrir-btn');if(rb)rb.style.display='';
+    // com sessão pausada, o "?" do cabeçalho dela só passa a falar disto depois do "Começar"
+    const marcar=()=>{_introUltimo={titulo,sub,itens,btn};const rb=document.getElementById('intro-reabrir-btn');if(rb)rb.style.display='';};
+    if(_introTrocar)_introAcao=()=>{marcar();acao();};else marcar();
   }
   _introRenderizar(titulo,sub,itens,btn);
 }
@@ -6039,14 +6046,20 @@ function fecharIntro(e){
   if(e&&e.target!==e.currentTarget)return; // clique dentro do box não fecha
   document.getElementById('modal-intro').classList.add('hidden');
   _introSetReabertura(false); // os 3 caminhos de fechar (X/backdrop, Esc, "Agora não") passam por aqui
+  _introTrocar=false;
+  _histSync();
 }
 function introComecar(){
   document.getElementById('modal-intro').classList.add('hidden');
   if(_introReabertura){ // só consulta ("o que é isto?") — fechar aqui NÃO reinicia a sessão
     _introSetReabertura(false);
+    _histSync();
     return;
   }
-  const a=_introAcao;_introAcao=null;if(typeof a==='function')a();
+  const a=_introAcao;_introAcao=null;
+  if(_introTrocar){_introTrocar=false;encerrarSessaoQuiz();}
+  if(typeof a==='function')a();
+  _histSync();   // depois da ação: se ela abrir outra camada, o histórico é reaproveitado
 }
 
 // Atalhos de 1 clique para os hubs de material (mesma peça de UI do botão de
@@ -11042,7 +11055,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.482';
+const APP_VERSAO='v1.483';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -12480,14 +12493,15 @@ function renderAreaList(){
 // os 2 ramos internos — por isso os wraps manuais que existiam aqui saíram. Os pontos fora do
 // funil (iniciarEstudoTopico, deep link do ebook, refazerErrosDoSimulado, questões da Tela de
 // Foco) se protegem cada um com o mesmo trocarSessaoAtiva().
-function trocarSessaoAtiva(fn){
+// adiar (b325): quem chama só apresenta o próximo passo; a sessão pausada é descartada no "Começar" (introComecar).
+function trocarSessaoAtiva(fn,adiar){
   if(!sessaoQuizViva()){fn();return;}
   confirmarAcao({
     titulo:'Sessão em andamento',
-    texto:'Você pode retomar de onde parou, ou descartar para começar isto agora.',
+    texto:adiar?'Você pode retomar de onde parou, ou seguir para isto. A sessão pausada só é descartada quando você tocar em Começar.':'Você pode retomar de onde parou, ou descartar para começar isto agora.',
     acoes:[
       {rotulo:'Retomar sessão',primaria:true,fn:()=>{navTo('quiz');retomarSessaoQuiz();}},
-      {rotulo:'Descartar e continuar',fn:()=>{encerrarSessaoQuiz();fn();}},
+      {rotulo:adiar?'Seguir':'Descartar e continuar',fn:()=>{if(!adiar)encerrarSessaoQuiz();fn();}},
       {rotulo:'Cancelar',fn:()=>{}}
     ]
   });
@@ -13394,7 +13408,8 @@ function renderCardLista(){
     tops.forEach(t=>{
       const doTopico=doArea.filter(fc=>topicoDe(fc)===t);
       const nPendT=doTopico.filter(pendente).length;
-      let itens=`<div class="lista-topico lista-topico-acao" role="button" tabindex="0" onclick="revisarCardsDoTopico('${t}')">Estudar o tópico inteiro<span class="lt-acao">${doTopico.length} card${doTopico.length!==1?'s':''} →</span></div>`;
+      const nAg=cardsAgoraDoTopico(t);
+      let itens=`<div class="lista-topico lista-topico-acao" role="button" tabindex="0" onclick="apresentarCardsDoTopico('${t}')">Estudar este tópico<span class="lt-acao">${nAg?_qtd(nAg,'card agora','cards agora'):'em dia'} →</span></div>`;
       doTopico.forEach(fc=>{
         const uc=userCards[fc.id];const rot=(uc&&uc.reps>0)?'Revisão':'Novo';
         itens+=itemFolhaHTML({titulo:sanitize(fc.f),sub:rot,subTom:pendente(fc)?'pend':null,onclick:`estudarCardUnico('${fc.id}')`,minw0:true,fn:'cards'});
@@ -13849,7 +13864,7 @@ function _semSessaoViva(fn){if(sessaoQuizViva()){trocarSessaoAtiva(fn);return fa
 function abrirAulaDoTopico(t){if(!_semSessaoViva(()=>abrirAulaDoTopico(t)))return;navTo('aulas');abrirAula(t);}
 function praticarTopicoDaAula(t){aplCheio(false);abrirIntro('topico',t);}   // abrirIntro já guarda sessão viva
 function resumoDoTopicoDaAula(t){if(!_semSessaoViva(()=>resumoDoTopicoDaAula(t)))return;aplCheio(false);revisarTopico(t);}
-function cardsDoTopicoDaAula(t){if(!_semSessaoViva(()=>cardsDoTopicoDaAula(t)))return;apresentarCardsDoTopico(t);}
+function cardsDoTopicoDaAula(t){if(sessaoQuizViva()){trocarSessaoAtiva(()=>apresentarCardsDoTopico(t,true),true);return;}apresentarCardsDoTopico(t);}
 // b299 v1.429: icones de funcao (SVG de linha, stroke:currentColor) e botao de acao neutro .btn-fn (V5). Fonte unica: toda ponte/atalho por funcao nasce aqui.
 const FN_ICONES={praticar:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',cards:'<rect x="3" y="7" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v9"/>',resumo:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>',aula:'<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',mapa:'<circle cx="12" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/><path d="M12 7.2v4.3M12 11.5l-6 5.3M12 11.5l6 5.3"/>',info:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>'};
 function fnIcone(fn){return '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="stroke:currentColor" aria-hidden="true">'+(FN_ICONES[fn]||'')+'</svg>';}
@@ -15641,18 +15656,21 @@ function _histAbertos(){
   if(typeof _bvAberta==='function'&&_bvAberta())a.push('bv');
   const cp=document.getElementById('cp-overlay');
   if(cp&&!cp.classList.contains('hidden'))a.push('cp');   // b325
+  const it=document.getElementById('modal-intro');
+  if(it&&!it.classList.contains('hidden'))a.push('intro');   // b325
   return a;
 }
 function _histSync(){
   if(typeof history==='undefined'||!history.pushState)return;
+  if(_hIgn>0)return;   // b325: go() em voo; empurrar agora embaralha o histórico (fechar uma janela e abrir outra em seguida). Acerta no popstate.
   const n=_histAbertos().length;
   try{
     while(_hNiv<n){history.pushState({ov:++_hNiv},'',location.href);}
-    if(_hNiv>n){const d=_hNiv-n;_hNiv=n;_hIgn++;history.go(-d);setTimeout(()=>{_hIgn=0;},800);}   // trava: se o popstate do go() não vier, o próximo Voltar real não é engolido
+    if(_hNiv>n){const d=_hNiv-n;_hNiv=n;_hIgn++;history.go(-d);setTimeout(()=>{if(_hIgn>0){_hIgn=0;_histSync();}},800);}   // trava: se o popstate do go() não vier, o próximo Voltar real não é engolido
   }catch(e){}
 }
 window.addEventListener('popstate',()=>{
-  if(_hIgn>0){_hIgn--;return;}
+  if(_hIgn>0){_hIgn--;_histSync();return;}
   if(_hNiv<=0)return;
   _hNiv--;   // o navegador já consumiu a entrada: fecha o overlay de cima sem devolver outra
   if(typeof _pb!=='undefined'&&_pb){fecharPergunta();_histSync();return;}   // pergunta de bolso por cima: fecha ela (sem gravar) e devolve a entrada do overlay de baixo
@@ -15660,6 +15678,8 @@ window.addEventListener('popstate',()=>{
   if(typeof _bvAberta==='function'&&_bvAberta()){fecharBoasVindas();return;}
   const cp=document.getElementById('cp-overlay');
   if(cp&&!cp.classList.contains('hidden')){fecharCompartilhar();return;}   // b325
+  const it=document.getElementById('modal-intro');
+  if(it&&!it.classList.contains('hidden')){fecharIntro();return;}   // b325
   const po=document.getElementById('pat-overlay');
   if(po&&!po.classList.contains('hidden')){fecharPatente();return;}   // b298
   const du=document.getElementById('duelo-overlay');
@@ -16261,7 +16281,7 @@ function renderPadroes(){
     <div class="padrao-detail">
       <div class="padrao-dica"><strong>Dica:</strong> ${sanitize(p.dica)}</div>
       <div class="padrao-estrategia"><strong>Estratégia:</strong> ${sanitize(p.estrategia)}</div>
-      ${p.exemplo?`<button class="padrao-exemplo-btn" onclick="event.stopPropagation();mostrarExemplo('${p.exemplo}')">Ver exemplo real →</button>`
+      ${p.exemplo?`<button class="padrao-exemplo-btn" onclick="event.stopPropagation();mostrarExemplo('${p.exemplo}')">Ver exemplo real →</button><div class="hub-hint">É um exemplo: não conta no seu progresso.</div>`
                  :`<div class="padrao-sem-exemplo">Sem exemplo no banco: este formato não aparece nas provas analisadas.</div>`}
     </div>
   </div>`).join('');
@@ -20355,7 +20375,7 @@ function _ovSincronizar(el){
   if(el.id==='modal-tutorial')return;
   if(ab){
     const ae=document.activeElement;
-    const recente=_ovGat&&Date.now()-_ovGatTs<1500&&_ovGat.isConnected&&!el.contains(_ovGat);
+    const recente=_ovGat&&Date.now()-_ovGatTs<1500&&_focoDevolvivel(_ovGat)&&!el.contains(_ovGat);
     st.gatilho=recente?_ovGat:(ae&&ae!==document.body&&!el.contains(ae)?ae:null);
     _ovGat=null;
     if(!el.contains(document.activeElement))_ovFocoInicial(el);
