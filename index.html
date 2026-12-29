@@ -3318,6 +3318,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <li><b>Você já é bombeiro.</b> Seu problema não é aprender do zero. É lembrar na hora exata da prova o que você já viu na rua e no manual.</li>
         <li><b>Escala, família, cansaço.</b> Vinte minutos bem direcionados rendem mais do que três horas gastas relendo o que você já sabe.</li>
         <li><b>É concurso interno.</b> Todo mundo teve acesso ao mesmo manual. A diferença não está em quem leu. Está em quem retém.</li>
+        <li><b>Não vai fazer a prova agora?</b> Combate a incêndio, salvamento, prevenção e as normas da carreira fazem parte do seu serviço o ano inteiro. Estude no seu ritmo, para exercer melhor a sua função.</li>
       </ul>
       </div>
     </div>
@@ -3561,6 +3562,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <div class="lp-label lp-label-claro">Como foi feito</div>
       <h2 class="lp-h2 lp-h2-claro">Nasceu de um caderno de estudo.</h2>
       <p class="lp-p lp-p-claro">A Prontidão começou como um caderno de estudo para o CTSP. Questões, resumos e flashcards são todos autorais, escritos a partir das mesmas normas que a prova cobra. O que era caderno virou plataforma quando ficou claro que o problema não era falta de conteúdo. Era falta de método.</p>
+      <p class="lp-p lp-p-claro">Já são centenas de horas de trabalho, muitas delas de madrugada, e a plataforma continua evoluindo. Cada minuto vale quando um colega de farda diz que ela ajudou, não só a se preparar para o CTSP, mas a ser um bombeiro melhor.</p>
       <!-- contagem-varia, ver nota em :25. PM1/M4 (A5): data-conta guarda o valor
            real (SEO/no-JS já mostra o número certo); o JS só anima 0→valor quando a
            faixa entra na tela. "4 provas" fica de fora (não é contagem do banco). -->
@@ -3624,6 +3626,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
     <div class="lp-sec-in">
       <div class="lp-label">Dúvidas rápidas</div>
       <div class="lp-faq">
+        <div class="lp-card"><h3>Serve para quem não vai fazer o CTSP?</h3><p>Serve. O conteúdo segue o programa do CTSP, mas trata do que o bombeiro usa na profissão. Você pode estudar só os assuntos que interessam ao seu serviço. A plataforma não substitui instrução prática nem curso oficial.</p></div>
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
@@ -11225,7 +11228,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.487';
+const APP_VERSAO='v1.488';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -19000,6 +19003,8 @@ const DOCS={
     <p>Na questão, antes de responder, você pode marcar o quanto tem de certeza. É opcional e dá para ocultar em Configurações. Depois da resposta, o app mostra como sua certeza se compara ao resultado, e o erro em que você marcou “Sei” passa na frente na fila de revisão. Isso mostra onde você erra com certeza; não prevê a prova nem muda o cálculo do seu domínio.</p>
     <h3>O que é o Modo viatura?</h3>
     <p>É um botão no player das Aulas. Ligado, os botões ficam maiores, a aula segue sem parar no fim de cada parte e as perguntas de bolso não interrompem: ficam guardadas, e você responde depois, quando quiser, no botão “Responder perguntas guardadas”. Serve para quem só quer ouvir a aula; o app não sabe o que você está fazendo no momento.</p>
+    <h3>Serve para quem não vai fazer o CTSP?</h3>
+    <p>Serve. O conteúdo segue o programa do CTSP, mas trata do que o bombeiro usa na profissão. Você pode estudar só os assuntos que interessam ao seu serviço. A plataforma não substitui instrução prática nem curso oficial.</p>
     <h3>Preciso instalar alguma coisa?</h3>
     <p>Não. Abre no navegador do celular ou do computador. No celular dá para adicionar à tela de início e ela passa a abrir como aplicativo, inclusive <b>sem internet</b>: o conteúdo fica salvo no aparelho. Seu progresso sincroniza assim que a conexão volta.</p>
     <h3>O que é a patente?</h3>
