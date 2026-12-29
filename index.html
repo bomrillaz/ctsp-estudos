@@ -620,6 +620,23 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .du-nota{font-size:12px;color:var(--text3);margin-top:10px;}
 .du-link{width:100%;min-height:44px;margin-top:12px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;}
 .du-rever{margin-top:16px;}
+/* b322: Reel na aula. Cartão na "Depois da aula" (secundário: Praticar segue o primário) e janela própria com o vídeo 9:16. */
+.reel-lista{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.reel-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface);}
+.reel-item img{width:54px;height:96px;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--cbg);}
+.reel-info{flex:1;min-width:0;}
+.reel-t{font-weight:800;color:var(--text);font-size:14px;line-height:1.35;margin-bottom:6px;}
+.reel-item .btn-weak{min-height:44px;width:100%;}
+.apl-fim .reel-btn{width:100%;max-width:360px;min-height:44px;}
+.apl--viatura .apl-fim .reel-btn{display:none;}   /* vídeo não se oferece a quem dirige; CSS cobre ligar e desligar com o cartão já montado */
+.modal-box.reel-box{padding:0;max-width:440px;display:flex;flex-direction:column;overflow:hidden;max-height:96vh;max-height:96dvh;}
+.reel-box .doc-head{padding:12px 16px 8px;}
+.reel-corpo{display:flex;flex-direction:column;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));min-height:0;overflow-y:auto;}
+.reel-video{display:block;width:100%;height:auto;max-height:calc(100vh - 200px);max-height:calc(100dvh - 200px);aspect-ratio:9/16;object-fit:contain;background:var(--cbg);border-radius:12px;}
+.reel-aviso{color:var(--text);font-size:14px;line-height:1.5;margin:0;}
+.reel-aviso:empty{display:none;}
+.reel-corpo button{min-height:44px;flex-shrink:0;}
+@media (max-height:500px){.reel-box .doc-head{padding-top:8px;padding-bottom:4px;}.reel-video{max-height:calc(100dvh - 150px);}}
 /* b317: desafio ao vivo */
 .dv-entrar{display:flex;gap:10px;align-items:stretch;}
 .dv-entrar .du-link{margin-top:0;flex:1;min-width:0;text-transform:uppercase;letter-spacing:.12em;}
@@ -635,6 +652,19 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 @media (min-width:768px){.modal-box.du-box{border-radius:24px;}.dz-topo .tela-h-title{font-size:36px;}.dz-topo .tela-h-sub{font-size:14px;}.dz-placar b{font-size:88px;}
   /* card largo: a arte fica inteira à direita e o texto à esquerda */
   .area-row.dz-card{text-align:left;min-height:140px;}.dz-card .arte-c{width:min(440px,60%);}.dz-card .arte-c::after{background:linear-gradient(90deg,var(--cbg),var(--cbg-0) 30%);}.dz-card .area-row-info{justify-self:start;width:auto;padding:14px 20px;}}
+/* b322: celular deitado. Vale para TODAS as telas do desafio (.du-box): arte mais baixa e .dz-acoes presa no pé da janela, para o botão principal nunca ficar escondido abaixo da dobra. */
+@media (max-height:500px){
+  .modal-box.du-box{max-height:calc(100dvh - 12px);}
+  .du-box .doc-head{padding-top:8px;padding-bottom:6px;}
+  .du-box .tela-header.dz-topo{margin-bottom:10px;}
+  .du-box .dz-topo picture img{aspect-ratio:auto;height:42vh;object-fit:cover;object-position:50% 36%;}
+  .du-box .dz-txt{padding:8px 0 6px;}
+  .du-box .dz-topo .tela-h-title{font-size:24px;}
+  .du-box .dz-placar b{font-size:44px;}
+  .du-box .te-corpo{padding-bottom:0;scroll-padding-bottom:90px;}
+  .du-box .dz-acoes{position:sticky;bottom:0;z-index:5;flex-direction:row;flex-wrap:wrap;gap:8px;margin:12px -20px 0;padding:8px 20px 10px;background:var(--surface);border-top:1px solid var(--line-soft);}
+  .du-box .dz-acoes>button{flex:1 1 150px;width:auto;margin:0;}
+}
 
 /* APP SHELL */
 #app{display:none;flex-direction:column;min-height:100vh;min-height:100dvh;}
@@ -1490,9 +1520,10 @@ body.apl-trava{overflow:hidden;}
 .apl--viatura .apl-pulo-n{font-size:12px;}
 .apl--viatura .apl-seek{height:64px;}
 .apl--viatura .apl-chip{min-height:56px;font-size:15px;padding:10px 20px;}
-/* b311: no celular, -15/play/+15 juntos na 1a linha e velocidade/capitulos na 2a (o ::before quebra a linha). Depois das regras acima, senao elas anulam. */
-@media (max-width:480px){.apl--viatura .apl-ctl{gap:10px;}.apl--viatura .apl-btn{width:64px;height:64px;}.apl--viatura .apl-play{width:92px;height:92px;}
-.apl--viatura .apl-ctl::before{content:'';order:1;flex-basis:100%;}.apl--viatura #apl-vel,.apl--viatura #apl-caps-btn{order:2;}}
+/* b311/b322: -15/play/+15 juntos na 1a linha e velocidade/capitulos na 2a (o ::before quebra a linha), em QUALQUER largura: no PC e no
+   celular deitado a coluna dos controles tem 340px e o +15 caia sozinho. Depois das regras acima, senao elas anulam. */
+.apl--viatura .apl-ctl::before{content:'';order:1;flex-basis:100%;}.apl--viatura #apl-vel,.apl--viatura #apl-caps-btn{order:2;}
+@media (max-width:480px){.apl--viatura .apl-ctl{gap:10px;}.apl--viatura .apl-btn{width:64px;height:64px;}.apl--viatura .apl-play{width:92px;height:92px;}}
 .apl-chip[aria-pressed="true"]{background:var(--w-12);border-color:var(--w-25);color:var(--apl-fg);}
 /* b280: cartao de fim de parte. Ocupa a area da letra (ou "sec" sem texto) enquanto aberto; a letra some so enquanto ele esta la. */
 .apl-parte{grid-area:letra;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 18px;border-radius:18px;background:var(--apl-vidro);border:1px solid var(--w-14);text-align:center;}
@@ -1787,6 +1818,18 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .pat-retro-ver{background:var(--navy);color:var(--w-90);border-radius:10px;font-size:12px;font-weight:700;padding:10px 16px;min-height:40px;}
 .pat-retro-x{width:40px;height:40px;}
 .pat-ov-box{text-align:center;padding:44px 22px 28px;}
+/* b317: Meus materiais e boas-vindas */
+.mat-box{padding:44px 22px 28px;}
+.mat-box h2{font-size:20px;margin:0 0 8px;}
+.mat-box p,.mat-box li{font-size:14px;line-height:1.5;color:var(--text2);}
+.mat-box .btn-primary,.mat-box .btn-weak{display:block;width:100%;min-height:48px;margin-top:10px;text-align:center;text-decoration:none;}
+.mat-item{border:1px solid var(--line-soft);border-radius:14px;padding:14px;margin-top:12px;}
+.mat-item b{display:block;color:var(--text);font-size:15px;}
+.mat-item span{font-size:12px;color:var(--text2);}
+.mat-box .mat-nota{font-size:12px;margin-top:12px;}
+.bv-passos{margin:12px 0 8px;padding-left:20px;}
+.bv-passos li{margin-bottom:8px;}
+@media (min-width:768px){.mat-box{border-radius:24px;}}
 .pat-ov-ins{width:84px;height:84px;margin:0 auto 10px;background:var(--navy);}
 .pat-ov-ins svg{width:58px;height:58px;}
 .pat-ov-t{font-family:var(--font-display);font-size:28px;color:var(--text);}
@@ -2511,6 +2554,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 #screen-inicio .dash-body .dash-col-l>#foco-bloco{order:5;}
 #screen-inicio .dash-body .dash-col-l>#dash-objetivo{order:6;}
 #screen-inicio .dash-body .dash-col-r>.ver-progresso{order:7;}
+#screen-inicio .dash-body .dash-col-r>#inicio-desafio{margin-top:12px;}
 @media (min-width:1024px){
   #screen-inicio .dash-body{flex-direction:row;column-gap:24px;align-items:flex-start;}
   #screen-inicio .dash-body>.dash-col-l,
@@ -3061,7 +3105,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p>Você abre e já tem a sessão montada. A decisão de o que estudar sai das suas costas.</p>
         </div>
       </div>
-      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico: escolha a área, toque no tópico e abra Ouvir, Mapa, Infográfico ou Praticar. Há um modo viatura para ouvir no deslocamento e um interruptor para ligar ou desligar as perguntas durante a aula. No fim de cada uma, um botão leva às questões do mesmo tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
+      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico: escolha a área, toque no tópico e abra Ouvir, Mapa, Infográfico ou Praticar. Há um modo viatura para ouvir no deslocamento e um interruptor para ligar ou desligar as perguntas durante a aula. No fim de cada uma, um botão leva às questões do mesmo tópico. Algumas aulas têm um vídeo curto no fim. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
       <p class="lp-p">E você acompanha o seu domínio por uma patente, de Soldado a 2º Sargento, que sobe com o que você realmente domina e acompanha se ele cair. É simbólica: não é nota, não tem ranking e não prevê a prova. Antes de responder, você pode marcar Sei, Acho ou Chutei (opcional), e questão que você já respondeu hoje não volta nos sorteios.</p>
     </div>
   </section>
@@ -3385,7 +3429,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
-        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso, uma questão do mesmo tópico que você pode responder ou pular. Cada aula termina com um atalho para as questões do tópico. Para ouvir no deslocamento, há o modo viatura no player. Um trecho de 42 segundos de uma aula toca aqui na apresentação, sem cadastro.</p></div>
+        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso, uma questão do mesmo tópico que você pode responder ou pular. Cada aula termina com um atalho para as questões do tópico. Algumas aulas têm um vídeo curto no fim. Para ouvir no deslocamento, há o modo viatura no player. Um trecho de 42 segundos de uma aula toca aqui na apresentação, sem cadastro.</p></div>
         <div class="lp-card"><h3>Dá para desafiar um colega?</h3><p>Dá. Você responde 5 ou 10 questões rápidas e manda o link. Ele responde às mesmas e vê o placar, sem cronômetro e sem precisar criar conta. Quem tem conta também joga ao vivo: os dois respondem a mesma pergunta ao mesmo tempo.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
@@ -3726,6 +3770,12 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <button class="ver-progresso painel-c" onclick="navTo('progresso')">
           <span class="ver-progresso-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span>
           <span class="ver-progresso-txt"><span class="ver-progresso-t">Meu progresso</span><span class="ver-progresso-s">Domínio, cobertura, evolução e projeção</span><span class="vp-seg" aria-hidden="true"></span></span>
+          <span class="ver-progresso-arw">→</span>
+        </button>
+        <!-- b317: atalho do desafio. Fica DEPOIS do Meu progresso: o desafio nao conta como estudo e nao disputa com a Sessao do dia (b173). -->
+        <button type="button" class="ver-progresso painel-c" id="inicio-desafio" onclick="duMontar()">
+          <span class="ver-progresso-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="ver-progresso-txt"><span class="ver-progresso-t">Desafiar um colega</span><span class="ver-progresso-s">Por link ou ao vivo</span></span>
           <span class="ver-progresso-arw">→</span>
         </button>
        </div>
@@ -4297,6 +4347,27 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   </div>
 </div>
 
+  <!-- b317: Meus materiais e boas-vindas. Desligados por MATERIAIS_ON / BOASVINDAS_ON (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync) -->
+  <div class="modal-overlay hidden" id="mat-overlay" role="dialog" aria-modal="true" aria-labelledby="mat-titulo" onclick="fecharMateriais(event)">
+    <div class="modal-box mat-box" onclick="event.stopPropagation()">
+      <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharMateriais()">&times;</button>
+      <h2 id="mat-titulo">Meus materiais</h2>
+      <div id="mat-corpo" aria-live="polite"></div>
+    </div>
+  </div>
+  <div class="modal-overlay hidden" id="bv-overlay" role="dialog" aria-modal="true" aria-labelledby="bv-titulo" onclick="fecharBoasVindas(event)">
+    <div class="modal-box mat-box" onclick="event.stopPropagation()">
+      <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharBoasVindas()">&times;</button>
+      <h2 id="bv-titulo">Bem-vindo à Prontidão</h2>
+      <ol class="bv-passos">
+        <li>Comece o dia pela Sessão do dia.</li>
+        <li>Errou uma questão? Estude o tópico dela.</li>
+        <li>Volte amanhã: a revisão já vem separada.</li>
+      </ol>
+      <button type="button" class="btn-primary" data-foco-inicial onclick="fecharBoasVindas()">Começar</button>
+    </div>
+  </div>
+
   <!-- b298: promoção de patente e retrospectiva do mês (X, Esc via FECHAR_MODAL, clique fora, Voltar via _histSync) -->
   <div class="modal-overlay hidden" id="pat-overlay" role="dialog" aria-modal="true" aria-labelledby="pat-ov-t" onclick="fecharPatente(event)">
     <div class="modal-box pat-ov-box" onclick="event.stopPropagation()">
@@ -4390,6 +4461,14 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   <div class="modal-box du-box" tabindex="-1" data-foco-inicial onclick="event.stopPropagation()">
     <div class="doc-head"><div class="doc-tit" id="du-tit">Desafio entre colegas</div><button class="doc-fechar" type="button" aria-label="Fechar" onclick="fecharDuelo()">✕</button></div>
     <div class="te-corpo" id="du-corpo"></div>
+  </div>
+</div>
+
+<!-- b322: Reel da aula ("Ver como acontece"). X, Esc (OVERLAYS_ATIVOS), clique fora e Voltar (_histSync). O <video> só nasce ao tocar. -->
+<div class="modal-overlay hidden" id="reel-overlay" role="dialog" aria-modal="true" aria-labelledby="reel-tit" onclick="fecharReel(event)">
+  <div class="modal-box reel-box" onclick="event.stopPropagation()">
+    <div class="doc-head"><div class="doc-tit" id="reel-tit"></div><button class="doc-fechar" type="button" aria-label="Fechar" onclick="fecharReel()">✕</button></div>
+    <div class="reel-corpo" id="reel-corpo"></div>
   </div>
 </div>
 
@@ -4622,6 +4701,15 @@ async function _emailBateAdmin(email){
 }
 
 // ── Sanitize XSS ──
+// b317: MEUS MATERIAIS e BOAS-VINDAS nascem DESLIGADOS. Ligar só depois de: regra v25 publicada, PDFs enviados
+// (publicar_materiais.js), Termos/Política atualizados e Aviso publicado (planos/TERMOS_rascunho_materiais.md).
+const MATERIAIS_ON=false;
+const BOASVINDAS_ON=false;
+// Preço e link: fonte única. Sem link, o botão de compra (ou de amostra) não aparece. linkMensal já leva o cupom.
+const MAT={precoAvulso:'R$ 39,90',precoMensal:'R$ 24,90',linkAvulso:'',linkMensal:'',amostra:''};
+const MAT_ARQUIVOS={ebook:{nome:'Ebook',arquivo:'Bomrillaz - Ebook.pdf'},flashcards:{nome:'Flashcards em PDF',arquivo:'Bomrillaz - Flashcards.pdf'}};
+// Quem chegou por QR do ebook ou por desafio não vê as boas-vindas (marcado no boot: o hash pode se perder no cadastro).
+if(BOASVINDAS_ON){try{if(/^#[tp]=/.test(location.hash)||/[?&](d|s)=/.test(location.search)||localStorage.getItem('pr_duelo_link'))localStorage.setItem('boasVindasVista','1');}catch(_){}}
 function sanitize(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
 // Botao que leva um ID vindo do banco (SEG-13/ROB-06): o ID vai em data-id, escapado como ATRIBUTO, e o ouvinte delegado le por
 // dataset. Nunca interpolar ID dentro de string JS de onclick: o navegador decodifica a entidade do atributo ANTES de o JS rodar,
@@ -6515,22 +6603,31 @@ function patDesenharStory(g,W,H,d,arte,logo){
 // O arquivo é gerado ao ABRIR o overlay: o iOS só deixa chamar navigator.share dentro do gesto, e o canvas/fonte/arte são assíncronos.
 let _patBlob=null,_patArq=null,_patPrep=null,_patPronto=false;
 const _patArtes={};
-function patCarregarArte(nome){
+function patCarregarArte(nome,limite){
   if(_patArtes[nome])return Promise.resolve(_patArtes[nome]);
   return new Promise(r=>{
-    const t=setTimeout(()=>r(null),4000);   // rede presa não pode segurar a imagem
+    const t=setTimeout(()=>r(null),limite||4000);   // rede presa não pode segurar a imagem
     const fim=a=>{clearTimeout(t);r(a);};
     try{const im=new Image();im.onload=()=>{_patArtes[nome]=im;fim(im);};im.onerror=()=>fim(null);im.src=nome.includes('/')?nome:'assets/arte/story_'+nome+'.jpg';}catch(e){fim(null);}
   });
 }
+// b322: a imagem do desafio É a arte. Sem ela não se desenha nada (antes saía só o degradê): espera mais, avisa e o próximo toque tenta de novo.
+const PAT_ARTE_DESAFIO_MS=15000;
+let _patSemArte=false;
+function _patAvisoDu(t){const e=document.getElementById('pat-ov-p');if(e)e.textContent=t;}
 function patPreparar(){
-  _patBlob=null;_patArq=null;_patPronto=false;
+  _patBlob=null;_patArq=null;_patPronto=false;_patSemArte=false;
   const d=_patStory;
   if(!d)return;
+  if(d.du)_patAvisoDu('Carregando a arte...');
   _patPrep=(async()=>{
     const fontes=Promise.all([500,600,700].map(p=>document.fonts.load(p+" 80px 'Barlow Condensed'"))).catch(()=>{});
-    const [arte,,logo]=await Promise.all([patCarregarArte(stFundos(d)[d.fundo]),fontes,d.du?patCarregarArte('assets/cesar-coin.png'):null]);
+    const [arte,,logo]=await Promise.all([patCarregarArte(stFundos(d)[d.fundo],d.du?PAT_ARTE_DESAFIO_MS:0),fontes,d.du?patCarregarArte('assets/cesar-coin.png'):null]);
     if(d!==_patStory)return;   // outra frase/fundo já pediu desenho novo
+    if(d.du){
+      if(!arte){_patSemArte=true;_patAvisoDu('A arte não carregou. Confira a internet e toque em Compartilhar para tentar de novo.');return;}
+      _patAvisoDu('Feita no seu aparelho. Sem nome.');
+    }
     const cv=document.getElementById('pat-cv');   // a prévia É a imagem final
     patDesenharStory(cv.getContext('2d'),1080,1920,d,arte,logo);
     const blob=await new Promise(r=>{try{cv.toBlob(r,'image/jpeg',.9);}catch(e){r(null);}});
@@ -6543,7 +6640,8 @@ function patPreparar(){
 function stPodeBaixarAParte(){
   try{return !(typeof ehIOS==='function'&&ehIOS())&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]});}catch(e){return false;}
 }
-function stBaixar(){if(_patBlob)patBaixar(_patBlob);else showToast('Preparando a imagem. Toque de novo em instantes.');}
+function _patTentarDeNovo(){if(!_patSemArte)return false;patPreparar();showToast('Carregando a arte de novo. Toque em instantes.');return true;}
+function stBaixar(){if(_patBlob)patBaixar(_patBlob);else if(!_patTentarDeNovo())showToast('Preparando a imagem. Toque de novo em instantes.');}
 function patBaixar(blob){
   // Sem compartilhar arquivo (PC, iOS antigo): baixa a imagem.
   const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -6562,6 +6660,7 @@ function patCopiarLink(){
 function patCompartilhar(){
   const blob=_patBlob,arq=_patArq;
   if(!blob){   // ainda gerando: baixar aqui perderia a folha de compartilhar; o próximo toque tem gesto novo
+    if(_patTentarDeNovo())return;
     showToast(_patPronto?'Não deu para gerar a imagem neste aparelho.':'Preparando a imagem. Toque de novo em instantes.');
     return;
   }
@@ -10660,7 +10759,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.467';
+const APP_VERSAO='v1.471';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -13810,12 +13909,89 @@ function _detalheAula(t){
   }
   if(cartoesVis)html+='<h3 class="aula-sec-t">Para revisar</h3><div class="aula-vis-cartoes aula-vis-cartoes--grade">'+cartoesVis+'</div>';
   const rede=acoesRedeTopicoHTML(t,'pcr',!!item.audio||!!trAula);   // b302 V5: um primario so: Ouvir, ou o "Seguir" do topo do K3; o resto neutro
-  if(rede)html+='<h3 class="aula-sec-t">Depois da aula</h3>'+rede;
+  const reels=_reelListaHTML(t);
+  if(rede||reels)html+='<h3 class="aula-sec-t">Depois da aula</h3>'+rede+reels;
   if(item.info&&Array.isArray(item.info.fontes)&&item.info.fontes.length){
     html+='<h3 class="aula-sec-t">Fontes</h3><ul class="aula-fontes">'+item.info.fontes.map(f=>'<li>'+sanitize(f)+'</li>').join('')+'</ul>';
   }
   content.innerHTML=html;
   if(item.audio)_atualizarBotaoAudio(t);
+}
+// ── b322 REEL NA AULA ("Ver como acontece") ──
+// Fonte ÚNICA. Só aparece no fim da aula (bloco "Depois da aula" e cartão "Fim da aula"), nunca durante a narração. Não grava nada
+// (nem Domínio, revisão, meta ou sequência). Os vídeos são cópia leve dos Reels já públicos, FORA do SHELL do sw.js (pedido com Range
+// não é interceptado). Nada baixa antes do toque: o <video> nasce no clique; só o pôster (leve) carrega, e só na aula que tem Reel.
+// Sem `link`, "Mandar para um colega" não aparece. `on:false` = pronto mas desligado.
+const REELS=[
+  {id:'r1',t:'T2.1',on:true,titulo:'Flashover e backdraft',arq:'assets/reels/flashover-backdraft.mp4',capa:'assets/reels/flashover-backdraft.jpg',bytes:6434476,link:'https://www.instagram.com/reel/DhQQuy7O3KR/'},
+  {id:'r3',t:'T2.1',on:true,titulo:'Os perigos da fumaça',arq:'assets/reels/fumaca.mp4',capa:'assets/reels/fumaca.jpg',bytes:3699153,link:'https://www.instagram.com/reel/DhgopqMzhRk/'},
+  // Reel 4: entra só depois de publicado no Instagram (30/12): copiar o vídeo e o pôster, conferir bytes e link, ligar `on`.
+  {id:'r4',t:'T1.3',on:false,titulo:'Extintor obstruído ou ausente',arq:'assets/reels/extintor-obstruido-ausente.mp4',capa:'assets/reels/extintor-obstruido-ausente.jpg',bytes:0,link:''}
+];
+function reelsDoTopico(t){return REELS.filter(r=>r.on&&r.t===t);}
+function _reelMB(r){return (r.bytes/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+'\u00a0MB';}
+function _reelListaHTML(t){
+  const l=reelsDoTopico(t);
+  if(!l.length)return '';
+  return '<div class="reel-lista">'+l.map(r=>'<div class="reel-item"><img src="'+r.capa+'" alt="" width="54" height="96" loading="lazy" decoding="async" onerror="this.style.display=\'none\'"><div class="reel-info"><div class="reel-t">'+sanitize(r.titulo)+'</div><button type="button" class="btn-weak btn-neutral" aria-label="Ver como acontece: '+sanitize(r.titulo)+', '+_reelMB(r)+'" onclick="abrirReel(\''+r.id+'\')">Ver como acontece · '+_reelMB(r)+'</button></div></div>').join('')+'</div>';
+}
+function _reelBotoesHTML(t){   // cartão "Fim da aula" do player (fundo escuro, sem pôster)
+  return reelsDoTopico(t).map(r=>'<button type="button" class="btn-weak btn-neutral reel-btn" onclick="abrirReel(\''+r.id+'\')">Ver como acontece: '+sanitize(r.titulo)+' · '+_reelMB(r)+'</button>').join('');
+}
+let _reel=null;
+function abrirReel(id){
+  const r=REELS.find(x=>x.id===id&&x.on),o=document.getElementById('reel-overlay');
+  if(!r||!o)return;
+  if(_pa&&_pa.a&&!_pa.a.paused)_pa.a.pause();   // nunca junto com a narração
+  _reel=r;
+  document.getElementById('reel-tit').textContent=r.titulo;
+  o.classList.remove('hidden');o.classList.add('reel-aberto');
+  _reelMontar();
+  _histSync();
+}
+function _reelMontar(){
+  const r=_reel,c=document.getElementById('reel-corpo');
+  if(!r||!c)return;
+  _reelSoltar();
+  const semRede=navigator.onLine===false;
+  c.innerHTML=(semRede?'':'<video class="reel-video" id="reel-video" controls playsinline preload="auto" poster="'+r.capa+'" src="'+r.arq+'" aria-label="Vídeo: '+sanitize(r.titulo)+'"></video>')
+    +'<p class="reel-aviso" id="reel-aviso" role="status">'+(semRede?'Sem conexão. O vídeo precisa de internet: conecte e toque em Tentar de novo.':'')+'</p>'
+    +'<button type="button" class="btn-weak btn-neutral'+(semRede?'':' hidden')+'" id="reel-denovo" onclick="_reelMontar()">Tentar de novo</button>'
+    +(r.link?'<button type="button" class="btn-weak btn-neutral" id="reel-mandar" onclick="reelMandar()">Mandar para um colega</button>':'');
+  const v=document.getElementById('reel-video');
+  if(!v)return;
+  v.onerror=()=>{
+    if(_reel!==r)return;
+    v.classList.add('hidden');
+    document.getElementById('reel-aviso').textContent='Não foi possível carregar o vídeo. Confira a internet e tente de novo.';
+    document.getElementById('reel-denovo').classList.remove('hidden');
+  };
+  const p=v.play&&v.play();if(p&&p.catch)p.catch(()=>{});   // ainda dentro do toque; se o navegador barrar, ficam os controles
+}
+function _reelSoltar(){   // para o download junto com o vídeo
+  const v=document.getElementById('reel-video');
+  if(!v)return;
+  v.onerror=null;
+  try{v.pause();v.removeAttribute('src');v.load();}catch(e){}
+}
+function fecharReel(e){
+  if(e&&e.target!==e.currentTarget)return;
+  const o=document.getElementById('reel-overlay');
+  if(!o||o.classList.contains('hidden'))return;
+  _reelSoltar();_reel=null;
+  o.classList.add('hidden');o.classList.remove('reel-aberto');
+  const c=document.getElementById('reel-corpo');if(c)c.innerHTML='';
+  _histSync();
+}
+// SÍNCRONA até o navigator.share (o iPhone exige o gesto). No toque abre a folha de compartilhar; no PC copia o link.
+function reelMandar(){
+  const r=_reel;
+  if(!r||!r.link)return;
+  const falhou=()=>showToast('Não deu para copiar. O endereço é '+r.link);
+  const copiar=()=>{try{navigator.clipboard.writeText(r.link).then(()=>showToast('Link copiado'),falhou);}catch(e){falhou();}};
+  let toque=false;try{toque=matchMedia('(pointer:coarse)').matches;}catch(e){}
+  if(toque&&navigator.share){navigator.share({title:r.titulo,url:r.link}).catch(e=>{if(!e||e.name!=='AbortError')copiar();});return;}
+  copiar();
 }
 function _labelBotaoAudio(audio){return 'Ouvir · '+_mbTexto(audio);}
 // Estimativa do tamanho de download: o áudio trafega em base64 (json do RTDB), não no
@@ -14609,7 +14785,7 @@ function _playerAulaHTML(t){
     </div>
     <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-pq-btn" aria-pressed="true" onclick="alternarPerguntasAula()" title="Liga ou desliga a pergunta de bolso no fim de cada capítulo">Perguntas durante a aula</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="viaturaResponder()" hidden></button><button type="button" class="apl-chip" id="apl-vt-d" onclick="viaturaDescartar()" hidden></button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
-    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}</div>
+    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}${_reelBotoesHTML(t)}</div>
     <div class="apl-parte" id="apl-parte" hidden>
       <div class="apl-parte-k" id="apl-parte-k"></div>
       <div class="apl-parte-p" id="apl-parte-p"></div>
@@ -14890,6 +15066,7 @@ function alternarViatura(){
   try{localStorage.setItem('ctsp_viatura',viaturaLigada()?'0':'1');}catch(e){}
   if(_pa&&_pa.cartao>=0)_aplCartaoFechar();   // ligar com o cartao de parte aberto: segue a aula
   _viaturaAtualizar();
+  if(viaturaLigada()&&_reel)fecharReel();   // b322: ligado com o vídeo aberto: pausa e fecha
   if(viaturaLigada()&&_pa&&_pa.a&&_pa.a.paused&&!_pa.a.ended){const r=_pa.a.play();if(r&&r.catch)r.catch(()=>{});}
 }
 // b308 (c1): interruptor da pergunta de bolso, independente do modo viatura. Padrao ctsp_viatura; '0' = desligado, ausente = ligado.
@@ -15161,6 +15338,10 @@ function _histAbertos(){
   if(po&&!po.classList.contains('hidden'))a.push('pat');   // b298: promoção/retrospectiva da patente
   const du=document.getElementById('duelo-overlay');
   if(du&&!du.classList.contains('hidden'))a.push('duelo');   // b316
+  const rl=document.getElementById('reel-overlay');
+  if(rl&&!rl.classList.contains('hidden'))a.push('reel');   // b322
+  if(typeof _matAberto==='function'&&_matAberto())a.push('mat');   // b317
+  if(typeof _bvAberta==='function'&&_bvAberta())a.push('bv');
   return a;
 }
 function _histSync(){
@@ -15176,6 +15357,8 @@ window.addEventListener('popstate',()=>{
   if(_hNiv<=0)return;
   _hNiv--;   // o navegador já consumiu a entrada: fecha o overlay de cima sem devolver outra
   if(typeof _pb!=='undefined'&&_pb){fecharPergunta();_histSync();return;}   // pergunta de bolso por cima: fecha ela (sem gravar) e devolve a entrada do overlay de baixo
+  if(typeof _matAberto==='function'&&_matAberto()){fecharMateriais();return;}   // b317
+  if(typeof _bvAberta==='function'&&_bvAberta()){fecharBoasVindas();return;}
   const po=document.getElementById('pat-overlay');
   if(po&&!po.classList.contains('hidden')){fecharPatente();return;}   // b298
   const du=document.getElementById('duelo-overlay');
@@ -15184,6 +15367,8 @@ window.addEventListener('popstate',()=>{
     if(cf&&!cf.classList.contains('hidden'))fecharConfirm();else fecharDuelo();
     _histSync();return;
   }
+  const rl=document.getElementById('reel-overlay');
+  if(rl&&!rl.classList.contains('hidden')){fecharReel();return;}   // b322
   const v=document.getElementById('aula-vis');
   if(v&&v.classList.contains('open'))fecharVisualizador();
   else aplCheio(false);
@@ -15218,7 +15403,7 @@ function _aplMS(acao,fn){try{navigator.mediaSession.setActionHandler(acao,fn);}c
 function _aplMSHandlers(){
   if(!('mediaSession' in navigator))return;
   const p=_pa,temCaps=!!(p&&p.caps.length);
-  _aplMS('play',()=>{if(_pa&&_pa.a.paused)aplAlternar();});
+  _aplMS('play',()=>{if(_pa&&_pa.a.paused&&!_reel)aplAlternar();});   // b322: com o Reel aberto a narração não religa por baixo
   _aplMS('pause',()=>{if(_pa)_pa.a.pause();});
   _aplMS('seekbackward',d=>{if(_pa)_aplIr(_pa.a.currentTime-((d&&d.seekOffset)||AULA_PULO));});
   _aplMS('seekforward',d=>{if(_pa)_aplIr(_pa.a.currentTime+((d&&d.seekOffset)||AULA_PULO));});
@@ -15286,6 +15471,7 @@ async function removerAudioAulaDoAparelho(t){
 // continua tocando escondido (revogar a object URL não para mídia já anexada/tocando
 // nos navegadores testados).
 function _encerrarAudioAula(){
+  fecharReel();
   _aplDestruir();
   const audioEl=document.querySelector('#aula-audio-box audio');
   if(audioEl)audioEl.pause();
@@ -17051,12 +17237,12 @@ const TOUR_PASSOS=[
   {tela:'quiz',sel:'#hub-modos .area-row',titulo:'Outros modos de treino',
    texto:'Três atalhos para quando o tempo é curto ou você quer variar. Estudo Rápido são 10 questões soltas; Treino Focado são 15 concentradas nos seus piores tópicos; e o Intercalado mistura áreas diferentes na mesma sessão, desconfortável de propósito, porque trocar de assunto obriga você a reconhecer o tipo de questão antes de responder, que é o que a prova cobra. Aqui dentro também fica o campo do código impresso no ebook.'},
   {tela:'quiz',sel:'#area-list .area-row',titulo:'Escolher área e tópico',
-   texto:'Toque uma área para abrir os tópicos dela. Dentro dá para praticar a área inteira ou só um tópico específico, para quando você quer reforçar um assunto. Logo acima, em Desafiar um colega, você responde 5 ou 10 questões e manda o link para ele responder às mesmas, ou abre uma sala para jogarem ao vivo.'},
+   texto:'Toque uma área para abrir os tópicos dela. Dentro dá para praticar a área inteira ou só um tópico específico, para quando você quer reforçar um assunto. Logo acima, em Desafiar um colega (também no Início), você responde 5 ou 10 questões e manda o link para ele responder às mesmas, ou abre uma sala para jogarem ao vivo.'},
   // ── Flashcards e Resumos: 1 passo cada, com a tela ja aberta atras ──
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois (dá para descartá-las). Se preferir nenhuma pergunta, desligue "Perguntas durante a aula". A tela fica acesa enquanto a aula toca. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Algumas aulas têm um vídeo curto no fim. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois (dá para descartá-las). Se preferir nenhuma pergunta, desligue "Perguntas durante a aula". A tela fica acesa enquanto a aula toca. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -17362,7 +17548,7 @@ function fecharTutorial(e){
 // usuario novo chega ao hub pelo fim do nivelamento (finishQuiz), nao pelo splash.
 // Deep link (#p=T1.1) de proposito NAO dispara: o usuario veio com intencao propria.
 function talvezIniciarTutorial(ms){
-  try{if(localStorage.getItem('tutorialVisto'))return;}catch(_){return;}
+  try{if(localStorage.getItem('tutorialVisto')){_matAvisarLiberado();return;}}catch(_){return;}
   _tutorialAgendadoAte=Date.now()+(ms||300)+TUTORIAL_AGENDA_TETO_MS;   // b257: ate abrir (ou desistir), o mascote da Home nao reage por tras do tour
   setTimeout(()=>{
     try{
@@ -17372,13 +17558,239 @@ function talvezIniciarTutorial(ms){
       if(g&&g.classList.contains('active'))return;
       const sp=document.getElementById('splash-screen');
       if(sp&&sp.classList.contains('active'))return;
+      if(_bvPendente()){abrirBoasVindas();return;}   // b317: fecharBoasVindas() segue para o tour
       iniciarTutorial();
     }finally{
-      _tutorialAgendadoAte=0;
+      _tutorialAgendadoAte=_bvAberta()?Date.now()+600000:0;   // b317: com as boas-vindas na frente o mascote continua esperando
       mascoteHome(false); // desistiu: a reacao adiada roda agora; abriu: o gate do tour segura
     }
   },ms||300);
 }
+
+// ══════════════════════════════
+// b317: BOAS-VINDAS (antes do tour, 1x por aparelho)
+// ══════════════════════════════
+function _bvAberta(){const o=document.getElementById('bv-overlay');return !!o&&!o.classList.contains('hidden');}
+// Quem já respondeu algo não é 1º acesso (veterano em aparelho novo vê só o tour).
+function _bvPendente(){
+  if(!BOASVINDAS_ON)return false;
+  try{if(localStorage.getItem('boasVindasVista'))return false;}catch(_){return false;}
+  const st=userStats||{};
+  return !((st.correct||0)+(st.wrong||0));
+}
+function _bvMarcar(){try{localStorage.setItem('boasVindasVista','1');}catch(_){}}
+function abrirBoasVindas(){
+  _bvMarcar();
+  document.getElementById('bv-overlay').classList.remove('hidden');
+  _histSync();
+}
+function fecharBoasVindas(e){
+  if(e&&e.target!==e.currentTarget)return;
+  if(!_bvAberta())return;
+  document.getElementById('bv-overlay').classList.add('hidden');
+  _tutorialAgendadoAte=0;
+  _histSync();
+  iniciarTutorial();
+}
+
+// ══════════════════════════════
+// b317: MEUS MATERIAIS (ebook e flashcards em PDF). Desligado por MATERIAIS_ON: nada é montado nem lido.
+// ══════════════════════════════
+// Mesmo critério de conta em dia da regra v25 (v24): admin, ou prox + 3 dias, ou sem prox dentro dos 7 dias.
+function _matEmDia(u){
+  if(!u||u.aprovado!==true)return false;
+  if(u.admin===true)return true;
+  const prox=u.cob&&u.cob.prox;
+  return prox?prox+3*86400000>Date.now():!!u.criadoEm&&u.criadoEm+7*86400000>Date.now();
+}
+function _matTipo(u,marcado){
+  if(!_matEmDia(u))return 'demais';
+  const p=u.cob&&u.cob.plano;
+  if(u.admin===true||p==='anual'||marcado===true)return 'liberado';
+  return p==='mensal'?'mensal':'demais';
+}
+let _matUid='',_matEstado={fase:'carregando'},_matBaixando='',_matProg='',_matSeq=0;
+const _matProntos={},_matPartes={};
+function _matAberto(){const o=document.getElementById('mat-overlay');return !!o&&!o.classList.contains('hidden');}
+function abrirMateriais(){
+  if(!MATERIAIS_ON||!currentUser)return;
+  if(_matUid!==currentUser.uid){_matUid=currentUser.uid;Object.keys(_matProntos).forEach(k=>delete _matProntos[k]);Object.keys(_matPartes).forEach(k=>delete _matPartes[k]);}
+  const m=document.getElementById('mais-overlay');if(m)m.classList.remove('open');
+  document.getElementById('mat-overlay').classList.remove('hidden');
+  _histSync();
+  _matCarregar();
+}
+function fecharMateriais(e){
+  if(e&&e.target!==e.currentTarget)return;
+  if(!_matAberto())return;
+  document.getElementById('mat-overlay').classList.add('hidden');
+  _histSync();
+}
+async function _matCarregar(){
+  const seq=++_matSeq;
+  _matEstado={fase:'carregando'};_matPintar();
+  try{
+    const u=userProfile||{};
+    let marcado=false;
+    if(u.admin!==true&&!(u.cob&&u.cob.plano==='anual')&&_matEmDia(u)){
+      marcado=(await withTimeout(db.ref('materiais_acesso/'+currentUser.uid).get())).val()===true;
+    }
+    const tipo=_matTipo(u,marcado);
+    let info={};
+    if(tipo==='liberado')info=(await withTimeout(db.ref('materiais_info').get())).val()||{};
+    if(seq!==_matSeq)return;
+    _matEstado={fase:'pronto',tipo,info};
+  }catch(err){
+    if(seq!==_matSeq)return;
+    console.warn('materiais: falha ao carregar.',err&&err.message);
+    _matEstado={fase:'erro'};
+  }
+  _matPintar();
+}
+function _matInfoValida(i){
+  return !!i&&Number.isInteger(i.v)&&i.v>0&&Number.isInteger(i.partes)&&i.partes>0&&i.partes<=200&&i.bytes>0;
+}
+function _matTamanho(b){return b>=1048576?(b/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1024))+' KB';}
+function _matLinkOk(u){return /^https:\/\//.test(u||'');}
+function _matHTML(){
+  const e=_matEstado;
+  if(e.fase==='carregando')return '<p>Carregando…</p>';
+  if(e.fase==='erro')return '<p>Não foi possível carregar. Verifique a conexão.</p><button type="button" class="btn-primary" onclick="_matCarregar()">Tentar de novo</button>';
+  if(e.tipo==='liberado'){
+    return Object.keys(MAT_ARQUIVOS).map(k=>{
+      const i=e.info[k],ok=_matInfoValida(i);
+      const pronto=_matProntos[k]&&ok&&_matProntos[k].v===i.v;
+      const det=ok?_matTamanho(i.bytes)+(i.edicao?' · edição de '+sanitize(i.edicao):''):'Em preparação';
+      const rot=_matBaixando===k?(_matProg||'Baixando…'):pronto?(_matPodeCompartilhar()?'Salvar ou compartilhar':'Salvar de novo'):'Baixar PDF';
+      return '<div class="mat-item"><b>'+MAT_ARQUIVOS[k].nome+'</b><span>'+det+'</span>'
+        +(ok?'<button type="button" class="btn-primary" id="mat-btn-'+k+'" onclick="'+(pronto?'_matEntregar':'_matBaixar')+"('"+k+'\')"'+(_matBaixando?' disabled':'')+'>'+rot+'</button>':'')+'</div>';
+    }).join('');
+  }
+  const mensal=e.tipo==='mensal';
+  const link=mensal?MAT.linkMensal:MAT.linkAvulso;
+  return '<p>O ebook e os flashcards em PDF formam um pacote para estudar fora da tela.</p>'
+    +(_matLinkOk(MAT.amostra)?'<a class="btn-weak btn-neutral" href="'+sanitize(MAT.amostra)+'" target="_blank" rel="noopener">Ver a amostra</a>':'')
+    +'<div class="mat-item"><b>'+(mensal?MAT.precoMensal:MAT.precoAvulso)+'</b><span>'+(mensal?'Preço para quem assina o mensal':'Pacote avulso')+' · Incluído no plano anual</span>'
+    +(_matLinkOk(link)?'<a class="btn-primary" href="'+sanitize(link)+'" target="_blank" rel="noopener">Comprar</a>':'')+'</div>'
+    +(_matLinkOk(link)?'<p class="mat-nota">Compras online têm 7 dias de arrependimento, conforme o Código de Defesa do Consumidor.</p>':'');
+}
+// Redesenhar troca os botões: se o foco estava aqui, devolve a um botão vivo (senão cai fora do modal).
+function _matPintar(){
+  const c=document.getElementById('mat-corpo');if(!c)return;
+  const tinha=!!c.contains&&c.contains(document.activeElement);
+  c.innerHTML=_matHTML();
+  if(tinha){const alvo=c.querySelector('button:not([disabled]),a[href]')||c.parentElement.querySelector('.pb-x');if(alvo)alvo.focus({preventScroll:true});}
+}
+async function _matHex(bytes){
+  const h=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(h),b=>b.toString(16).padStart(2,'0')).join('');
+}
+// Partes já baixadas ficam em memória: download interrompido continua de onde parou. Versão trocada no meio: relê e refaz.
+async function _matBaixar(k){
+  if(_matBaixando||!MAT_ARQUIVOS[k]||!currentUser)return;
+  const uid=currentUser.uid;
+  _matBaixando=k;_matProg='';_matPintar();
+  try{
+    const lerInfo=async()=>(await withTimeout(db.ref('materiais_info/'+k).get())).val();
+    let info=await lerInfo(),blob=null;
+    for(let tent=0;tent<2&&!blob;tent++){
+      if(!_matInfoValida(info))throw new Error('sem info');
+      const partes=[];
+      let falta=null;
+      for(let i=0;i<info.partes;i++){
+        _matProg='Baixando '+(i+1)+' de '+info.partes+'…';_matPintar();
+        const chave=k+'/v'+info.v+'/'+i;
+        if(!_matPartes[chave]){
+          const b64=(await withTimeout(db.ref('materiais_pdf/'+chave).get(),30000)).val();
+          if(!b64){falta=chave;break;}
+          _matPartes[chave]=_base64ParaBytes(b64);
+        }
+        partes.push(_matPartes[chave]);
+      }
+      if(falta){
+        const nova=await lerInfo();
+        if(!nova||nova.v===info.v)throw new Error('parte ausente '+falta);
+        info=nova;continue;
+      }
+      const b=new Blob(partes,{type:'application/pdf'});
+      let integro=b.size===info.bytes;
+      if(integro&&info.sha256&&typeof crypto!=='undefined'&&crypto.subtle){
+        const todo=new Uint8Array(info.bytes);
+        partes.reduce((pos,p)=>{todo.set(p,pos);return pos+p.length;},0);
+        integro=await _matHex(todo)===info.sha256;
+      }
+      Object.keys(_matPartes).filter(c=>c.startsWith(k+'/')).forEach(c=>delete _matPartes[c]);
+      if(!integro)throw new Error('arquivo incompleto');
+      blob=b;
+    }
+    if(!blob)throw new Error('versão mudou');
+    if(!currentUser||currentUser.uid!==uid)return;
+    _matProntos[k]={v:info.v,blob};
+    if(_matEstado.fase==='pronto')_matEstado.info={..._matEstado.info,[k]:info};
+    // iOS só abre o compartilhar a partir de um toque: depois do download fica o botão. Fora dele, salva direto.
+    if(_matAberto()&&!_matPodeCompartilhar())_matLink(k);
+  }catch(err){
+    console.warn('materiais: download falhou.',k,err&&err.message);
+    showToast('Não foi possível baixar. Verifique a conexão e toque de novo.');
+  }finally{
+    _matBaixando='';_matProg='';_matPintar();
+  }
+}
+function _matPodeCompartilhar(){
+  const ios=ehIOS()||(/Mac/.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);
+  return ios&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&typeof File==='function';
+}
+function _matEntregar(k){
+  const p=_matProntos[k];if(!p)return;
+  if(_matPodeCompartilhar()){
+    const file=new File([p.blob],MAT_ARQUIVOS[k].arquivo,{type:'application/pdf'});
+    if(navigator.canShare({files:[file]})){
+      navigator.share({files:[file]}).catch(e=>{if(!e||e.name!=='AbortError')_matLink(k);});
+      return;
+    }
+  }
+  _matLink(k);
+}
+function _matLink(k){
+  const p=_matProntos[k];if(!p)return;
+  const url=URL.createObjectURL(p.blob),a=document.createElement('a');
+  a.href=url;a.download=MAT_ARQUIVOS[k].arquivo;a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+// Aviso único para quem virou anual.
+function _matAvisarLiberado(){
+  if(!MATERIAIS_ON||!currentUser||!userProfile)return;
+  if(!(userProfile.cob&&userProfile.cob.plano==='anual')||!_matEmDia(userProfile))return;
+  const chave='matAviso_'+currentUser.uid;
+  try{if(localStorage.getItem(chave))return;}catch(_){return;}
+  setTimeout(()=>{
+    if(!currentUser||overlayAberto()||sessaoEstudoAberta())return;   // fica para a próxima vez
+    try{if(localStorage.getItem(chave))return;localStorage.setItem(chave,'1');}catch(_){return;}
+    confirmarAcao({titulo:'Seus materiais estão liberados',texto:'O ebook e os flashcards em PDF estão incluídos no seu plano anual. Você encontra os dois em Meus materiais.',
+      acoes:[{rotulo:'Ver meus materiais',primaria:true,fn:abrirMateriais},{rotulo:'Depois',fn:()=>{}}]});
+  },400);
+}
+// Textos da vitrine e das Dúvidas: saem da mesma chave que a tela.
+function _matFaqHTML(){
+  return '<h3>O ebook e os flashcards em PDF estão incluídos?</h3><p>No plano anual, sim, enquanto ele estiver em dia. Quem já assinava o mensal quando os materiais foram lançados também recebe sem pagar a mais. '
+    +(_matLinkOk(MAT.linkMensal)?'Para os demais assinantes do mensal, o pacote custa '+MAT.precoMensal+'. ':'')
+    +(_matLinkOk(MAT.linkAvulso)?'Sem assinatura, custa '+MAT.precoAvulso+'. ':'')+'O download fica em Meus materiais.</p>';
+}
+function _matMontar(){
+  if(!MATERIAIS_ON)return;
+  const icone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+  const ref=document.getElementById('sheet-atualizacoes');
+  if(ref)ref.insertAdjacentHTML('beforebegin','<button class="sheet-item" id="sheet-materiais" onclick="abrirMateriais()">'+icone+'<div><div class="sheet-item-t">Meus materiais</div><div class="sheet-item-sub">Ebook e flashcards em PDF</div></div></button>');
+  const desk=document.getElementById('nav-desk-atualizacoes');
+  if(desk)desk.insertAdjacentHTML('beforebegin','<div class="nav-item nav-desk" id="nav-desk-materiais" role="button" tabindex="0" onclick="abrirMateriais()">'+icone+'<span>Meus materiais</span></div>');
+  const cards=document.querySelectorAll('#planos .plano-card .plano-lista');
+  if(cards[0])cards[0].insertAdjacentHTML('beforeend','<li>Ebook e flashcards em PDF inclusos</li>');
+  if(cards[1]&&_matLinkOk(MAT.linkMensal))cards[1].insertAdjacentHTML('beforeend','<li>Ebook e flashcards em PDF à parte, por '+MAT.precoMensal+'</li>');
+  const faq=document.querySelector('#landing-view .lp-faq');
+  if(faq)faq.insertAdjacentHTML('beforeend','<div class="lp-card">'+_matFaqHTML()+'</div>');
+}
+_matMontar();   // antes do _ovIniciarA11y, que observa os itens do menu
 
 // ═══════════════════════════════
 // RASTREAR LEITURA/AUDIÇÃO RESUMOS
@@ -17778,7 +18190,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Algumas aulas têm um vídeo curto no fim. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Se eu faltar um dia, perco a sequência?</h3>
     <p>Uma falta isolada não zera a sequência: se você estudou nos dois dias antes e pulou só um, ela continua quando você voltar. Duas faltas seguidas recomeçam a contagem. A sequência é só um indicador de presença; o que mostra seu preparo é o domínio por tópico.</p>
     <h3>Para que servem “Sei”, “Acho” e “Chutei”?</h3>
@@ -17792,15 +18204,16 @@ const DOCS={
     <h3>Existe um teste de questões sem criar conta?</h3>
     <p>Existe. O Teste de Prontidão, na página inicial, tem 12 questões com comentário na hora e resultado por área. É uma amostra: não dá nota e não prevê a prova. Ele roda só no seu aparelho; se você criar a conta depois, o resultado é guardado no cadastro, e o Diagnóstico não repete essas questões. Outra forma é responder a um desafio de um colega: o link funciona sem conta.</p>
     <h3>Como funciona o desafio entre colegas?</h3>
-    <p>No Quiz, toque em “Desafiar um colega”, escolha a área e 5 ou 10 questões, responda e mande o link. São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, com ou sem conta, e vê o placar, sem cronômetro; você só fica sabendo se ele mandar o resultado de volta. O desafio não altera o seu Domínio, a revisão nem a sequência. Não tem prêmio nem ranking, não é nota e não prevê a prova.</p>
+    <p>No Início ou no Quiz, toque em “Desafiar um colega”, escolha a área e 5 ou 10 questões, responda e mande o link. São perguntas rápidas, de 4 alternativas. O colega responde às mesmas, com ou sem conta, e vê o placar, sem cronômetro; você só fica sabendo se ele mandar o resultado de volta. O desafio não altera o seu Domínio, a revisão nem a sequência. Não tem prêmio nem ranking, não é nota e não prevê a prova.</p>
     <h3>Como funciona o desafio ao vivo?</h3>
-    <p>Vale entre duas contas aprovadas, com internet. No Quiz, toque em “Desafiar um colega” e em “Abrir sala ao vivo”; passe o código ou o link. O colega digita o código na mesma tela. Quando os dois tocarem em QAP, sai a contagem 3, 2, 1 e a mesma pergunta aparece para os dois, com até 60 segundos. Empate vai para a pergunta final, até 10; se continuar, é empate técnico. A sala vale 30 minutos desde a abertura, contando a espera. Se alguém cair, o outro escolhe continuar sozinho ou encerrar, e ninguém vence. É brincadeira entre colegas: o gabarito fica no aparelho.</p>
+    <p>Vale entre duas contas aprovadas, com internet. No Início ou no Quiz, toque em “Desafiar um colega” e em “Abrir sala ao vivo”; passe o código ou o link. O colega digita o código na mesma tela. Quando os dois tocarem em QAP, sai a contagem 3, 2, 1 e a mesma pergunta aparece para os dois, com até 60 segundos. Empate vai para a pergunta final, até 10; se continuar, é empate técnico. A sala vale 30 minutos desde a abertura, contando a espera. Se alguém cair, o outro escolhe continuar sozinho ou encerrar, e ninguém vence. É brincadeira entre colegas: o gabarito fica no aparelho.</p>
     <h3>Como funciona o teste grátis?</h3>
     <p>São <b>7 dias</b> contados a partir do cadastro, sem cartão. Confirme o e-mail logo, porque a contagem já corre desde o cadastro. Terminado o teste, você escolhe se assina. Se não assinar, o acesso simplesmente para. Não há cobrança automática.</p>
     <h3>O que acontece quando o teste ou o plano acaba?</h3>
     <p>O acesso para e a tela pede a renovação. Você paga por Pix e toca em "Já paguei"; o pagamento é conferido por uma pessoa e o acesso volta em geral em até 24h. Seu progresso fica guardado. Não há cobrança automática.</p>
     <h3>Qual a diferença entre o mensal e o anual?</h3>
     <p>O mensal é R$ 59,90 por Pix e dá 1 mês de acesso, sem fidelidade. O anual é R$ 478,80, à vista no Pix ou em até 12x de R$ 39,90 sem juros no cartão, e dá <b>13 meses</b> de acesso: o primeiro por nossa conta.</p>
+    ${MATERIAIS_ON?_matFaqHTML():''}
     <h3>E se o edital atrasar ou a prova mudar de data?</h3>
     <p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. É por isso que o anual, com 13 meses, costuma ser o mais seguro para quem não sabe quando a prova sai.</p>
     <h3>Posso desistir depois de pagar?</h3>
@@ -18600,7 +19013,7 @@ function _dvEsperando(s,outro,fora){
     const status=!outro?'Esperando o colega entrar.':fora!==null?'O colega saiu da sala.':dele?'O colega está em QAP.':'O colega entrou.';
     _duTela(_duTopo('Sala aberta',s.n+' questões '+duAreaTxt({ids:s.ids.slice(0,s.n)}))
       +'<p class="dv-lbl">Código da sala</p><p class="dv-cod">'+sanitize(v.cod)+'</p>'
-      +'<p class="du-nota">Vale até '+sanitize(hora)+'. O colega toca em Desafiar um colega, no Quiz, e digita o código.</p>'
+      +'<p class="du-nota">Vale até '+sanitize(hora)+'. O colega toca em Desafiar um colega, no Início ou no Quiz, e digita o código.</p>'
       +'<p class="dv-status" role="status">'+status+'</p><p class="dv-status" id="dv-rede" role="status"></p>'
       +'<div class="dz-acoes">'+(outro?'<button type="button" class="btn-primary" id="dv-qap"'+(meu?' disabled':'')+'>'+(meu?'QAP enviado':'QAP')+'</button>':'')
       +(dono&&!outro?_duBtn('dv-link','Mandar o link',true):'')+_duBtn('du-fim','Sair')+'</div>');
@@ -19522,6 +19935,7 @@ const OVERLAYS_ATIVOS=[
   {id:'pb-overlay',classe:'pb-aberto',fechar:()=>fecharPergunta()},
   {id:'aula-vis',classe:'open',fechar:()=>fecharVisualizador()},
   {id:'aula-caps-overlay',classe:'open',fechar:el=>aplFecharCaps({target:el,currentTarget:el})},
+  {id:'reel-overlay',classe:'reel-aberto',fechar:()=>fecharReel()},   // b322: antes do player em tela cheia
   {id:'apl',classe:'apl--cheio',fechar:()=>aplCheio(false)},
   {id:'mais-overlay',classe:'open',fechar:el=>fecharMais({target:el,currentTarget:el})},
 ];
@@ -19614,7 +20028,7 @@ document.addEventListener('keydown',e=>{
   if(!overlay)return;
   const cfg=OVERLAYS_ATIVOS.find(o=>o.id===overlay.id);
   if(cfg){cfg.fechar(overlay);return;}
-  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente,'duelo-overlay':fecharDuelo};
+  const FECHAR_MODAL={'modal-busca':fecharBuscaGlobal,'modal-intro':fecharIntro,'modal-fim':fecharFim,'modal-config':fecharModalConfig,'modal-notif':fecharModalNotif,'modal-tutorial':fecharTutorial,'modal-confirm':fecharConfirm,'pat-overlay':fecharPatente,'duelo-overlay':fecharDuelo,'mat-overlay':e=>fecharMateriais(e),'bv-overlay':e=>fecharBoasVindas(e)};
   if(FECHAR_MODAL[overlay.id])FECHAR_MODAL[overlay.id]({target:overlay,currentTarget:overlay});
 });
 
@@ -19651,6 +20065,7 @@ function sessaoEstudoAberta(){
 // Além da sessão: não atropelar quem está digitando, com modal/folha aberta, ouvindo uma Aula ou lendo um Resumo
 // fora do modo estudo. Mesma fonte (só _recarregarSeLivre chama); nada em call site.
 function usuarioOcupado(){
+  if(typeof _matBaixando==='string'&&_matBaixando)return true;   // b317: PDF baixando
   const ae=document.activeElement;
   if(ae){
     const tag=(ae.tagName||'').toUpperCase();
