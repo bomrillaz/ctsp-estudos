@@ -10660,7 +10660,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.464';
+const APP_VERSAO='v1.465';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -17720,14 +17720,14 @@ document.addEventListener('click',function(e){
 const EMPRESA={
   produto:'Prontidão',
   marca:'Bomrillaz',
-  responsavel:'João Victor Santos Ferreira',   // fornecedor (MEI): nome civil do responsável pelo tratamento
-  recebedor:'Daiane Magedanz Ferreira',        // titular da conta que recebe o Pix
+  responsavel:'Daiane Magedanz Ferreira',      // titular do CNPJ abaixo: fornecedora e controladora dos dados (LGPD)
+  recebedor:'Daiane Magedanz Ferreira',        // titular da conta que recebe o Pix; o rodapé só cita se for outra pessoa
   cnpj:'44.044.042/0001-08',          // MEI ativo; alimenta Termos e Politica de Privacidade
   email:'jvictor.projetos.ti@gmail.com',
   whatsapp:'(54) 99124-6171',
   instagram:'https://www.instagram.com/prontidao.ctsp/',
   cidade:'Rio Grande do Sul',
-  vigencia:'26 de dezembro de 2026'
+  vigencia:'28 de dezembro de 2026'
 };
 const IG_ARROBA='@'+EMPRESA.instagram.split('/').filter(Boolean).pop();
 document.querySelectorAll('a[data-ig]').forEach(a=>{a.href=EMPRESA.instagram;});
@@ -17742,7 +17742,7 @@ function linkWhats(msg){
   return 'https://wa.me/'+num+'?text='+encodeURIComponent(msg||'');
 }
 function _docContato(){
-  let s='<p>Falar com o responsável: <b>'+EMPRESA.email+'</b>';
+  let s='<p>Fale com a gente: <b>'+EMPRESA.email+'</b>';
   if(EMPRESA.whatsapp)s+=' · WhatsApp <b>'+EMPRESA.whatsapp+'</b>';
   s+='.</p>';
   return s;
@@ -17751,7 +17751,7 @@ function _docRodape(){
   let s='<div class="doc-meta">'+EMPRESA.produto+' · '+EMPRESA.marca
     +' · responsável: '+EMPRESA.responsavel;
   if(EMPRESA.cnpj)s+=' · CNPJ '+EMPRESA.cnpj;
-  if(EMPRESA.recebedor)s+='<br>O pagamento é recebido na conta de '+EMPRESA.recebedor+'.';
+  if(EMPRESA.recebedor&&EMPRESA.recebedor!==EMPRESA.responsavel)s+='<br>O pagamento é recebido na conta de '+EMPRESA.recebedor+'.';
   s+='<br>Versão de '+EMPRESA.vigencia+'.</div>';
   return s;
 }
@@ -17827,7 +17827,7 @@ const DOCS={
     <ul>
       <li>O acesso é <b>pessoal e intransferível</b>. É proibido emprestar, vender ou compartilhar login e senha.</li>
       <li>Você é responsável por manter sua senha em sigilo e pelo que for feito na sua conta.</li>
-      <li>O teste grátis é liberado automaticamente quando você cria a conta e confirma o e-mail. Depois do teste, o acesso continua só com a confirmação do pagamento, feita pelo responsável.</li>
+      <li>O teste grátis é liberado automaticamente quando você cria a conta e confirma o e-mail. Depois do teste, o acesso continua só com a confirmação do pagamento, feita por nós.</li>
       <li>Detectado o compartilhamento de conta, o acesso pode ser suspenso sem devolução dos valores do período já usado.</li>
     </ul>
 
