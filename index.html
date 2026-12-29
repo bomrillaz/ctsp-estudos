@@ -1594,6 +1594,49 @@ body.apl-trava{overflow:hidden;}
 @media (prefers-reduced-motion:reduce){.btn-fn{transition:none;}.btn-fn:active{transform:none;}}
 .apl-fim .btn-fn{background:var(--w-12);color:var(--on-solid);border-color:var(--w-25);}
 .apl-fim .btn-fn:focus-visible{outline-color:var(--on-solid);}
+/* b326: Apresentacao (terceira opcao do player, so em aulas com cenas). O palco ocupa o lugar da letra; a letra continua no DOM para
+   leitor de tela. O desenho das cenas e do bloco APRESENTACAO-MOTOR no fim deste <style>; aqui so o encaixe no player. */
+.apl--tem-cenas{grid-template-areas:"capa" "seg" "letra" "barra" "ctl" "sec";}
+.apl-seg{grid-area:seg;justify-self:center;display:flex;gap:4px;width:100%;max-width:360px;padding:3px;border:1px solid var(--w-14);border-radius:999px;}
+.apl-seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--apl-fraco);font-size:13px;font-weight:700;cursor:pointer;}
+.apl-seg button[aria-pressed="true"]{background:var(--apl-fg);color:var(--navy-deep);}
+.apl .apl-apres{grid-area:letra;justify-self:center;width:calc(100% + 20px);max-width:760px;height:clamp(360px,48vh,480px);}
+.apl.apl--apres .apl-letra{display:block;position:absolute;width:1px;height:1px;min-height:0;max-height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);-webkit-mask-image:none;mask-image:none;}
+.apl.apl--parte .apl-apres,.apl.apl--fim .apl-apres{display:none;}
+@media (max-width:767px){.apl--cheio.apl--tem-cenas{grid-template-rows:auto auto minmax(0,1fr) auto auto auto;}}
+.apl--cheio.apl--apres{overflow-y:auto;grid-template-rows:auto auto minmax(420px,1fr) auto auto auto;}
+.apl.apl--cheio .apl-apres{height:auto;min-height:0;align-self:stretch;}
+@media (min-width:768px){
+  .apl--tem-cenas{grid-template-areas:"capa letra" "seg letra" "barra letra" "ctl letra" "sec letra";grid-template-rows:auto auto auto auto 1fr;}
+  .apl--tem-cenas.apl--sem-texto{grid-template-areas:"capa" "seg" "barra" "ctl" "sec";grid-template-rows:none;}
+  .apl .apl-apres{width:100%;height:clamp(360px,68vh,520px);margin-top:40px;align-self:start;}
+  .apl--cheio.apl--tem-cenas:not(.apl--sem-texto){grid-template-rows:auto auto auto auto minmax(0,1fr);}
+  .apl--cheio.apl--apres{width:min(1120px,calc(100vw - 48px));grid-template-rows:auto auto auto auto minmax(0,1fr);}
+  .apl.apl--cheio .apl-apres{height:calc(100% - 40px);align-self:start;}
+}
+@media (min-width:768px) and (orientation:portrait){
+  .apl--cheio.apl--apres{width:min(760px,calc(100vw - 48px));grid-template-columns:minmax(0,1fr);grid-template-areas:"capa" "seg" "letra" "barra" "ctl" "sec";grid-template-rows:auto auto minmax(420px,1fr) auto auto auto;}
+  .apl.apl--cheio.apl--apres .apl-apres{height:auto;margin-top:0;align-self:stretch;}
+}
+/* celular: no modo Apresentacao a capa sai (a cena ja tem titulo) para o play continuar na tela; o botao de tela cheia fica ao lado do seletor */
+@media (max-width:767px){
+  .apl.apl--apres .apl-capa{display:none;}
+  .apl.apl--apres .apl-seg{justify-self:start;width:calc(100% - 46px);max-width:none;margin-top:-6px;}
+  .apl.apl--apres .apl-exp{top:9px;}
+  .apl--cheio.apl--apres{grid-template-rows:auto minmax(340px,1fr) auto auto auto;grid-template-areas:"seg" "letra" "barra" "ctl" "sec";}
+  .apl.apl--cheio.apl--apres .apl-seg{margin-top:0;width:calc(100% - 52px);}
+  .apl.apl--cheio.apl--apres .apl-fechar{top:calc(17px + env(safe-area-inset-top));}
+}
+@media (max-width:360px){.apl .apl-apres{height:440px;}.apl--cheio.apl--apres{grid-template-rows:auto minmax(470px,1fr) auto auto auto;}}
+@media (orientation:landscape) and (max-height:500px){.apl .apl-apres{height:390px;}}
+/* tela baixa: a tela cheia rola, entao o fechar fica preso na tela (sem transform nesses tamanhos), com fundo solido sobre o conteudo */
+@media (max-width:767px),(orientation:landscape) and (max-height:500px){.apl.apl--cheio.apl--apres .apl-fechar{position:fixed;z-index:3;background:var(--navy-2);border:1px solid var(--w-25);}}
+@media (orientation:landscape) and (max-height:500px){
+  .apl--cheio.apl--apres{inset:0;transform:none;width:100%;height:100%;border-radius:0;column-gap:12px;padding:10px max(60px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));grid-template-columns:minmax(0,272px) minmax(0,1fr);grid-template-areas:"seg letra" "barra letra" "ctl letra" "sec letra";grid-template-rows:auto auto auto 1fr;align-content:start;}
+  .apl--cheio.apl--apres .apl-capa{display:none;}
+  .apl--cheio.apl--apres .apl-ctl{gap:2px;}
+  .apl.apl--cheio.apl--apres .apl-apres{width:100%;margin:0;max-width:none;height:calc(100vh - 20px);height:calc(100dvh - 20px);position:sticky;top:0;align-self:start;}
+}
 .rede-topico .acao-chips{width:100%;}
 .rede-topico--resumo .btn-fn{max-width:260px;}
 .aula-vis-cartao{gap:12px;}
@@ -2870,6 +2913,121 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 .lp-escada-progresso{position:absolute;left:0;right:0;bottom:-4px;height:4px;background:var(--w-10);}
 .lp-escada-fill{height:100%;width:0%;transform-origin:left;
   background:repeating-linear-gradient(90deg,var(--ember) 0 13px,var(--ember-deep) 13px 16px);}
+/*APRESENTACAO-MOTOR:INICIO:CSS*/
+/* b326: aula narrada com cenas. Fonte unica do app E dos Reels (materiais/entregas/conteudo/apresentacao le daqui).
+   Escopado em .apres-palco; precisa de altura definida no elemento (container-type:size). Nao depender do resto do app. */
+.apres-palco{--fd:var(--font-display,'Barlow Condensed',-apple-system,'Helvetica Neue',Arial,sans-serif);color:var(--text);font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:400;line-height:normal;letter-spacing:normal;text-align:center;}
+.apres-palco *{margin:0;padding:0;box-sizing:border-box;}
+.apres-palco{position:relative;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;container-type:size}
+.apres-palco .cena{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1em;text-align:center;
+  font-size:clamp(14px,min(5.4cqw,4.8cqh),30px)}
+.apres-palco .el{opacity:0}
+.apres-palco .sobre{font-family:var(--fd);font-weight:600;font-size:max(13px,.85em);letter-spacing:.18em;text-transform:uppercase;color:var(--brass-txt)}
+.apres-palco h2{font-family:var(--fd);font-weight:700;font-size:1.7em;line-height:1.05;text-transform:uppercase;text-wrap:balance;max-width:18em}
+.apres-palco .capa h2{font-size:2.6em}
+.apres-palco .chip{font-weight:600;font-size:1em;line-height:1.3;border:1.5px solid var(--brass);border-radius:var(--radius-sm);padding:.45em .9em;max-width:100%}
+.apres-palco .num{font-family:var(--fd);font-weight:700;line-height:.95;font-size:min(7em,21cqw,36cqh);font-variant-numeric:tabular-nums}
+.apres-palco .num.longo{font-size:min(4.4em,19cqw,30cqh)}
+.apres-palco .sobrio .chip{border-color:var(--border);color:var(--text2)}
+.apres-palco .fio{width:4em;height:4px;background:var(--brass);border-radius:2px}
+.apres-palco .sobrio .fio{background:var(--text2)}
+.apres-palco .lista{list-style:none;display:flex;flex-direction:column;gap:.45em;width:min(100%,18em)}
+.apres-palco .lista li{display:flex;align-items:center;gap:.6em;text-align:left;font-weight:700;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.45em .7em;line-height:1.2}
+.apres-palco .lista b{font-family:var(--fd);color:var(--brass-txt);font-size:1.25em;min-width:1em}
+.apres-palco .marco b{min-width:5.6em;font-size:1.15em}
+.apres-palco .corpo{display:flex;flex-direction:column;align-items:center;gap:.8em;width:100%}
+.apres-palco .esq{position:relative;width:8em;height:7em;flex:none}
+.apres-palco .esq i{position:absolute;display:block}
+.apres-palco .predio .bloco{left:1.6em;right:1.6em;bottom:0;height:5em;border:2px solid var(--text);background:repeating-linear-gradient(to top,transparent 0 1.2em,var(--text) 1.2em calc(1.2em + 2px))}
+.apres-palco .predio .telhado{left:2.3em;right:2.3em;bottom:5em;height:1.2em;background:var(--text2);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.apres-palco .predio .cota{left:.5em;bottom:0;height:5.6em;border-left:2px dashed var(--brass)}
+.apres-palco .predio .q{right:0;top:0;font:700 1.8em var(--fd);color:var(--brass-txt)}
+.apres-palco .mezanino .andar{inset:.6em 0 0 0;border:2px solid var(--text)}
+.apres-palco .mezanino .mz{left:0;width:58%;top:3.4em;height:.45em;background:var(--brass)}
+.apres-palco .mezanino .pil{left:54%;top:3.8em;bottom:0;border-left:2px solid var(--brass)}
+.apres-palco .setas i{left:50%;margin-left:-.2em;width:.4em;height:2.6em;background:var(--brass)}
+.apres-palco .setas i::after{content:"";position:absolute;left:-.55em;border:.75em solid transparent}
+.apres-palco .setas .cima{top:.7em}.apres-palco .setas .cima::after{bottom:100%;border-bottom-color:var(--brass)}
+.apres-palco .setas .baixo{bottom:.7em}.apres-palco .setas .baixo::after{top:100%;border-top-color:var(--brass)}
+.apres-palco .tempo{width:min(60%,14em);height:4px;background:var(--border);border-radius:2px;overflow:hidden;flex:none}
+.apres-palco .tempo i{display:block;height:100%;background:var(--brass);transform-origin:left;transform:scaleX(0)}
+.apres-palco .pilha{list-style:none;display:flex;flex-direction:column;align-items:center;gap:.35em;width:100%}
+.apres-palco .pilha li{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--paper);padding:.3em .6em;line-height:1.15;min-height:2.9em}
+.apres-palco .pilha li:nth-child(1){width:min(70%,16em)}.apres-palco .pilha li:nth-child(2){width:min(80%,19em)}.apres-palco .pilha li:nth-child(3){width:min(90%,22em)}.apres-palco .pilha li:nth-child(4){width:min(100%,25em)}
+.apres-palco .pilha li.atual{border-color:var(--brass);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.apres-palco .pilha strong{font-family:var(--fd);font-size:1.25em}
+.apres-palco .pilha small{font-size:max(var(--fs-mini),.72em);color:var(--text2)}
+.apres-palco .pilha em{font-style:normal;color:var(--brass-txt);font-weight:700}
+.apres-palco .pe{display:grid;width:100%;min-height:2.6em;place-items:center}
+.apres-palco .pe span{grid-area:1/1;font-weight:700;font-size:.85em;line-height:1.25;max-width:24em}
+.apres-palco .par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6em;width:min(100%,26em)}
+.apres-palco .par div{border:1.5px solid var(--brass);border-radius:var(--radius);padding:.9em .4em;background:var(--paper);display:flex;flex-direction:column;gap:.4em;justify-content:center}
+.apres-palco .par div.alerta{border-color:var(--red)}
+.apres-palco .par small{font-size:max(var(--fs-mini),.72em);text-transform:uppercase;letter-spacing:.1em;color:var(--text2)}
+.apres-palco .par strong{font-family:var(--fd);font-size:1.6em;line-height:1.05;text-transform:uppercase}
+.apres-palco .par strong.longo{font-size:1.2em}
+.apres-palco .un{text-transform:none}
+.apres-palco .desenho{justify-content:flex-start;gap:.4em}
+.apres-palco .desenho svg{flex:1 1 0;min-height:0;width:100%;max-width:34em}
+.apres-palco .desenho svg text{font-family:var(--fd);font-weight:700;font-size:15px;fill:var(--brass-txt)}
+.apres-palco .desenho .pe{flex:none;min-height:3em}
+.apres-palco .desenho .pe span{font-size:1em}
+.apres-palco .comp{list-style:none;display:flex;flex-direction:column;gap:.5em;width:min(100%,24em)}
+.apres-palco .comp li{text-align:left;font-weight:700;line-height:1.2}
+.apres-palco .comp li>span{display:flex;justify-content:space-between;gap:.5em;font-size:max(var(--fs-mini,12px),.85em);color:var(--text2)}
+.apres-palco .comp li i{display:block;height:.8em;background:var(--text2);border-radius:3px;margin-top:.15em}
+.apres-palco .comp li.destaque i{background:var(--brass)}
+.apres-palco .comp li.destaque>span{color:var(--text)}
+.apres-palco .chip.alerta{border-color:var(--red)}
+.apres-palco .degraus{list-style:none;display:flex;flex-direction:column-reverse;gap:.25em;width:min(100%,22em)}
+.apres-palco .degraus li{display:flex;gap:.6em;align-items:baseline;text-align:left;font-weight:700;background:var(--paper);border:1px solid var(--border);border-left:4px solid var(--brass);border-radius:var(--radius-sm);padding:.28em .7em;line-height:1.2}
+.apres-palco .degraus b{font-family:var(--fd);color:var(--brass-txt);font-size:1.15em;white-space:nowrap}
+.apres-palco .trilho{position:relative;flex:1 1 0;min-height:0;width:min(100%,20em);margin-bottom:.4em}
+.apres-palco .trilho .eixo{position:absolute;left:3.6em;top:0;bottom:0;border-left:3px solid var(--text)}
+.apres-palco .trilho .el{position:absolute;left:0;right:0;height:0;display:flex;align-items:center}
+.apres-palco .trilho .marca b{font-family:var(--fd);font-size:1.3em;width:2.6em;text-align:right;white-space:nowrap}
+.apres-palco .trilho .marca::after{content:"";width:1.6em;border-top:3px solid var(--brass);margin-left:.35em}
+.apres-palco .trilho .nota span{margin-left:7em;font-size:.85em;font-weight:700;text-align:left;line-height:1.15}
+.apres-palco .fichas{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.3em;width:min(100%,26em)}
+.apres-palco .fichas li{display:flex;align-items:center;gap:.45em;text-align:left;font-weight:700;line-height:1.15;background:var(--paper);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.3em .5em;font-size:max(var(--fs-mini),.85em)}
+.apres-palco .fichas li.destaque{border-color:var(--brass);box-shadow:inset 0 0 0 1.5px var(--brass)}
+.apres-palco .fichas b{font-family:var(--fd);color:var(--brass-txt);font-size:1.4em;min-width:1em;text-align:center}
+.apres-palco .fichas.uma{grid-template-columns:1fr;width:min(100%,20em)}
+@container (min-aspect-ratio:17/10){.apres-palco .fichas{grid-template-columns:repeat(3,1fr);width:min(100%,40em)}.apres-palco .fichas.uma{grid-template-columns:1fr 1fr}}
+@container (min-aspect-ratio:17/10){
+  .apres-palco .cena{font-size:clamp(14px,min(3.6cqw,6.2cqh),30px);gap:.5em;padding:.6em}
+  .apres-palco .pergunta .corpo{flex-direction:row;justify-content:center;gap:2em}
+  .apres-palco .pergunta .txt{max-width:16em}
+  .apres-palco .pilha{display:grid;grid-template-columns:1fr 1fr;gap:.4em;width:min(100%,34em)}
+  .apres-palco .pilha li:nth-child(n){width:100%}
+  .apres-palco .lista{gap:.3em}.apres-palco .lista li{padding:.3em .7em}
+}
+.apres-palco .cena.pergunta:has(.chip+.chip+.chip){font-size:clamp(14px,min(4.6cqw,4.5cqh),27px)}
+@container (max-height:420px){
+  .apres-palco .cena.passos:has(li:nth-child(5)),.apres-palco .cena.grade{font-size:14px;gap:.35em;padding:.6em}
+  .apres-palco .cena.passos:has(li:nth-child(5)) .lista{display:grid;grid-template-columns:1fr 1fr;width:min(100%,36em)}
+  .apres-palco .cena.grade .fichas{grid-template-columns:repeat(3,1fr);width:min(100%,40em)}
+  .apres-palco .cena.grade .fichas.uma{grid-template-columns:1fr 1fr}
+  .apres-palco .cena.numero:has(.chip+.chip+.chip){font-size:14px;gap:.35em;padding:.6em}
+  .apres-palco .cena.numero:has(.chip+.chip+.chip) .num{font-size:3.6em}
+  .apres-palco .cena.numero:has(.chip+.chip+.chip) .fio{display:none}
+}
+.apres-palco .pergunta .txt{display:flex;flex-direction:column;align-items:center;gap:.6em}
+@container (max-width:300px){
+  .apres-palco .cena{font-size:14px;gap:.4em;padding:.6em}
+  .apres-palco .pergunta .esq{display:none}
+  .apres-palco .capa h2{font-size:2em}
+  .apres-palco .lista{gap:.3em}
+  .apres-palco .lista li{padding:.3em .5em}
+  .apres-palco .fichas{gap:.2em}
+}
+@container (max-width:340px){
+  .apres-palco .cena.grade{gap:.3em;padding:.4em}
+  .apres-palco .cena.grade h2{font-size:1.35em}
+  .apres-palco .cena.grade .fichas{gap:.2em}
+  .apres-palco .cena.grade .fichas li{font-size:var(--fs-mini,12px);gap:.3em;padding:.2em .35em}
+}
+/*APRESENTACAO-MOTOR:FIM:CSS*/
 </style>
 </head>
 <body>
@@ -7378,7 +7536,7 @@ async function _limparAudiosObsoletos(){
       rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>rej(rq.error);
     });
     const velhas=chaves.filter(k=>{
-      const m=/^(?:[pm]2?\|)?([^:|]+)[:|](\d+)/.exec(String(k));
+      const m=/^(?:[cpm]2?\|)?([^:|]+)[:|](\d+)/.exec(String(k));
       if(!m||!Object.prototype.hasOwnProperty.call(a,m[1]))return false;
       const av=a[m[1]]&&a[m[1]].audio&&a[m[1]].audio.av;
       return String(av)!==m[2];
@@ -11057,7 +11215,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.485';
+const APP_VERSAO='v1.486';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -15085,6 +15243,235 @@ async function _carregarMetaAula(t){
     return m;
   }catch(e){return null;}
 }
+/*APRESENTACAO-MOTOR:INICIO:JS*/
+// b326: render(t) guiado so por tempo. Fonte unica do app e dos Reels: nada aqui pode usar funcao ou variavel do app.
+const APRES=(function(){
+const APRES_SOBE=.3; /* segundos de AULA: o elemento termina de entrar no instante em que é citado */
+/* mesma tabela do sanitize() do app; o motor tem a sua para rodar fora dele */
+const ENT={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'};
+const esc=s=>s==null?'':String(s).replace(/[&<>"']/g,x=>ENT[x]);
+const tem=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+/* títulos em caixa alta não podem transformar unidade nem sigla (m², PrPCI) */
+const tx=s=>esc(s).replace(/m²|PrPCI/g,'<span class="un">$&</span>');
+const el=(t,html,tag,cls,extra)=>`<${tag||'div'} class="el ${cls||''}" data-t="${t}" ${extra||''}>${html}</${tag||'div'}>`;
+const ESQ={predio:['cota','bloco','telhado','q'],mezanino:['andar','mz','pil'],setas:['cima','baixo']};
+/* esquemas em SVG: a base fica sempre; cada "parte" aparece no instante do seu elemento */
+const L=(x1,y1,x2,y2,cor='text',w=2,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--${cor});stroke-width:${w}" ${extra}/>`;
+const R=(x,y,w,h,cor='text',cheio)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" style="${cheio?`fill:var(--${cor});fill-opacity:${cheio}`:'fill:none'};stroke:var(--${cor});stroke-width:2"/>`;
+/* seta com ponta em (x2,y2); dupla = ponta nos dois lados */
+const SETA=(x1,y1,x2,y2,cor='brass',dupla)=>{
+  const p=(x,y,a)=>`<path d="M${x} ${y}l${-9*Math.cos(a)+5*Math.sin(a)} ${-9*Math.sin(a)-5*Math.cos(a)}l${-10*Math.sin(a)} ${10*Math.cos(a)}z" style="fill:var(--${cor})"/>`;
+  const a=Math.atan2(y2-y1,x2-x1);
+  return L(x1,y1,x2,y2,cor,3)+p(x2,y2,a)+(dupla?p(x1,y1,a+Math.PI):'');
+};
+const T=(x,y,t,extra='')=>t?`<text x="${x}" y="${y}" ${extra}>${esc(t)}</text>`:'';
+const DESENHOS={
+  piso:{vb:'0 0 240 190',base:L(30,30,30,175)+L(200,30,200,175)+L(30,175,200,175)+L(30,105,200,105)+L(30,40,200,40),partes:{
+    laje:()=>L(30,175,200,175,'brass',7)+L(30,105,200,105,'brass',7),
+    volume:()=>R(32,108,166,63,'brass',.2),
+    cobertura:()=>R(32,43,166,59,'brass',.2)+L(30,22,200,22,'brass',2,'stroke-dasharray="6 5"'),
+    laje2:()=>L(30,175,200,175,'brass',7)+L(30,105,200,105,'brass',7),
+    volume2:()=>R(32,108,166,63,'brass',.2),
+    area:()=>L(30,105,200,105,'brass',7)+SETA(36,88,194,88,'brass',1),
+    altura:()=>SETA(218,175,218,40,'brass',1)}},
+  mz:{vb:'0 0 240 180',base:R(20,20,200,145),partes:{
+    mz:()=>R(20,88,120,8,'brass',1)+L(137,96,137,165,'brass',3),
+    divide:()=>R(23,23,114,63,'brass',.18)+R(23,99,111,63,'brass',.18),
+    loja:()=>R(32,62,28,24)+R(64,68,24,18)+R(92,56,20,30)+`<path d="M200 165h-12v-14h-12v-14h-12v-14h-12v-14h-12v-13" style="fill:none;stroke:var(--text);stroke-width:2"/>`}},
+  altura:{vb:'0 0 300 225',base:R(105,60,95,90)+L(105,90,200,90)+L(105,120,200,120)+`<path d="M105 60V36h95v24" style="fill:none;stroke:var(--text);stroke-width:2"/>`+R(150,16,34,20)+L(10,150,290,150,'text2',3),partes:{
+    sub:()=>R(105,150,95,58)+L(105,180,200,180),
+    descarga:()=>L(80,150,215,150,'brass',5),
+    porta:()=>R(105,126,18,24,'brass',.5)+SETA(123,139,150,139),
+    topo:()=>L(105,60,200,60,'brass',6), topo2:()=>L(105,60,200,60,'brass',8),
+    desc:e=>SETA(92,150,92,60,'brass',1)+T(4,110,e.rot),
+    asc:e=>SETA(92,150,92,208,'brass',1)+L(98,208,200,208,'brass',5)+T(4,184,e.rot),
+    nao:()=>L(143,8,192,50,'red',4)+L(192,8,143,50,'red',4),
+    cima:()=>SETA(232,148,232,62), baixo:()=>SETA(232,152,232,206),
+    fdesce:()=>SETA(250,62,250,146)+`<circle cx="180" cy="50" r="6" style="fill:var(--brass)"/>`,
+    fsobe:()=>SETA(250,206,250,154)+`<circle cx="180" cy="196" r="6" style="fill:var(--brass)"/>`}},
+  balanco:{vb:'0 0 300 200',base:`<path d="M140 180V125H95V30H235V180" style="fill:none;stroke:var(--text);stroke-width:2"/>`+L(140,125,235,125)+L(95,93,235,93)+L(95,61,235,61)+L(10,180,290,180,'text2',3),partes:{
+    proj:()=>L(140,8,140,180,'brass',3,'stroke-dasharray="7 5"'),
+    bal:()=>R(95,30,45,95,'brass',.2),
+    fachada:()=>L(140,125,140,180,'brass',7),
+    max:e=>SETA(95,18,140,18,'brass',1)+T(8,22,e.rot),
+    marq:()=>R(108,145,32,6,'text2',.5)+L(100,134,132,166,'red',3)+L(132,134,100,166,'red',3)}},
+  pasta:{vb:'0 0 300 200',base:`<path d="M20 50h70l12 18h92v112H20z" style="fill:none;stroke:var(--text);stroke-width:2"/>`,partes:{
+    ppci:e=>R(20,68,174,112,'brass',.14)+T(32,88,e.rot),
+    prpci:e=>R(48,100,86,66,'brass',.3)+T(60,138,e.rot),
+    pspci:e=>R(150,116,34,50,'text2',.18)+T(146,110,e.rot),
+    appci:e=>SETA(198,124,228,124,'brass')+R(232,88,54,72,'brass',.2)+T(236,80,e.rot)}}
+};
+const desenho=c=>{
+  const d=DESENHOS[c.esquema], leg=c.els.filter(e=>e.txt);
+  return `<p class="sobre">${esc(c.titulo)}</p><svg viewBox="${d.vb}" aria-hidden="true">${d.base}`
+    +c.els.filter(e=>tem(d.partes,e.parte)).map(e=>`<g class="el" data-t="${e.t}">${d.partes[e.parte](e)}</g>`).join('')
+    +'</svg><div class="pe">'+leg.map((e,i)=>el(e.t,esc(e.txt),'span','',leg[i+1]?`data-ate="${leg[i+1].t}"`:'')).join('')+'</div>';
+};
+/* um desenhista por tipo de cena; o motor não conhece o conteúdo */
+const TIPOS={
+  desenho,
+  grade:c=>`<h2>${tx(c.titulo)}</h2><ul class="fichas${c.colunas===1?' uma':''}">`+c.els.filter(e=>!e.chip).map(e=>el(e.t,`${e.letra?`<b>${esc(e.letra)}</b>`:''}<span>${esc(e.txt)}</span>`,'li',e.destaque?'destaque':'')).join('')+'</ul>'+c.els.filter(e=>e.chip).map(e=>el(e.t,esc(e.txt),'p','chip')).join(''),
+  barras:c=>`<h2>${tx(c.titulo)}</h2><ul class="comp">`+c.els.filter(e=>!e.veredito).map(e=>el(e.t,`<span><span>${esc(e.rotulo)}</span><span>${esc(e.txt)}</span></span><i style="width:${e.valor/c.max*100}%"></i>`,'li',e.destaque?'destaque':'')).join('')+'</ul>'+c.els.filter(e=>e.veredito).map(e=>el(e.t,esc(e.txt),'p','chip'+(e.alerta?' alerta':''))).join(''),
+  escada:c=>`<h2>${tx(c.titulo)}</h2><ol class="degraus">`+c.els.map(e=>el(e.t,`<b>Tipo ${esc(e.n)}</b><span>${esc(e.txt)}</span>`,'li')).join('')+'</ol>',
+  regua:c=>`<h2>${tx(c.titulo)}</h2><div class="trilho"><div class="eixo"></div>`+c.els.map(e=>el(e.t,e.nota?`<span>${esc(e.txt)}</span>`:`<b>${esc(e.txt)}</b>`,'div',e.nota?'nota':'marca',`style="bottom:${e.m/c.max*100}%"`)).join('')+'</div>',
+  capa:c=>`<p class="sobre">${esc(c.sobre)}</p><h2>${tx(c.titulo)}</h2><div class="fio"></div>`+c.els.map(e=>el(e.t,esc(e.txt),'p','chip')).join(''),
+  numero:c=>`<div class="num${String(c.numero).length>4?' longo':''}">${esc(c.numero)}</div><p class="sobre">${esc(c.rotulo)}</p><div class="fio"></div>`+c.els.map(e=>el(e.t,esc(e.txt),'p','chip')).join(''),
+  passos:c=>`<h2>${tx(c.titulo)}</h2><ol class="lista">`+c.els.map((e,i)=>el(e.t,`<b>${i+1}</b><span>${esc(e.txt)}</span>`,'li')).join('')+'</ol>',
+  linha:c=>`<h2>${tx(c.titulo)}</h2><ol class="lista">`+c.els.map(e=>el(e.t,`<b>${esc(e.data)}</b><span>${esc(e.txt)}</span>`,'li','marco')).join('')+'</ol>',
+  pergunta:c=>`<div class="corpo">${c.esquema?`<div class="esq ${c.esquema}" aria-hidden="true">${ESQ[c.esquema].map(k=>`<i class="${k}">${k==='q'?'?':''}</i>`).join('')}</div>`:''}<div class="txt"><p class="sobre">${tx(c.sobre||'Pergunta '+c.n)}</p><h2>${tx(c.titulo)}</h2>${c.els.map(e=>el(e.t,esc(e.txt),'p','chip')).join('')}</div></div><div class="tempo" aria-hidden="true"><i></i></div>`,
+  pilha:c=>`<p class="sobre">${esc(c.titulo)}</p><ol class="pilha">`+c.els.map(e=>el(e.t,`<strong>${esc(e.txt)}</strong><small><em>${esc(e.nivel)}</em> · ${esc(e.nota)}</small>`,'li','',`data-atual="${e.ate}"`)).join('')+'</ol><div class="pe">'+c.rodapes.map(r=>el(r.t,esc(r.txt),'span','',`data-ate="${r.ate}"`)).join('')+'</div>',
+  comparacao:c=>`<h2>${tx(c.titulo)}</h2>`+(c.els.some(e=>!e.chip)?'<div class="par">'+c.els.filter(e=>!e.chip).map(e=>el(e.t,`<small>${esc(e.rotulo)}</small><strong${/\S{11}/.test(e.txt)?' class="longo"':''}>${tx(e.txt)}</strong>`,'div',e.alerta?'alerta':'')).join('')+'</div>':'')+c.els.filter(e=>e.chip).map(e=>el(e.t,esc(e.txt),'p','chip')).join('')
+};
+/* estado derivado só do tempo: ir, voltar, pausar, mudar velocidade e renderizar quadro a quadro dão o mesmo resultado */
+function criarApresentacao(box,roteiro,op){
+  op=op||{};
+  let atual=-1;
+  const C=roteiro.cenas, p=x=>x<0?0:x>1?1:x, suave=x=>1-Math.pow(1-p(x),3);
+  const cenaEm=t=>{let i=C.length-1;while(i>0&&t<C[i].t0)i--;return i;};
+  /* corte=true (pausado, salto): a cena nova aparece inteira; tocando ou no Reel, entra esmaecendo */
+  return {cenaEm,render(t,corte){
+    const i=cenaEm(t), c=C[i];
+    if(i!==atual){atual=i;box.innerHTML=`<section class="cena ${c.tipo}${c.sobrio?' sobrio':''}" data-i="${i}">${TIPOS[c.tipo](c)}</section>`;}
+    const parado=!!op.reduzido;
+    box.firstElementChild.style.opacity=parado||corte||!c.t0?1:.35+.65*p((t-c.t0)/APRES_SOBE);
+    box.querySelectorAll('.el').forEach(n=>{
+      const te=+n.dataset.t, sai=n.dataset.ate?+n.dataset.ate-APRES_SOBE:Infinity;
+      const on=t>=te-(parado?0:APRES_SOBE)&&t<sai+(parado?APRES_SOBE:0);
+      const k=!on?0:parado?1:suave((t-(te-APRES_SOBE))/APRES_SOBE);
+      n.classList.toggle('on',on);n.setAttribute('aria-hidden',!on);
+      n.style.opacity=k;
+      n.style.transform=parado||k===1||n.closest('svg')||n.closest('.trilho')?'':`translateY(${(.6*(1-k)).toFixed(3)}em)`;
+      if(n.dataset.atual)n.classList.toggle('atual',on&&t<+n.dataset.atual-APRES_SOBE);
+    });
+    const b=box.querySelector('.tempo i');if(b)b.style.transform=`scaleX(${p((t-c.t0)/(c.t1-c.t0))})`;
+  }};
+}
+return {criar:criarApresentacao,TIPOS,ESQ,DESENHOS,esc};
+})();
+/*APRESENTACAO-MOTOR:FIM:JS*/
+// ── b326 APRESENTACAO: cenas sincronizadas com o audio. Outra forma de ver a MESMA aula: conta como ouvir (_usoAulaTick) e nao toca
+// BKT/FSRS/meta. Cenas em aulas_audio/<t>/v<av>/cenas (string JSON), buscadas so quando o aluno escolhe o modo; `audio.cenas` e a
+// VERSAO das cenas (publicar_cenas_aula.js): mudou o conteudo sem mudar o audio, a chave do cache muda junto. Preferencia so no aparelho.
+function _chaveCenas(t,av,v){return 'c|'+t+'|'+av+'|'+v;}
+function _apagarCenasAula(t,av,ate){return _idbEscrever(AULAS_AUDIO_STORE,st=>{for(let v=1;v<=ate&&v<=999;v++)st.delete(_chaveCenas(t,av,v));});}
+// Tipos, desenhos e esquemas por lista fechada (a do motor). Campo faltando estoura no desenho de prova, nao no meio da aula.
+function _cenasValidas(o,t,av){
+  try{
+    if(!o||o.aula!==t||o.av!==av||!Array.isArray(o.cenas)||!o.cenas.length)return null;
+    const num=Number.isFinite,tem=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
+    let ant=-1;
+    for(const c of o.cenas){
+      if(!c||!tem(APRES.TIPOS,c.tipo)||!num(c.t0)||!num(c.t1)||c.t0<=ant||c.t1<c.t0||!Array.isArray(c.els)||(c.max!==undefined&&!(num(c.max)&&c.max>0)))return null;
+      ant=c.t0;
+      if(c.tipo==='desenho'&&!tem(APRES.DESENHOS,c.esquema))return null;
+      if(c.tipo==='pergunta'&&c.esquema&&!tem(APRES.ESQ,c.esquema))return null;
+      if(c.els.concat(c.rodapes||[]).some(e=>!e||!num(e.t)||(e.ate!==undefined&&!num(e.ate))||(e.m!==undefined&&!num(e.m))||(e.valor!==undefined&&!num(e.valor))))return null;
+      APRES.TIPOS[c.tipo](c);
+    }
+    return o;
+  }catch(e){return null;}
+}
+async function _carregarCenas(t){
+  const info=(aulasDados()[t]||{}).audio;
+  if(!info||!info.cenas)return null;
+  try{
+    const ch=_chaveCenas(t,info.av,info.cenas);
+    const emCache=await _lerAudioAulaCache(ch);
+    if(typeof emCache==='string'){
+      let o=null;try{o=_cenasValidas(JSON.parse(emCache),t,info.av);}catch(e){}
+      if(o)return o;
+      _apagarAudioAulaCache(ch);
+    }
+    if(navigator.onLine===false)return null;
+    const snap=await withTimeout(db.ref(`aulas_audio/${t.replace(/\./g,'_')}/v${info.av}/cenas`).get(),15000);
+    const bruto=snap.val();
+    if(typeof bruto!=='string')return null;
+    const o=_cenasValidas(JSON.parse(bruto),t,info.av);
+    if(o){_gravarAudioAulaCache(ch,bruto);_apagarCenasAula(t,info.av,info.cenas-1);}
+    return o;
+  }catch(e){return null;}
+}
+function _aplModoSalvo(){try{return localStorage.getItem('aulaModo')==='apres';}catch(e){return false;}}
+function _aplReduz(){return typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function _aplSegMarcar(){
+  const p=_pa,a=document.getElementById('apl-seg-ap'),x=document.getElementById('apl-seg-txt');
+  if(!p||!a||!x)return;
+  a.setAttribute('aria-pressed',p.querApres?'true':'false');
+  x.setAttribute('aria-pressed',!p.querApres&&!p.oculto?'true':'false');   // texto oculto: nenhum dos dois marcado
+  a.textContent=p.carregandoCenas&&p.querApres?'Carregando…':'Apresentação';
+}
+// Toque do aluno. "Texto" mostra o texto (mesmo que estivesse oculto). Nao mexe no audio.
+function aplModo(apres){
+  const p=_pa;
+  if(!p)return;
+  try{localStorage.setItem('aulaModo',apres?'apres':'texto');if(!apres)localStorage.setItem('aulaTexto','1');}catch(e){}
+  if(!apres)p.oculto=false;
+  _aplModoAplicar(!!apres);
+}
+async function _aplModoAplicar(quer){
+  const p=_pa;
+  if(!p)return;
+  p.querApres=quer;
+  if(!quer){_aplApresDesligar();return;}
+  _aplSegMarcar();
+  if(p.apres||p.carregandoCenas)return;
+  let rot=p.cenas;
+  if(!rot){
+    p.carregandoCenas=true;_aplSegMarcar();
+    rot=await _carregarCenas(p.t);
+    if(_pa!==p)return;   // saiu ou trocou de aula enquanto carregava
+    p.carregandoCenas=false;p.cenas=rot;
+  }
+  if(!p.querApres){_aplSegMarcar();return;}
+  if(!rot){_aplApresFalhou(navigator.onLine===false?'Sem conexão e a apresentação desta aula ainda não está neste aparelho. A aula segue no modo normal.':'Não foi possível carregar a apresentação. A aula segue no modo normal.');return;}
+  _aplApresLigar();
+}
+function _aplApresFalhou(msg){
+  const p=_pa;
+  if(!p)return;
+  p.cenas=null;p.querApres=false;
+  _aplApresDesligar();
+  showToast(msg);
+}
+function _aplApresLigar(){
+  const p=_pa,box=document.getElementById('apl-apres'),r=document.getElementById('apl');
+  if(!p||!box||!r)return;
+  p.ap=APRES.criar(box,p.cenas,{reduzido:_aplReduz()});
+  p.apres=true;box.hidden=false;r.classList.add('apl--apres');
+  const atu=document.getElementById('apl-f'+p.iFala);
+  if(atu)atu.setAttribute('tabindex','-1');   // letra invisivel nao recebe foco do teclado
+  _aplTextoAplicar();
+  _aplApresDesenhar();_aplLaco();
+}
+function _aplApresDesligar(){
+  const p=_pa;
+  if(!p)return;
+  const estava=p.apres;
+  _aplLacoParar();
+  p.apres=false;p.ap=null;
+  const box=document.getElementById('apl-apres'),r=document.getElementById('apl');
+  if(box){box.hidden=true;box.innerHTML='';}
+  if(r)r.classList.remove('apl--apres');
+  const atu=document.getElementById('apl-f'+p.iFala);
+  if(atu)atu.removeAttribute('tabindex');
+  _aplTextoAplicar();
+  if(estava&&p.iFala>=0)_aplRolar(p.iFala,true);
+}
+// O quadro depende so do tempo do audio; pausado = cena inteira, sem meio da entrada.
+function _aplApresDesenhar(){
+  const p=_pa;
+  if(!p||!p.apres||!p.ap)return;
+  try{p.ap.render(p.a.currentTime||0,p.a.paused);}
+  catch(e){_errPush('apresentacao '+p.t+': '+(e&&e.message),'',0,0);_aplApresFalhou('Não foi possível mostrar a apresentação. A aula segue no modo normal.');}
+}
+// Laco de quadro so com o audio tocando e a tela visivel; movimento reduzido fica no timeupdate.
+function _aplLaco(){
+  const p=_pa;
+  if(!p||!p.apres||p.raf||p.a.paused||p.a.ended||document.hidden||_aplReduz())return;
+  p.raf=requestAnimationFrame(()=>{p.raf=0;if(_pa!==p)return;_aplApresDesenhar();_aplLaco();});
+}
+function _aplLacoParar(){const p=_pa;if(p&&p.raf){cancelAnimationFrame(p.raf);p.raf=0;}}
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden)_aplLacoParar();else{_aplApresDesenhar();_aplLaco();}});}catch(e){}
 const _APL_IC={
   play:'<svg class="apl-ic apl-ic--cheio" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>',
   pause:'<svg class="apl-ic apl-ic--cheio" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6.5" y="5" width="3.8" height="14" rx="1"/><rect x="13.7" y="5" width="3.8" height="14" rx="1"/></svg>',
@@ -15099,11 +15486,13 @@ const _APL_IC={
 function _playerAulaHTML(t){
   const area=TOPICOS[t]&&TOPICOS[t].a;
   const acc=/^AT[1-5]$/.test(area||'')?`var(--${area.toLowerCase()}-dk)`:'var(--ember)';
-  return `<div class="apl" id="apl" style="--apl-acc:${acc}">
+  const cen=!!((aulasDados()[t]||{}).audio||{}).cenas;   // b326: sem cenas nao ha seletor nem palco
+  return `<div class="apl${cen?' apl--tem-cenas':''}" id="apl" style="--apl-acc:${acc}">
     <button type="button" class="apl-fechar" id="apl-fechar" aria-label="Fechar tela cheia" onclick="aplCheio(false)">${_APL_IC.baixo}</button>
     <button type="button" class="apl-exp" id="apl-exp" aria-label="Abrir em tela cheia" aria-haspopup="dialog" onclick="aplCheio(true)">${_APL_IC.expandir}</button>
     <div class="apl-capa" id="apl-capa"></div>
     <audio id="apl-audio" preload="metadata" aria-label="Áudio da aula ${sanitize(nomeTopico(t))}" src="${_aulaAudioUrl}"></audio>
+    ${cen?`<div class="apl-seg" role="group" aria-label="Modo de exibição"><button type="button" id="apl-seg-txt" aria-pressed="true" onclick="aplModo(false)">Texto</button><button type="button" id="apl-seg-ap" aria-pressed="false" onclick="aplModo(true)">Apresentação</button></div><div class="apl-apres apres-palco" id="apl-apres" aria-hidden="true" hidden></div>`:''}
     <div class="apl-barra">
       <div class="apl-partes" id="apl-partes" role="group" aria-label="Partes da aula" hidden></div>
       <div class="apl-trilho"><input type="range" class="apl-seek" id="apl-seek" min="0" max="0" step="1" value="0" aria-label="Posição na aula" oninput="aplSeek(this.value)">
@@ -15133,7 +15522,7 @@ function _playerAulaHTML(t){
 function _aplIniciar(t){
   const a=document.getElementById('apl-audio');
   let oculto=false;try{oculto=localStorage.getItem('aulaTexto')==='0';}catch(e){}
-  _pa={t,a,meta:null,falas:[],caps:[],iFala:-2,iCap:-1,rolarEm:0,oculto,viz:[],marcasDur:0,tocando:null,seg:-1,durBarra:-1,partes:[],cartao:-1,ultT:0,kBarra:-2,ptDur:0,pbT:null,capLim:[]};
+  _pa={t,a,meta:null,falas:[],caps:[],iFala:-2,iCap:-1,rolarEm:0,oculto,viz:[],marcasDur:0,tocando:null,seg:-1,durBarra:-1,partes:[],cartao:-1,ultT:0,kBarra:-2,ptDur:0,pbT:null,capLim:[],apres:false,querApres:false,carregandoCenas:false,cenas:null,ap:null,raf:0};
   ['timeupdate','loadedmetadata','durationchange','seeked','ratechange'].forEach(ev=>a.addEventListener(ev,_aplAtualizar));
   ['play','pause','ended'].forEach(ev=>a.addEventListener(ev,_aplEstado));
   a.addEventListener('ended',_pbFimAula);
@@ -15146,6 +15535,7 @@ function _aplIniciar(t){
   _aplCapa();
   _aplEstado();
   _aplMSHandlers();
+  if(document.getElementById('apl-seg-ap')&&_aplModoSalvo())_aplModoAplicar(true);
 }
 function _aplDur(p){const d=p.a.duration;return isFinite(d)&&d>0?d:(p.meta?p.meta.dur:0);}
 function _aplAplicarMeta(m){
@@ -15173,9 +15563,10 @@ function _aplAplicarMeta(m){
 function _aplTextoAplicar(){
   const p=_pa,r=document.getElementById('apl');
   if(!p||!r)return;
-  r.classList.toggle('apl--sem-texto',p.oculto||!p.falas.length);
+  r.classList.toggle('apl--sem-texto',!p.apres&&(p.oculto||!p.falas.length));
   const tb=document.getElementById('apl-txt-btn');
-  if(tb)tb.textContent=p.oculto?'Mostrar texto':'Ocultar texto';
+  if(tb){tb.textContent=p.oculto?'Mostrar texto':'Ocultar texto';tb.hidden=p.apres||!p.falas.length;}
+  _aplSegMarcar();
 }
 function aplTexto(){
   const p=_pa;
@@ -15281,13 +15672,14 @@ function _aplAtualizar(e){
     if(i!==p.iFala){
       const ant=document.getElementById('apl-f'+p.iFala),atu=document.getElementById('apl-f'+i);
       if(ant){ant.removeAttribute('aria-current');ant.setAttribute('tabindex','-1');}   // só a fala atual entra no Tab (a letra tem centenas de botões)
-      if(atu){atu.setAttribute('aria-current','true');atu.removeAttribute('tabindex');_aplRolar(i,false);}
+      if(atu){atu.setAttribute('aria-current','true');if(!p.apres)atu.removeAttribute('tabindex');_aplRolar(i,false);}
       p.iFala=i;
       _aplVizinhas(i);
     }
   }
   if(e&&(e.type==='seeked'||e.type==='ratechange'||e.type==='loadedmetadata'||e.type==='durationchange'))_aplPos();
   if(_vis&&_vis.viva)_vivaSync(false);   // b295: Aula viva (só quando o mapa está aberto)
+  _aplApresDesenhar();
 }
 // b280: o roteiro foi escrito em partes (cada uma retoma a anterior), então o player PAUSA no fim de cada parte e mostra um
 // cartão com "Continuar" (segmentação com ritmo do aluno: Rey et al. 2019, meta-análise). `partes` = início de cada parte no áudio;
@@ -15588,6 +15980,7 @@ function _aplEstado(){
   }
   if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=tocando?'playing':'paused';}catch(e){}
   _aplPos();
+  _aplApresDesenhar();_aplLaco();
 }
 function aplAlternar(){
   const p=_pa;
@@ -15774,6 +16167,7 @@ function _aplPos(){
 }
 function _aplDestruir(){
   const havia=!!_pa;   // b279: sem player aberto (navTo comum) não mexe na Media Session de ninguém
+  _aplLacoParar();
   if(_pa&&_pa.a)_pa.a.pause();
   _aplWake(false);   // b308 c3
   _pa=null;
@@ -15806,6 +16200,7 @@ async function removerAudioAulaDoAparelho(t){
   await _apagarPartesAula(t,info.av,info.partes);
   await _apagarAudioAulaCache(_chaveMetaAula(t,info.av));
   await _apagarAudioAulaCache('m|'+t+'|'+info.av);   // chave antiga do meta (b276), sem `partes`
+  await _apagarCenasAula(t,info.av,info.cenas||0);
   _encerrarAudioAula();
   if(aulaAtual===t)renderAulas();
 }
