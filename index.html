@@ -10162,7 +10162,7 @@ function _cenaPorTempo(secao,c){
   }
   _scrollCenas.push({el:secao,cb:function(){},docTop:0,docBottom:0,medir:function(){
     c.medir();
-    if(fallback)tentarFinal();
+    if(fallback){if(resolvido)quadro(fimDe());else tentarFinal();}
     else if(ultimo!==null)c.desenhar(ultimo); // redimensionar limpa o canvas: repinta o quadro atual
   }});
   if(fallback){
@@ -11317,7 +11317,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.495';
+const APP_VERSAO='v1.496';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
