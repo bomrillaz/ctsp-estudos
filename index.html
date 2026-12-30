@@ -1904,6 +1904,9 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
 .mat-box .mat-nota{font-size:12px;margin-top:12px;}
 .bv-passos{margin:12px 0 8px;padding-left:20px;}
 .bv-passos li{margin-bottom:8px;}
+#bv-teste{margin-top:8px;}
+#bv-teste .bv-comece{margin-top:12px;}
+#bv-prox{margin-top:12px;}
 .bv-contato a{color:var(--text);font-weight:700;text-decoration:underline;display:inline-block;padding:4px 0;}
 @media (min-width:768px){.mat-box{border-radius:24px;}}
 .cp-op{margin-top:10px;min-height:60px;}
@@ -2317,7 +2320,7 @@ body.mascote-oculto .mascote,body.mascote-oculto .mascote-agua{visibility:hidden
   border:1px solid var(--glass-border);border-radius:var(--radius);
   box-shadow:0 8px 24px var(--sc-40);cursor:default;}
 .install-cta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 14px;}
-.install-cta .install-head{flex:1;min-width:0;padding:0;margin:0;border:none;}
+.install-cta .install-head{display:flex;align-items:center;gap:10px;flex:1 1 100%;min-width:0;padding:0;margin:0;border:none;}
 .install-cta .install-sub{flex:1 1 auto;min-width:120px;font-size:12px;color:var(--w-75);line-height:1.4;}
 .install-btn{border:none;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;}
 @media (min-width:1024px){.install-cta .install-btn{background:var(--w-12);border:1px solid var(--w-18);color:var(--on-solid);box-shadow:none;}}
@@ -3389,15 +3392,15 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <ol class="lp-passos">
         <li>
           <span class="lp-passo-n">1</span>
-          <div><h3>Você responde</h3><p>Questões, flashcards, resumos e aulas das cinco áreas temáticas do edital. Cada erro vira informação, não frustração.</p></div>
+          <div><h3>Você faz o nivelamento</h3><p>15 questões pelas 5 áreas do edital, uma vez só. É o ponto de partida do seu estudo.</p></div>
         </li>
         <li>
           <span class="lp-passo-n">2</span>
-          <div><h3>A plataforma mede</h3><p>Cada resposta ajusta a estimativa de quanto você domina aquele tópico, descontando acerto por sorte e erro por descuido.</p></div>
+          <div><h3>Você estuda a Sessão do dia</h3><p>Questões e flashcards na fila que o app monta. Resumos e aulas ficam à mão.</p></div>
         </li>
         <li>
           <span class="lp-passo-n">3</span>
-          <div><h3>O dia seguinte se ajusta</h3><p>A sessão do dia vem nesta ordem: revisão vencida primeiro, tópico fraco depois, assunto novo por peso do edital.</p></div>
+          <div><h3>O dia seguinte se ajusta</h3><p>Cada resposta muda a estimativa do que você domina. Primeiro a revisão vencida, depois o ponto fraco e o assunto novo.</p></div>
         </li>
       </ol>
     </div>
@@ -4607,7 +4610,9 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
       <button type="button" class="apl-x pb-x" aria-label="Fechar" onclick="fecharBoasVindas()">&times;</button>
       <h2 id="bv-titulo">Comece por aqui</h2>
       <p id="bv-ate" hidden></p>
-      <ol class="bv-passos">
+      <div id="bv-teste" hidden></div>
+      <p id="bv-prox" hidden>O próximo passo é o simulado de nivelamento: 15 questões pelas 5 áreas, uma vez só. É com ele que o app passa a montar as suas sessões.</p>
+      <ol class="bv-passos" id="bv-lista">
         <li>Comece o dia pela Sessão do dia.</li>
         <li>Errou uma questão? Estude o tópico dela.</li>
         <li>Volte amanhã: a revisão já vem separada.</li>
@@ -4969,10 +4974,10 @@ async function _emailBateAdmin(email){
 }
 
 // ── Sanitize XSS ──
-// b317: MEUS MATERIAIS e BOAS-VINDAS nascem DESLIGADOS. Ligar só depois de: regra v25 publicada, PDFs enviados
+// b317: MEUS MATERIAIS e BOAS-VINDAS nascem com chave própria; as duas estão ligadas (materiais b324, boas-vindas b328). Exigiu: regra v25 publicada, PDFs enviados
 // (publicar_materiais.js), Termos/Política atualizados e Aviso publicado (planos/TERMOS_rascunho_materiais.md).
 const MATERIAIS_ON=true;
-const BOASVINDAS_ON=false;
+const BOASVINDAS_ON=true;
 const ASSINATURA_ATIVA_ON=true;   // b323: tela "Assinatura ativa" no 1º pagamento
 // Preço e link: fonte única. Sem link, o botão de compra (ou de amostra) não aparece. linkMensal é a oferta do mensalista.
 // amostra: arquivo público do próprio site (12 páginas), regerado por materiais/produtos/ebook/amostra.py.
@@ -6717,7 +6722,7 @@ function renderPatente(){
   if(typeof st.max!=='number'){patGravar({max:est.idx});return;}
   if(est.idx>st.max){
     const ini=document.getElementById('screen-inicio');
-    if(ini&&ini.classList.contains('active')&&!sessaoEstudoAberta()&&!usuarioOcupado()){patGravar({max:est.idx});abrirPatente('promocao',est);}
+    if(ini&&ini.classList.contains('active')&&!sessaoEstudoAberta()&&!usuarioOcupado()&&!(typeof _tutorialBloqueiaMascote==='function'&&_tutorialBloqueiaMascote())){patGravar({max:est.idx});abrirPatente('promocao',est);}
   }
 }
 function patRevisarRisco(){if(_patRisco&&_patRisco.topico)abrirIntro('topico',_patRisco.topico);}
@@ -10959,7 +10964,7 @@ async function initApp(){
   // cobrança vencida > deep link do ebook > tour do 1º acesso > splash.
   if(!consumirDeepLink()){
     let viu=false;try{viu=!!localStorage.getItem('tutorialVisto');}catch(_){viu=true;}
-    if(!viu)talvezIniciarTutorial(600);   // 1º acesso: tour puro, SEM splash na frente
+    if(!viu)talvezIniciarTutorial(600,true);   // 1º acesso: tour puro, SEM splash na frente
     else mostrarSplash();
   }else if(_tutorialAgendadoAte){_tutorialAgendadoAte=0;mascoteHome(false);}   // deep link: sem tour, a reacao adiada roda agora
 }
@@ -11286,7 +11291,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.492';
+const APP_VERSAO='v1.493';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11709,7 +11714,7 @@ function renderAvisoCobranca(){
   if(!userProfile||userProfile.admin)return;
   const st=estadoCobranca(userProfile);
   let cls='',ic='',txt='',sub='';
-  if(st.estado==='trial'&&st.dias<=TRIAL_DIAS){
+  if(st.estado==='trial'&&st.dias<=TRIAL_AVISO_DIAS){
     cls='info';ic='⏳';
     txt=`Seu teste grátis termina em ${st.dias} dia${st.dias!==1?'s':''}`;
     sub='Garanta o plano anual: 13 meses por 12 · R$ 39,90/mês no cartão.';
@@ -13446,6 +13451,7 @@ function finishQuiz(){
     saveProg();
     atualizarCardTreino();
   }
+  if(quizArea==='SESSAO')agendarConviteSessao();
   renderDashboard();
   mostrarFimSessao();   // tela de conclusão + próximos passos — lê quizArea, roda ANTES do reset
   // b171/D4: reset pós-leitura. Sem isso, quizArea='SESSAO' preso faz avaliarCard (naSessao)
@@ -17102,6 +17108,7 @@ async function makeAdmin(uid){
 // por isso o teste de 7 dias funciona retroativo, sem precisar carimbar ninguém.
 // Tudo mora em usuarios/$uid/cob: {plano, meio, prox, pago}. `prox` é o vencimento.
 const TRIAL_DIAS=7;            // teste grátis
+const TRIAL_AVISO_DIAS=3;      // faixa do Início só nos últimos dias do teste
 const COB_AVISO_DIAS=5;        // antecedência do aviso ao militar
 const COB_DIA_MS=86400000;
 const COB_MESES_ANUAL=13;      // 12 pagos + 1º mês grátis
@@ -18043,6 +18050,18 @@ const TOUR_PASSOS=[
      : 'A faixa aqui embaixo instala o app na tela inicial. Ele passa a abrir em tela cheia, funciona sem internet e libera o lembrete diário das revisões vencidas. Se quiser deixar para depois, o convite volta no menu ☰, em "Instalar app".'}
 ];
 
+// b328: o 1º acesso vê só 4 passos; TOUR_PASSOS (completo) continua no menu, em "Como funciona".
+const TOUR_CURTO=[
+  {tela:'inicio',sel:'.adapt-btn.rec',titulo:'Sessão do dia',
+   texto:'É por aqui que o seu dia começa. O app junta revisão, ponto fraco e assunto novo numa fila só.'},
+  {tela:'inicio',sel:'#metas-card',titulo:'Meta do dia',
+   texto:'São duas metas: questões e flashcards. Bateu as duas, o dia está feito.'},
+  {tela:'quiz',casco:true,sel:'#nav-quiz',titulo:'Quiz',
+   texto:'Aqui você treina a área ou o tópico que quiser. É opcional: o essencial já está na Sessão do dia.'},
+  {tela:'inicio',casco:true,sel:['#nav-mais','#nav-desk-resumos','#nav-desk-simulado','#nav-desk-consulta','#nav-desk-progresso'],titulo:'Onde achar o resto',
+   texto:()=>'Resumos, Simulado, Consulta e o seu progresso ficam '+(window.innerWidth>=1024?'no menu lateral':'em Mais')+'. Onde houver "?", toque para entender; o tutorial completo está no menu, em "Como funciona".'},
+];
+let _tourFonte=TOUR_PASSOS;
 let _tourIdx=0,_tourLista=[],_tourRAF=0,_tourFocoAnterior=null,_tourReMedir=0,_tourBannerFocado=null;
 // b259: mascote do tour (pose unica, criada 1x). _tourMTm = fade da troca de passo; _tourMAtivo = ja revelado neste passo; _tourMLugar = {x,y,espelha} do ultimo _tourPosicionar (null = sem lugar).
 let _tourMP=null,_tourMTm=0,_tourMAtivo=false,_tourMLugar=null,_tourMPasso=null;   // _tourMPasso = passo em que o mascote ja entrou (remontagem por resize no mesmo passo so reposiciona)
@@ -18262,7 +18281,7 @@ function _tourReposicionar(){
 // passo atual, senao o denominador pula na cara do usuario ("1 de 15" -> "14 de 14").
 function _tourRemontar(){
   const atual=_tourLista[_tourIdx];
-  const nova=TOUR_PASSOS.filter(_tourAplicavel);
+  const nova=_tourFonte.filter(_tourAplicavel);
   if(nova.length===_tourLista.length&&nova.every((p,i)=>p===_tourLista[i]))return false;
   const i=nova.indexOf(atual);
   _tourLista=nova;
@@ -18273,7 +18292,8 @@ function _tourAoRedimensionar(){
   if(_tourRemontar())_tourRender();else _tourReposicionar();
 }
 
-function iniciarTutorial(){
+function iniciarTutorial(curto){
+  _tourFonte=curto===true?TOUR_CURTO:TOUR_PASSOS;
   // _navToInner(...,true) em vez de navTo: mesma navegacao SINCRONA (§2), sem o
   // stagger de entrada que atrapalharia a medicao do primeiro passo.
   _navToInner('inicio',true);
@@ -18288,8 +18308,8 @@ function iniciarTutorial(){
   // display:'' nas plataformas elegíveis. simplify: o class-add manual de tour-ativo/
   // tour-oculto que existia aqui era redundante — _tourRender() (chamado à frente, mesmo
   // turno síncrono, sem repaint no meio) já sincroniza via _tourSincronizarBanner().
-  avaliarConviteInstalar();
-  _tourLista=TOUR_PASSOS.filter(_tourAplicavel);
+  if(_tourFonte===TOUR_PASSOS)avaliarConviteInstalar();
+  _tourLista=_tourFonte.filter(_tourAplicavel);
   if(!_tourLista.length){if(m)m.classList.add('hidden');return;}
   _tourIdx=0;_tourBannerFocado=null;
   _tourFocoAnterior=document.activeElement;
@@ -18325,9 +18345,14 @@ function fecharTutorial(e){
 // Gatilho automatico do 1o acesso. Chamada de DOIS pontos de entrada distintos --
 // usuario novo chega ao hub pelo fim do nivelamento (finishQuiz), nao pelo splash.
 // Deep link (#p=T1.1) de proposito NAO dispara: o usuario veio com intencao propria.
-function talvezIniciarTutorial(ms){
+function talvezIniciarTutorial(ms,daCarga){
   let viu;try{viu=localStorage.getItem('tutorialVisto');}catch(_){return;}
   if(viu){_assAvisar();_matAvisarLiberado();return;}
+  // b328: quem já usa o app e abre em aparelho novo não vê boas-vindas nem tour de novo.
+  if(daCarga&&_jaUsaOApp()){
+    try{localStorage.setItem('tutorialVisto','1');}catch(_){}
+    _tutorialAgendadoAte=0;mostrarSplash();return;
+  }
   _tutorialAgendadoAte=Date.now()+(ms||300)+TUTORIAL_AGENDA_TETO_MS;   // b257: ate abrir (ou desistir), o mascote da Home nao reage por tras do tour
   setTimeout(()=>{
     try{
@@ -18338,7 +18363,7 @@ function talvezIniciarTutorial(ms){
       const sp=document.getElementById('splash-screen');
       if(sp&&sp.classList.contains('active'))return;
       if(_bvPendente()){abrirBoasVindas();return;}   // b317: fecharBoasVindas() segue para o tour
-      iniciarTutorial();
+      iniciarTutorial(true);
     }finally{
       _tutorialAgendadoAte=_bvAberta()?Date.now()+600000:0;   // b317: com as boas-vindas na frente o mascote continua esperando
       mascoteHome(false); // desistiu: a reacao adiada roda agora; abriu: o gate do tour segura
@@ -18355,15 +18380,42 @@ function _bvPendente(){
   if(!BOASVINDAS_ON)return false;
   try{if(localStorage.getItem('boasVindasVista'))return false;}catch(_){return false;}
   const st=userStats||{};
-  return !((st.correct||0)+(st.wrong||0));
+  return !st.diagFeito&&!((st.correct||0)+(st.wrong||0));
+}
+// Conta com mais de 2 dias (mesmo corte do _item7Pos) e com estudo registrado.
+function _jaUsaOApp(){
+  const st=userStats||{};
+  const cri=Date.parse((currentUser&&currentUser.metadata&&currentUser.metadata.creationTime)||'');
+  return isFinite(cri)&&Date.now()-cri>=2*86400000&&!!(st.diagFeito||(st.correct||0)+(st.wrong||0));
+}
+// Resultado do Teste de Prontidão desta conta nova: da memória (o _item7Pos já consumiu) ou do aparelho.
+function _teResDaConta(){
+  if(!currentUser)return null;
+  if(_teResMem&&_teResMem.uid===currentUser.uid)return _teResMem.a;
+  const cri=Date.parse((currentUser.metadata&&currentUser.metadata.creationTime)||'');
+  let r=null;try{r=JSON.parse(localStorage.getItem('pr_teste_res')||'null');}catch(_){}
+  if(!r||!r.a||!isFinite(cri)||Date.now()-cri>=2*86400000||cri<(Number(r.ts)||0)-120000)return null;
+  return TESTE_AREAS.every(k=>r.a[k]&&Number.isInteger(r.a[k].c)&&Number.isInteger(r.a[k].t)&&r.a[k].t>=1)?r.a:null;
+}
+// Área para começar: menor proporção de acerto na amostra; empate pela maior cota do edital.
+function _bvTesteHTML(a){
+  const tot=TESTE_AREAS.reduce((s,k)=>s+a[k].c,0),n=TESTE_AREAS.reduce((s,k)=>s+a[k].t,0);
+  const fraca=[...TESTE_AREAS].sort((x,y)=>a[x].c/a[x].t-a[y].c/a[y].t||AI[y].n-AI[x].n)[0];
+  return '<p>No Teste de Prontidão você acertou <b>'+tot+' de '+n+'</b>.</p>'
+    +TESTE_AREAS.map(k=>'<div class="te-area"><span>'+sanitize(AI[k].nome)+'</span><b>'+a[k].c+' de '+a[k].t+'</b></div>').join('')
+    +'<p class="bv-comece">'+(tot===n?'Você acertou tudo na amostra.':'Pela amostra, vale começar por <b>'+sanitize(AI[fraca].nome)+'</b>.')+'</p>'
+    +'<p class="mat-nota">É só uma amostra: não dá nota nem prevê a prova.</p>';
 }
 function _bvMarcar(){try{localStorage.setItem('boasVindasVista','1');}catch(_){}}
 function abrirBoasVindas(){
   _bvMarcar();
   _bvAssinatura=false;   // b323: o mesmo modal pode ter ficado como "Assinatura ativa"
-  document.getElementById('bv-titulo').textContent='Comece por aqui';
-  document.getElementById('bv-ok').textContent='Começar';
-  ['bv-ate','bv-materiais','bv-contato'].forEach(id=>{document.getElementById(id).hidden=true;});
+  document.getElementById('bv-titulo').textContent='Sua conta está pronta';
+  document.getElementById('bv-ok').textContent='Fazer o nivelamento';
+  ['bv-ate','bv-materiais','bv-contato','bv-lista'].forEach(id=>{document.getElementById(id).hidden=true;});
+  const res=_teResDaConta(),te=document.getElementById('bv-teste');
+  te.innerHTML=res?_bvTesteHTML(res):'';te.hidden=!res;
+  document.getElementById('bv-prox').hidden=false;
   document.getElementById('bv-overlay').classList.remove('hidden');
   _histSync();
 }
@@ -18374,7 +18426,7 @@ function fecharBoasVindas(e){
   _tutorialAgendadoAte=0;
   _histSync();
   if(_bvAssinatura){_bvAssinatura=false;mascoteHome(false);return;}
-  iniciarTutorial();
+  iniciarTutorial(true);   // X, Esc e clique fora adiam o nivelamento (segue no card do Quiz)
 }
 
 // b323: "ASSINATURA ATIVA" (mesmo modal) no 1º pagamento: conta vista em teste neste aparelho (assin_<uid>='t') ou, sem marca,
@@ -18406,7 +18458,12 @@ function confirmarBoasVindas(){
       if(!document.getElementById('bv-materiais').hidden)localStorage.setItem('matAviso_'+currentUser.uid,'1');
     }catch(_){}
   }
-  fecharBoasVindas();
+  if(_bvAssinatura){fecharBoasVindas();return;}
+  // boas-vindas: o botão leva ao nivelamento; o tour curto vem ao terminar (finishQuiz)
+  document.getElementById('bv-overlay').classList.add('hidden');
+  _tutorialAgendadoAte=0;_histSync();
+  iniciarDiagnostico();
+  if(!sessaoQuizViva())iniciarTutorial(true);
 }
 function _assAvisar(){
   if(!_assPendente())return;
@@ -18418,6 +18475,7 @@ function _assAvisar(){
     const mat=MATERIAIS_ON&&st.plano==='anual';
     _assMostrada=uid;
     el('bv-titulo').textContent='Assinatura ativa';
+    el('bv-lista').hidden=false;el('bv-teste').hidden=true;el('bv-prox').hidden=true;
     el('bv-ate').textContent='Pagamento confirmado, sua assinatura da Prontidão está ativa até '+fmtData(st.prox)+'.';
     el('bv-ate').hidden=false;
     el('bv-materiais').hidden=!mat;
@@ -20117,7 +20175,7 @@ function _teResultado(){
 // Primeiro carregamento logado: leva a origem e o resultado do teste para nos proprios do RTDB (nunca para o set() de usuarios/$uid).
 // SO conta NOVA (criada ha menos de 2 dias E depois da visita ao link / do teste): conta antiga nao ganha origem fabricada.
 // Grava sem await: offline o set() do RTDB fica pendente e nao pode travar a UI. Regras negam segunda gravacao: o catch e proposital.
-let _item7Feito=null;
+let _item7Feito=null,_teResMem=null;
 function _item7Pos(){
   if(!currentUser||_item7Feito===currentUser.uid)return;
   _item7Feito=currentUser.uid;
@@ -20138,9 +20196,8 @@ function _item7Pos(){
     TESTE_AREAS.forEach(k=>{reg.a[k]={c:res.a[k].c,t:res.a[k].t};});
     if(o)reg.o=o;
     db.ref('testeGratis/'+uid).set(reg).catch(()=>{});
+    _teResMem={uid,a:reg.a};   // as boas-vindas mostram o resultado mesmo depois de apagado do aparelho
     try{localStorage.removeItem('pr_teste_res');localStorage.removeItem('pr_teste');}catch(e){}
-    const tot=TESTE_AREAS.reduce((s,k)=>s+reg.a[k].c,0);
-    showToast('No Teste de Prontidão você acertou '+tot+' de '+TESTE_GRATIS.length+'. O simulado de nivelamento mede de verdade.');
   }
 }
 // Uso das Aulas: conta 1 uso quando passam 30 s OUVIDOS (so avanco continuo com o audio tocando; seek e pausa nao somam). `ouv` = % da aula realmente ouvido (tempo somado, nao posicao); marcos de 50% e 90% o atualizam.
@@ -21065,6 +21122,23 @@ function abrirConviteInstalar(){
   }
 }
 
+// b328: convite no fim da 1ª Sessão do dia, 1x por aparelho. Espera fim de sessão, patente e demais janelas fecharem.
+// Sem forma de instalar ('manual'/'ig') não marca: tenta na próxima Sessão concluída.
+let _convTm=0;
+function agendarConviteSessao(){
+  try{if(localStorage.getItem('conviteSessao'))return;}catch(_){return;}
+  if(_convTm||ehStandalone())return;
+  _convTm=setInterval(()=>{
+    if(overlayAberto()||usuarioOcupado()||sessaoEstudoAberta())return;
+    clearInterval(_convTm);_convTm=0;
+    const v=_varianteInstalar(),el=document.getElementById('install-banner');
+    if(!el||v==='manual'||v==='ig'||ehStandalone())return;
+    try{localStorage.setItem('conviteSessao','1');}catch(_){}
+    el.classList.remove('tour-ativo','tour-oculto');
+    avaliarConviteInstalar();
+  },1000);
+}
+
 // b126: bloco FIXO da landing (#lp-instalar). NÃO é o #install-banner — aquele é o
 // convite sob demanda de dentro do app. Aqui é conteúdo de layout, sem X, e o JS só
 // escolhe a variante: nenhuma string passa por innerHTML.
@@ -21077,7 +21151,7 @@ window.addEventListener('beforeinstallprompt',function(e){
   e.preventDefault();deferredPrompt=e;                 // b126: SÓ captura — nunca mostra sozinho
   montarInstalarLanding();                             // pré-login: instrução manual vira botão real
   const mt=document.getElementById('modal-tutorial');
-  if(mt&&!mt.classList.contains('hidden')){            // b123 (R9-bis): o passo agora tem alvo
+  if(mt&&!mt.classList.contains('hidden')&&_tourFonte===TOUR_PASSOS){   // b123 (R9-bis): o passo agora tem alvo; o tour curto não convida
     avaliarConviteInstalar();
     // b126: remontar sem render deixava o "x de y" velho. simplify: _tourRender() já
     // chama _tourSincronizarBanner() internamente — só sincroniza aqui de novo quando
