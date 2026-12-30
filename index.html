@@ -80,7 +80,7 @@
   --at1-dk:#3692FA;--at2-dk:#F92477;--at3-dk:#77ECF0;--at4-dk:#C5B0FE;--at5-dk:#9FB039;
   --at1-txt-dk:#3692FA;--at2-txt-dk:#FA438A;--at3-txt-dk:#77ECF0;--at4-txt-dk:#C5B0FE;--at5-txt-dk:#9FB039;
   --agua:#1FA2E8;
-  /* b299 v1.431: cor por RAMO do mapa mental (ciclo de 6). 3a familia, separada da cor por AREA (--atN). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint 15% (medido, harness_b299_vis4). Sem verde nem ambar: esses dois sao o sinal do modo Completar (lembrou/rever). Cor nunca e o unico sinal: o ramo tem numero e titulo. */
+  /* b299 v1.431: cor por RAMO do mapa mental (ciclo de 6). 3a familia, separada da cor por AREA (--atN). Fill >=3:1 sobre a superficie, texto -t >=4,5:1 sobre o tint 15% (medido, harness_b299_vis4). Sem verde nem ambar: sao as cores de acerto e de atencao no app. Cor nunca e o unico sinal: o ramo tem numero e titulo. */
   --rm1:#BE185D;--rm1-t:#A3154F;--rm2:#0369A1;--rm2-t:#075985;--rm3:#A21CAF;--rm3-t:#86198F;--rm4:#0F766E;--rm4-t:#115E59;--rm5:#4F46E5;--rm5-t:#4338CA;--rm6:#475569;--rm6-t:#334155;
   /* b293 UI-25: constantes que NAO mudam de tema (fundo de marca/escuro fixo). Cor solta no CSS vira um destes tokens. */
   --on-solid:#fff;--on-ember:#1C1206;--green-fixo:#46C07A;
@@ -1568,6 +1568,40 @@ body.apl-trava{overflow:hidden;}
 .apl-parte-p{font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.25;color:var(--apl-fg);}
 .apl-parte-p:empty{display:none;}
 .apl-parte-btn{min-width:160px;min-height:48px;margin-top:6px;padding:10px 26px;border:none;font:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+/* lembrar o ramo: no fim da parte, o titulo dos ramos narrados fica a vista e os itens escondidos ate o aluno pedir. Sem nota, nada gravado. */
+.apl-parte--lb{align-self:start;align-items:stretch;gap:10px;padding:16px 14px 12px;min-height:0;}
+.apl-parte--lb .apl-parte-k{text-align:center;}
+.apl-parte--lb .apl-parte-p{font-family:inherit;font-size:13px;font-weight:600;color:var(--apl-fraco);}
+.apl-parte--lb .apl-parte-btn{margin-top:0;flex:none;}
+/* o painel da aula é navy nos dois temas: cores de ramo do tema escuro */
+.apl-parte--lb,.apl-fim--lb{--rm1:#F472B6;--rm2:#38BDF8;--rm3:#E879F9;--rm4:#2DD4BF;--rm5:#818CF8;--rm6:#94A3B8;}
+.apl-lb-q{font-family:var(--font-display);font-size:22px;font-weight:700;line-height:1.2;color:var(--apl-fg);text-align:center;}
+.apl-lb-d{display:block;margin-top:2px;font-family:-apple-system,'SF Pro Display','Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;color:var(--apl-fraco);}
+.apl-lb{display:flex;flex-direction:column;gap:8px;max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;text-align:left;}
+.apl-lb-r{flex:none;border-radius:12px;background:var(--apl-vidro);border-left:4px solid var(--ar);text-align:left;}
+.apl-lb-h{margin:0;}
+.apl-lb-h button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:12px;background:none;font:inherit;font-size:15px;font-weight:700;line-height:1.3;text-align:left;color:var(--apl-fg);cursor:pointer;}
+.apl-lb-n{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ar);color:var(--navy-deep);font-size:13px;font-weight:800;}
+.apl-lb-t{flex:1;min-width:0;}
+.apl-lb-c{flex:none;font-size:12px;font-weight:600;color:var(--apl-fraco);}
+.apl-lb-v{flex:none;width:8px;height:8px;margin:0 2px 4px;border-right:2px solid var(--apl-fg);border-bottom:2px solid var(--apl-fg);transform:rotate(45deg);}
+.apl-lb-h button[aria-expanded="true"] .apl-lb-v{margin-bottom:-4px;transform:rotate(225deg);}
+.apl-lb-l{margin:0;padding:0 12px 10px 32px;font-size:14px;line-height:1.4;color:var(--apl-fg);}
+.apl-lb-l li+li{margin-top:5px;}
+.apl-fim.apl-fim--lb{align-self:stretch;align-items:stretch;justify-content:safe center;min-height:0;padding:16px 14px;}   /* duas classes: vence o .apl-fim, que vem depois */
+.apl-fim--lb>.apl-parte-k{text-align:center;}
+.apl-fim-lb[hidden]{display:none;}
+.apl-fim-lb{display:flex;flex-direction:column;gap:8px;max-height:min(46vh,380px);overflow-y:auto;overscroll-behavior:contain;}   /* rolam só os ramos: os botões do cartão ficam no pé */
+.apl-fim-lb>*{flex:none;}
+.apl--cheio .apl-fim-lb{flex:1 1 0;min-height:150px;max-height:none;}   /* sem 150px livres, o cartão inteiro rola (regra abaixo) */
+.apl-fim--lb .rede-topico,.apl-fim--lb .reel-btn{width:100%;max-width:360px;margin-left:auto;margin-right:auto;}
+.apl--cheio .apl-fim--lb{overflow-y:auto;overscroll-behavior:contain;}
+.apl--cheio .apl-fim--lb>:not(.apl-fim-lb){flex:none;}
+.apl--cheio .apl-parte--lb{align-self:stretch;}
+.apl--cheio .apl-parte--lb .apl-lb{flex:1 1 0;min-height:0;max-height:none;}
+.apl--sem-texto .apl-parte--lb .apl-lb{max-height:min(46vh,380px);flex:none;}
+@media (min-width:768px){.apl-parte--lb,.apl-fim--lb{margin-top:44px;}}   /* não passa por baixo do botão expandir/fechar */
+@media (orientation:landscape) and (max-height:500px){.apl--cheio .apl-parte--lb{margin-top:0;max-height:calc(100dvh - 20px);gap:6px;padding:10px 12px 8px;}.apl--cheio .apl-fim--lb{margin-top:0;max-height:calc(100dvh - 20px);}.apl--cheio .apl-lb-q{font-size:18px;}.apl--cheio .apl-lb-d{display:inline;margin-left:8px;}.apl-parte--lb .apl-parte-p{display:none;}}
 /* b288: rede do tópico. .rede-topico é a coluna de pontes (primário = btn-primary, resto = btn-weak); no player escuro, cartão de fim da aula. */
 .rede-topico{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
 .rede-topico .btn-primary,.rede-topico .btn-weak{width:100%}
@@ -1778,9 +1812,6 @@ html[data-theme="dark"]{--vis-bg:#000000;}
 .vis-topo{padding:8px 16px 0;}
 .vis-topo .vis-seg{margin-bottom:4px;}
 .vis-topo .vis-dica{padding:6px 0 4px;}
-.vis-aval{padding:10px 16px;border-top:1px solid var(--line-soft);}
-.vis-aval:empty{display:none;}
-.vis-aval-q{margin-bottom:8px;font-size:14px;font-weight:700;text-align:center;color:var(--text);}
 .vis-corpo{flex:1;min-height:0;display:flex;flex-direction:column;}
 .vis-rolagem{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;}
 .vis-rolagem .aula-info-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
@@ -1830,11 +1861,6 @@ button.vis-no{cursor:pointer;}
 .vis-btn:active{background:var(--paper-2);}
 /* b295 M4 Aula viva: destaque do ramo (cor por token, sem rgba), resto a 38%, barra fina do capítulo (transform), cartão abaixo do mapa */
 .vis-viva-on .vis-esm:not(.vis-oculto){opacity:.38;}
-.vis-no--ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 14%,var(--surface));}
-.vis-no--rev{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--surface));}
-.vis-no-st{flex:none;font-size:13px;font-weight:800;line-height:1;}
-.vis-no--ok .vis-no-st{color:var(--green);}
-.vis-no--rev .vis-no-st{color:var(--amber);}
 /* guia da 1a abertura: o 1o ramo pulsa e a mao aponta; some no 1o toque */
 @keyframes visGuia{0%,100%{box-shadow:0 0 0 0 var(--ar);}50%{box-shadow:0 0 0 6px transparent;}}
 .vis-guia{animation:visGuia 1.1s ease-in-out 2;}
@@ -3330,7 +3356,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
           <p>Você abre e já tem a sessão montada. A decisão de o que estudar sai das suas costas.</p>
         </div>
       </div>
-      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico: escolha a área, toque no tópico e abra Ouvir, Mapa, Infográfico ou Praticar. Há um modo viatura para ouvir no deslocamento e um interruptor para ligar ou desligar as perguntas durante a aula. No fim de cada uma, um botão leva às questões do mesmo tópico. Algumas aulas têm um vídeo curto no fim. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ouvir é uma porta de entrada; o que fixa é responder.</p>
+      <p class="lp-p">Na barra do app ficam Início, Quiz, Cards e <b>Aulas</b>; em Mais, os Resumos e o Simulado. As Aulas trazem áudio narrado, infográfico e mapa mental, publicadas tópico a tópico: escolha a área, toque no tópico e abra Ouvir, Mapa, Infográfico ou Praticar. Há um modo viatura para ouvir no deslocamento e um interruptor para ligar ou desligar as perguntas durante a aula. No fim de cada uma, um botão leva às questões do mesmo tópico. Algumas aulas têm um vídeo curto no fim. O infográfico também vira cartões. No fim de cada parte da aula, os ramos do mapa mental que você acabou de ouvir aparecem pelo título: tente lembrar antes de tocar para abrir. Ouvir é uma porta de entrada; o que fixa é responder.</p>
       <p class="lp-p">E você acompanha o seu domínio por uma patente, de Soldado a 2º Sargento, que sobe com o que você realmente domina e acompanha se ele cair. É simbólica: não é nota, não tem ranking e não prevê a prova. Antes de responder, você pode marcar Sei, Acho ou Chutei (opcional), e questão que você já respondeu hoje não volta nos sorteios.</p>
     </div>
   </section>
@@ -3676,7 +3702,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
         <div class="lp-card"><h3>Preciso instalar alguma coisa?</h3><p>Não. Abre no navegador, como qualquer site. Se quiser, dá para deixar como aplicativo na tela de início. O passo a passo está logo abaixo.</p></div>
         <div class="lp-card"><h3>E se o edital atrasar?</h3><p>O plano vale pelo período contratado a partir da assinatura, independente da data do edital. Por isso o anual, com 13 meses, costuma ser o mais seguro.</p></div>
         <div class="lp-card"><h3>Posso desistir depois de pagar?</h3><p>Pode. São 7 dias de arrependimento a contar do pagamento, com devolução integral, conforme o CDC.</p></div>
-        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso, uma questão do mesmo tópico que você pode responder ou pular. Cada aula termina com um atalho para as questões do tópico. Algumas aulas têm um vídeo curto no fim. Para ouvir no deslocamento, há o modo viatura no player. Um trecho de 42 segundos de uma aula toca aqui na apresentação, sem cadastro.</p></div>
+        <div class="lp-card"><h3>Tem aula em áudio?</h3><p>Tem. As Aulas trazem áudio narrado, infográfico e mapa mental e são publicadas tópico a tópico. O infográfico também vira cartões. No fim de cada parte da aula, os ramos do mapa mental que você acabou de ouvir aparecem pelo título: tente lembrar antes de tocar para abrir. Ao fim dos demais capítulos aparece uma pergunta de bolso, uma questão do mesmo tópico que você pode responder ou pular. Cada aula termina com um atalho para as questões do tópico. Algumas aulas têm um vídeo curto no fim. Para ouvir no deslocamento, há o modo viatura no player. Um trecho de 42 segundos de uma aula toca aqui na apresentação, sem cadastro.</p></div>
         <div class="lp-card"><h3>Dá para desafiar um colega?</h3><p>Dá. Você responde 5 ou 10 questões rápidas e manda o link. Ele responde às mesmas e vê o placar, sem cronômetro e sem precisar criar conta. Quem tem conta também joga ao vivo: os dois respondem a mesma pergunta ao mesmo tempo.</p></div>
         <div class="lp-card"><h3>Perco o progresso se trocar de celular?</h3><p>Não. Ele fica na sua conta, e ainda dá para exportar um backup próprio em Configurações.</p></div>
         <div class="lp-card"><h3>Dá para dividir a conta com um colega?</h3><p>Tecnicamente até dá, mas quebra o que faz a plataforma funcionar: o sistema aprende com cada resposta para calcular o seu Domínio e montar a Sessão do dia. Duas pessoas numa conta só embaralham as duas estimativas. Nenhum dos dois fica com uma sessão que reflita o que ele mesmo sabe. Por isso o acesso é individual.</p></div>
@@ -11291,7 +11317,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.493';
+const APP_VERSAO='v1.494';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -14768,7 +14794,6 @@ function _visAlternar(id){
   const dep=_vis.lay.nos.find(r=>r.id===id);
   if(dep){_vis.est.x=sx-dep.x*_vis.est.k;_vis.est.y=sy-dep.y*_vis.est.k;}
   if(abriu&&dep){const d=_visDim();_visEnquadrar(_vis.est,d.w,d.h,_visCaixaRamo(id),_visPiso());}
-  if(abriu)_mapaAoAbrir(id);
   _vis.mexeu=true;_visAplicar(true);   // peças e câmera com a mesma duração e curva: o nó tocado fica parado na tela
   const b=_vis.cena.querySelector('[data-id="'+id+'"]');
   if(b&&b.focus){try{b.focus({preventScroll:true});}catch(e){b.focus();}}
@@ -14845,12 +14870,10 @@ function abrirVisualizador(t,tipo){
   if(tipo==='mapa'){
     const marca=(no,id,prof)=>{if(prof<1&&Array.isArray(no.filhos)&&no.filhos.length){_vis.aberto.add(id);no.filhos.forEach((f,i)=>marca(f,id+'.'+i,prof+1));}};
     marca(dado,'0',0);
-    _vis.modo='explorar';_vis.ramos=_mapaRamos(dado);_vis.fila=[];_vis.avaliados=new Set();_vis.ok=0;
     corpo.innerHTML='<div class="vis-topo" id="vis-topo"></div>'+
       '<div class="vis-vp" id="vis-vp" tabindex="0" role="group" aria-label="Mapa mental. Setas movem, mais e menos ampliam, zero ajusta à tela."><div class="vis-cena" id="vis-cena"></div></div>'+
       '<div class="vis-trilho" id="vis-trilho" role="group" aria-label="Ir para um ramo"></div>'+
       '<div class="vis-barra" role="group" aria-label="Zoom"><button type="button" class="vis-btn" aria-label="Diminuir" onclick="_visBotaoZoom(0.8)">&minus;</button><button type="button" class="vis-btn" aria-label="Ampliar" onclick="_visBotaoZoom(1.25)">+</button><button type="button" class="vis-btn" onclick="_visAjustarTela()">Ajustar à tela</button></div>'+
-      '<div class="vis-aval" id="vis-aval" aria-live="polite"></div>'+
       '<div class="vis-viva" id="vis-viva" hidden></div>';
     _vis.viva={ativa:false,solto:false,cap:-1,ramo:-1,pct:-1,abriu:null,bar:null};
     _mapaTopo();
@@ -14883,14 +14906,6 @@ function fecharVisualizador(){
   _mascoteSync();_histSync();
 }
 function visFecharFundo(e){if(e.target===e.currentTarget)fecharVisualizador();}
-// ── b293 K4: "COMPLETE O MAPA" ─────────────────────────────────────────────────────
-// Modo Completar do mapa: usa a árvore que já existe (sem campo novo nos JSON). O mapa abre com a raiz e os ramos
-// de 1º nível; o aluno tenta lembrar o que há dentro de cada ramo, toca para revelar e diz "Lembrei"/"Não lembrei".
-// Conta como o cartão do infográfico: autoavaliado, a PRIMEIRA "Lembrei" do tópico por sessão toca o BKT
-// (_infoRegistrarLembrei, mesma trava _infoTocados), não cria domínio e não grava campo novo.
-function _mapaRamos(dado){
-  return (Array.isArray(dado&&dado.filhos)?dado.filhos:[]).map((f,i)=>({f,id:'0.'+i})).filter(r=>Array.isArray(r.f&&r.f.filhos)&&r.f.filhos.length).map(r=>r.id);
-}
 // b299 v1.431: trilho de ramos (celular): uma bolinha numerada e colorida por ramo de 1o nivel; tocar leva a camera ao ramo (abre se fechado).
 function _mapaTrilho(){
   const el=document.getElementById('vis-trilho');if(!el||!_vis)return;
@@ -14909,7 +14924,7 @@ function _mapaIrAoRamo(i){
 }
 // Guia da 1a abertura (sem texto): o 1o ramo pulsa duas vezes e uma mao aponta onde tocar; some no 1o toque (guardado so neste aparelho).
 function _visGuiaIniciar(){
-  if(!_vis||_vis.tipo!=='mapa'||_vis.modo!=='explorar'||(_pa&&_pa.t===_vis.t&&_pa.a&&!_pa.a.paused))return;   // com a aula tocando, quem guia e a Aula viva
+  if(!_vis||_vis.tipo!=='mapa'||(_pa&&_pa.t===_vis.t&&_pa.a&&!_pa.a.paused))return;   // com a aula tocando, quem guia e a Aula viva
   try{if(localStorage.getItem('ctsp_mapa_guia')==='1')return;}catch(e){}
   const alvo=_vis.cena.querySelector('[data-id="0.0"]');if(!alvo||typeof document.createElement!=='function')return;   // cosmetico: sem DOM completo, sem guia
   alvo.classList.add('vis-guia');
@@ -14926,59 +14941,7 @@ function _visGuiaFim(){
 }
 function _mapaTopo(){
   const el=document.getElementById('vis-topo');if(!el||!_vis)return;
-  const comp=_vis.modo==='completar';
-  const seg=_vis.ramos.length?'<div class="vis-seg" role="group" aria-label="Modo do mapa"><button type="button" aria-pressed="'+(!comp)+'" onclick="_mapaModo(\'explorar\')">Explorar</button><button type="button" aria-pressed="'+comp+'" onclick="_mapaModo(\'completar\')">Completar</button></div>':'';
-  el.innerHTML=seg+'<div class="vis-dica">'+(comp?'Modo Completar':'Modo Explorar')+'<button type="button" class="ajuda-btn" aria-label="Como usar o mapa" onclick="abrirAjuda(\''+(comp?'mapa-completar':'mapa')+'\',event)">?</button></div>';
-}
-function _mapaAval(){
-  const el=document.getElementById('vis-aval');if(!el||!_vis)return;
-  if(_vis.modo!=='completar'){el.innerHTML='';return;}
-  const n=_vis.ramos.length,fez=_vis.avaliados.size;
-  let h;
-  if(_vis.fila.length){
-    const no=_vis.lista.find(m=>m.id===_vis.fila[0]);
-    h='<div class="vis-aval-q">Você lembrou o que havia em «'+sanitize(no?no.titulo:'')+'»?</div><div class="vis-cacoes"><button type="button" class="vis-btn" onclick="_mapaAvaliar(false)">Não lembrei</button><button type="button" class="vis-btn vis-btn--pri" onclick="_mapaAvaliar(true)">Lembrei</button></div>';
-  }else if(fez>=n){
-    h='<div class="vis-aval-q">'+_vis.ok+' de '+n+' ramos lembrados</div><div class="vis-cacoes"><button type="button" class="vis-btn" onclick="_mapaModo(\'explorar\')">Voltar a explorar</button><button type="button" class="vis-btn vis-btn--pri" onclick="_mapaModo(\'completar\')">Refazer</button></div>';
-  }else h='<div class="vis-aval-q">Ramos avaliados: '+fez+' de '+n+'</div>';
-  el.innerHTML=h;
-}
-function _mapaModo(modo){
-  if(!_vis||_vis.tipo!=='mapa'||!_vis.lista)return;
-  _vis.modo=modo;_vis.fila=[];_vis.avaliados=new Set();_vis.ok=0;_vis.tocou=false;
-  _mapaLimparMarcas();
-  _vis.aberto=new Set(['0']);   // volta ao estado de abertura: raiz e ramos de 1º nível
-  _visAplicarLayout();_visAjustarTela(true);
-  _mapaTopo();_mapaAval();
-  _vivaReiniciar();   // b295: Completar desliga a Aula viva (não entrega a resposta); Explorar religa
-  _mapaFoco('#vis-topo [aria-pressed="true"]');   // o botão do modo foi redesenhado: devolve o foco (teclado)
-}
-function _mapaFoco(sel){const b=document.querySelector&&document.querySelector(sel);if(b&&b.focus)b.focus();}
-function _mapaAoAbrir(id){
-  if(_vis.modo!=='completar'||!_vis.ramos.includes(id)||_vis.avaliados.has(id)||_vis.fila.includes(id))return;
-  _vis.fila.push(id);_mapaAval();
-}
-// b299 v1.431: Completar com cor E sinal (nunca so cor): lembrou = verde + "✓"; nao lembrou = ambar + "↻" (rever).
-function _mapaMarcarRamo(id,lembrou){
-  const m=_vis&&_vis.lista&&_vis.lista.find(x=>x.id===id),el=m&&m.el;if(!el||!el.classList)return;
-  el.classList.remove('vis-no--ok','vis-no--rev');el.classList.add(lembrou?'vis-no--ok':'vis-no--rev');
-  let st=el.querySelector&&el.querySelector('.vis-no-st');
-  if(!st){st=document.createElement('span');st.className='vis-no-st';st.setAttribute('aria-hidden','true');el.insertBefore(st,el.querySelector('.vis-no-n'));}
-  st.textContent=lembrou?'✓':'↻';
-  el.setAttribute('aria-label',(m.titulo||'')+(lembrou?'. Lembrei':'. Rever'));
-}
-function _mapaLimparMarcas(){
-  if(!_vis||!_vis.lista)return;
-  _vis.lista.forEach(m=>{const el=m.el;if(!el||!el.classList)return;el.classList.remove('vis-no--ok','vis-no--rev');el.removeAttribute('aria-label');const st=el.querySelector&&el.querySelector('.vis-no-st');if(st&&st.remove)st.remove();});
-}
-function _mapaAvaliar(lembrou){
-  if(!_vis||_vis.modo!=='completar'||!_vis.fila.length)return;
-  const idAv=_vis.fila.shift();
-  _vis.avaliados.add(idAv);
-  _mapaMarcarRamo(idAv,lembrou);
-  if(lembrou){_vis.ok++;_infoRegistrarLembrei();}
-  _mapaAval();
-  _mapaFoco('#vis-aval .vis-btn--pri');
+  el.innerHTML='<div class="vis-dica">Toque num ramo para abrir<button type="button" class="ajuda-btn" aria-label="Como usar o mapa" onclick="abrirAjuda(\'mapa\',event)">?</button></div>';
 }
 // ── b295 M4: AULA VIVA ─────────────────────────────────────────────────────────────
 // Com o mapa aberto e a aula tocando, o ramo de 1º nível do capítulo atual acende (acento + barra fina de progresso do
@@ -14988,8 +14951,7 @@ function _mapaAvaliar(lembrou){
 // (o destaque e o cartão continuam; a câmera e a abertura de ramos param) e o botão "Seguir narração" religa.
 // b309: capitulos[i].sub=[[t0,ramo],...] (opcional) troca o ramo DENTRO do capítulo; ramo -1 = nenhum até a próxima marca.
 // Ramo do capítulo: capitulos[i].ramo (índice do ramo de 1º nível) ou, sem o campo, o próprio índice SÓ quando há tantos
-// capítulos quanto ramos (T1.1 a T1.3); senão nada acende. Modo Completar: desligada (acender/abrir revelaria o que o
-// aluno tenta lembrar). Pergunta de bolso aberta (_pb): congela junto com o áudio. Teto: 1 ramo por vez, mapa lido de _vis.dado.
+// capítulos quanto ramos (T1.1 a T1.3); senão nada acende. Pergunta de bolso aberta (_pb): congela junto com o áudio. Teto: 1 ramo por vez, mapa lido de _vis.dado.
 function _vivaRamoDoCap(caps,i,nRamos,t){
   const c=caps&&caps[i];if(!c||!(nRamos>0))return -1;
   if(Array.isArray(c.sub)&&typeof t==='number'){   // b309: capítulo que cobre mais de um ramo: sub=[[t0,ramo],...] ordenado; vale a última marca já alcançada
@@ -15057,7 +15019,7 @@ function _vivaDestacar(r){
 function _vivaSync(forcar){
   const v=_vis&&_vis.tipo==='mapa'&&_vis.viva,p=_pa;
   if(!v||!_vis.lista||!_vis.lay||!p||p.t!==_vis.t||_pb||!p.caps.length)return;
-  const on=_vis.modo!=='completar'&&(v.ativa||!p.a.paused);
+  const on=v.ativa||!p.a.paused;
   if(on&&!v.ativa)v.ativa=true;
   if(!on){
     if(v.on||forcar){
@@ -15583,11 +15545,13 @@ function _playerAulaHTML(t){
       <button type="button" class="apl-btn" aria-label="Avançar ${AULA_PULO} segundos" onclick="aplPular(${AULA_PULO})">${_APL_IC.avanca}<span class="apl-pulo-n" aria-hidden="true">${AULA_PULO}</span></button>
       <button type="button" class="apl-btn apl-oculto" id="apl-caps-btn" aria-label="Capítulos" aria-haspopup="dialog" onclick="aplAbrirCaps()">${_APL_IC.lista}</button>
     </div>
-    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-pq-btn" aria-pressed="true" onclick="alternarPerguntasAula()" title="Liga ou desliga a pergunta de bolso no fim de cada capítulo">Perguntas durante a aula</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="apresentarGuardadas()" hidden></button><button type="button" class="apl-chip" id="apl-vt-d" onclick="viaturaDescartar()" hidden></button></div>
+    <div class="apl-sec"><button type="button" class="apl-chip" id="apl-txt-btn" onclick="aplTexto()" hidden>Ocultar texto</button><button type="button" class="apl-chip" id="apl-vt-btn" aria-pressed="false" onclick="alternarViatura()" title="A aula segue sem pausas e as perguntas de bolso ficam guardadas para depois">Modo viatura</button><button type="button" class="apl-chip" id="apl-pq-btn" aria-pressed="true" onclick="alternarPerguntasAula()" title="Liga ou desliga a pergunta de bolso dos capítulos e os ramos para lembrar no fim das partes">Perguntas durante a aula</button><button type="button" class="apl-chip" id="apl-vt-q" onclick="apresentarGuardadas()" hidden></button><button type="button" class="apl-chip" id="apl-vt-d" onclick="viaturaDescartar()" hidden></button></div>
     <div class="sr-only" id="apl-parte-live" role="status" aria-live="polite"></div>
-    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div>${acoesRedeTopicoHTML(t,'pcr')}${_reelBotoesHTML(t)}</div>
+    <div class="apl-fim" id="apl-fim" hidden><div class="apl-parte-k">Fim da aula</div><div class="apl-fim-lb" id="apl-fim-lb" hidden></div>${acoesRedeTopicoHTML(t,'pcr')}${_reelBotoesHTML(t)}</div>
     <div class="apl-parte" id="apl-parte" hidden>
       <div class="apl-parte-k" id="apl-parte-k"></div>
+      <div class="apl-lb-q" id="apl-lb-q" hidden>O que você lembra daqui?<span class="apl-lb-d">Tente lembrar antes de tocar.</span></div>
+      <div class="apl-lb" id="apl-lb" role="group" aria-label="Ramos do mapa desta parte" hidden></div>
       <div class="apl-parte-p" id="apl-parte-p"></div>
       <button type="button" class="apl-parte-btn" id="apl-parte-btn" onclick="aplContinuar()">Continuar</button>
     </div>
@@ -15790,6 +15754,44 @@ function _aplParteVerificar(t){
     }
   }
 }
+// Ramos do mapa narrados na parte k, na ordem em que aparecem (mesma ligação capítulo->ramo da Aula viva, inclusive capitulos[i].sub).
+function _aplRamosDaParte(k){
+  const p=_pa,m=p&&(aulasDados()[p.t]||{}).mapa,fs=m&&Array.isArray(m.filhos)?m.filhos:[];
+  if(!p||!fs.length||k<0||k>=p.partes.length)return [];
+  const ini=p.partes[k],fim=k+1<p.partes.length?p.partes[k+1]:Infinity,ids=[],add=r=>{if(r>=0&&r<fs.length&&!ids.includes(r))ids.push(r);};
+  p.caps.forEach((c,i)=>{
+    const c1=i+1<p.caps.length?p.caps[i+1].t0:Infinity;
+    if(c1<=ini+0.5||c.t0>=fim-0.5)return;
+    const sub=Array.isArray(c.sub)?c.sub:[];
+    if(!(sub.length&&sub[0][0]<=c.t0+3))add(_vivaRamoDoCap(p.caps,i,fs.length));
+    sub.forEach(s=>{if(s[0]>=ini-0.5&&s[0]<fim-0.5)add(s[1]);});
+  });
+  return ids.map(r=>({r,titulo:String(fs[r].titulo||''),itens:(Array.isArray(fs[r].filhos)?fs[r].filhos:[]).map(f=>String(f&&f.titulo||'')).filter(Boolean)})).filter(x=>x.itens.length);
+}
+// Ramos a lembrar no fim da parte k, ou nada: perguntas desligadas e modo viatura não ganham parada nova.
+function _aplLembrar(k){
+  if(!perguntasAulaLigada()||viaturaLigada())return null;
+  const rs=_aplRamosDaParte(k);
+  return rs.length?rs:null;
+}
+// Um ramo por linha: o título é o botão que abre só aquele ramo (os itens ficam escondidos até o toque). Nada é gravado.
+function _aplLbHTML(rs,pre){
+  return rs.map(x=>{
+    const c=_visRamoIdx('0.'+x.r),n=x.itens.length,id=pre+x.r;
+    return '<div class="apl-lb-r" style="--ar:var(--rm'+(c||1)+')"><h3 class="apl-lb-h"><button type="button" aria-expanded="false" aria-controls="'+id+'" onclick="aplLbAbrir(this)"><span class="apl-lb-n" aria-hidden="true">'+(x.r+1)+'</span><span class="apl-lb-t">'+sanitize(x.titulo)+'</span><span class="apl-lb-c">'+n+(n===1?' item':' itens')+'</span><span class="apl-lb-v" aria-hidden="true"></span></button></h3><ul class="apl-lb-l" id="'+id+'" hidden>'+x.itens.map(t=>'<li>'+sanitize(t)+'</li>').join('')+'</ul></div>';
+  }).join('');
+}
+function aplLbAbrir(b){
+  const u=document.getElementById(b.getAttribute('aria-controls'));if(!u)return;
+  const abrir=u.hidden;u.hidden=!abrir;b.setAttribute('aria-expanded',abrir?'true':'false');
+  if(!abrir)return;
+  // traz o ramo aberto para a vista rolando só o contêiner do cartão, nunca a página
+  const item=b.closest('.apl-lb-r');let box=item.parentElement;
+  while(box&&box.id!=='apl'&&!(box.scrollHeight>box.clientHeight+1&&/auto|scroll/.test(getComputedStyle(box).overflowY)))box=box.parentElement;
+  if(!box||box.id==='apl')return;
+  const a=item.getBoundingClientRect(),z=box.getBoundingClientRect();
+  if(a.bottom>z.bottom)box.scrollTop+=Math.min(a.top-z.top,a.bottom-z.bottom);
+}
 function _aplCartaoAbrir(k){
   const p=_pa,el=document.getElementById('apl-parte'),r=document.getElementById('apl');
   if(!p||!el)return;
@@ -15797,11 +15799,17 @@ function _aplCartaoAbrir(k){
   p.a.pause();
   const n=p.partes.length,ini=p.partes[k+1],fim=k+2<n?p.partes[k+2]:Infinity;
   const prox=p.caps.find(c=>c.t0>=ini-0.01&&c.t0<fim);
+  const rs=_aplLembrar(k);
   document.getElementById('apl-parte-k').textContent='Fim da parte '+(k+1)+' de '+n;
   document.getElementById('apl-parte-p').textContent=prox?'Próxima: '+prox.titulo:'';
+  const lb=document.getElementById('apl-lb');
+  el.classList.toggle('apl-parte--lb',!!rs);
+  document.getElementById('apl-lb-q').hidden=!rs;
+  lb.hidden=!rs;lb.innerHTML=rs?_aplLbHTML(rs,'lbp-'):'';lb.scrollTop=0;
   const live=document.getElementById('apl-parte-live');   // região viva sempre no DOM: o texto só troca aqui (leitor de tela anuncia)
-  if(live)live.textContent='Fim da parte '+(k+1)+' de '+n+(prox?'. Próxima: '+prox.titulo:'')+'. Continuar para a parte '+(k+2)+'.';
+  if(live)live.textContent='Fim da parte '+(k+1)+' de '+n+(rs?'. O que você lembra daqui? Tente lembrar antes de tocar.':(prox?'. Próxima: '+prox.titulo:'')+'.')+' Continuar para a parte '+(k+2)+'.';
   const b=document.getElementById('apl-parte-btn');
+  b.textContent=rs?'Continuar para a parte '+(k+2):'Continuar';
   b.setAttribute('aria-label','Continuar para a parte '+(k+2));
   el.hidden=false;
   if(r)r.classList.add('apl--parte');
@@ -15817,9 +15825,19 @@ function _aplFim(){
   const on=!!p.a.ended&&!!el.querySelector('button');
   if(el.hidden!==on)return;
   el.hidden=!on;
+  _aplFimRamos(on);
   r.classList.toggle('apl--fim',on);
   const live=document.getElementById('apl-parte-live');
   if(live)live.textContent=on?'Fim da aula. Pratique este tópico ou revise os cards.':'';
+}
+// "Fim da aula": os ramos da última parte vão dentro do próprio cartão (sem parada nova).
+function _aplFimRamos(on){
+  const box=document.getElementById('apl-fim-lb'),el=document.getElementById('apl-fim');
+  if(!box||!el||!_pa)return;
+  const rs=on&&_pa.partes.length>1?_aplLembrar(_pa.partes.length-1):null;
+  box.hidden=!rs;el.classList.toggle('apl-fim--lb',!!rs);
+  box.innerHTML=rs?'<div class="apl-lb-q">O que você lembra da última parte?<span class="apl-lb-d">Tente lembrar antes de tocar.</span></div>'+_aplLbHTML(rs,'lbf-'):'';
+  el.scrollTop=0;
 }
 function _aplCartaoFechar(){
   const p=_pa,el=document.getElementById('apl-parte'),r=document.getElementById('apl');
@@ -18027,7 +18045,7 @@ const TOUR_PASSOS=[
   {tela:'cards',casco:true,sel:'#nav-cards',titulo:'Flashcards',
    texto:'Frente e verso, para fixar o que precisa sair na hora: definições, prazos e números. Nesta tela você inicia a meta do dia ou abre uma área abaixo para estudar um tópico avulso. Cada card volta no dia certo para você não esquecer.'},
   {tela:'aulas',casco:true,sel:'#nav-aulas',titulo:'Aulas',
-   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Algumas aulas têm um vídeo curto no fim. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois (dá para descartá-las). Se preferir nenhuma pergunta, desligue "Perguntas durante a aula". A tela fica acesa enquanto a aula toca. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração).'},
+   texto:'Aula em áudio narrado, infográfico e mapa mental de cada tópico, publicadas tópico a tópico. Escolha a área e toque no tópico: a tela da aula traz Ouvir, Mapa, Infográfico e Praticar. Tópico apagado ainda não tem aula (Em produção). Ouça a aula e, na sequência, pratique as questões do mesmo tópico: o botão aparece no fim da aula. Algumas aulas têm um vídeo curto no fim. Para só ouvir, ligue o Modo viatura no player: a aula segue sem pausas e as perguntas de bolso ficam guardadas para depois (dá para descartá-las). Se preferir nenhuma pergunta, desligue "Perguntas durante a aula". A tela fica acesa enquanto a aula toca. O infográfico também vira cartões. No fim de cada parte da aula, os ramos do mapa mental que você acabou de ouvir aparecem pelo título: tente lembrar antes de tocar para abrir. Com o mapa aberto enquanto a aula toca, o ramo do capítulo acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração).'},
   // ── Volta ao painel para os ultimos passos do casco ──
   // Mobile: os 6 destinos moram no bottom sheet "Mais".
   {tela:'inicio',casco:true,sel:'#nav-mais',titulo:'Mais',
@@ -19097,7 +19115,7 @@ const DOCS={
     <ul>
       <li><b>620 questões autorais</b>, redigidas do zero para esta plataforma e conferidas contra a norma vigente: legislação, manuais e o programa do Edital 004/ABM-DENS/2025 e seu aditamento.</li>
       <li><b>113 resumos e 282 flashcards</b> autorais, escritos a partir das mesmas fontes.</li>
-      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
+      <li><b>Aulas</b> em áudio narrado, com infográfico e mapa mental por tópico, publicadas tópico a tópico. O infográfico também vira cartões. No fim de cada parte da aula, os ramos do mapa mental que você acabou de ouvir aparecem pelo título: tente lembrar antes de tocar para abrir. No fim de cada aula, um atalho leva às questões do mesmo tópico.</li>
       <li>Nada foi copiado de outro material. As provas públicas de 2017, 2018, 2024 e 2025 foram analisadas para mapear o que a banca cobra e como cobra. Esse padrão orienta a redação, mas nenhuma questão de terceiro entra no banco.</li>
     </ul>
     <h3>A regra que vale quando as fontes brigam</h3>
@@ -19112,7 +19130,7 @@ const DOCS={
 
   faq:{titulo:'Perguntas frequentes',html:()=>`
     <h3>Tem aula em áudio?</h3>
-    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões e o mapa mental pode ser completado de memória, para você testar o que lembra. Ao fim de cada capítulo aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Algumas aulas têm um vídeo curto no fim. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
+    <p>Tem. A aba Aulas traz áudio narrado, infográfico e mapa mental, publicados tópico a tópico. O infográfico também vira cartões. No fim de cada parte da aula, os ramos do mapa mental que você acabou de ouvir aparecem pelo título: tente lembrar antes de tocar para abrir. Ao fim dos demais capítulos aparece uma pergunta de bolso: uma questão do mesmo tópico, que conta como as do Quiz se você responder; pular não conta como erro. Ao fim de cada aula há um atalho para as questões, os cards e o resumo do mesmo tópico. Algumas aulas têm um vídeo curto no fim. Se o seu ponto mais fraco tem aula, a Sessão do dia oferece essa aula uma vez, antes das questões dele, e você pode pular; ao sair da aula a sessão continua de onde parou. Com o mapa mental aberto enquanto a aula toca, o ramo do capítulo acende e acompanha a narração (nas aulas que já têm o mapa sincronizado com a narração); mexer no mapa solta o acompanhamento e o botão Seguir narração o religa.</p>
     <h3>Se eu faltar um dia, perco a sequência?</h3>
     <p>Uma falta isolada não zera a sequência: se você estudou nos dois dias antes e pulou só um, ela continua quando você voltar. Duas faltas seguidas recomeçam a contagem. A sequência é só um indicador de presença; o que mostra seu preparo é o domínio por tópico.</p>
     <h3>Para que servem “Sei”, “Acho” e “Chutei”?</h3>
@@ -20845,8 +20863,7 @@ const AJUDA={
   resumos:{t:'Resumos',p:'Leitura é preparo, o teste fica na Sessão do dia. Ou toque um resumo abaixo para ler avulso.'},
   'aulas-audio':{t:'Sobre as aulas',p:AULAS_ORIGEM_TXT_AUDIO},
   'aulas-visual':{t:'Sobre as aulas',p:AULAS_ORIGEM_TXT_VISUAL},
-  mapa:{t:'Mapa mental',p:'Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.'},
-  'mapa-completar':{t:'Modo Completar',p:'Complete o mapa: para cada ramo, tente lembrar o que há dentro antes de tocar para revelar. Depois diga se lembrou.'}
+  mapa:{t:'Mapa mental',p:'Toque num ramo para abrir ou fechar. Pince ou use a roda para ampliar, arraste para mover.'}
 };
 function abrirAjuda(chave,ev){
   if(ev){ev.stopPropagation();ev.preventDefault();}
