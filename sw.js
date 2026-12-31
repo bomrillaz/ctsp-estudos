@@ -52,14 +52,14 @@ self.addEventListener('notificationclick', (e) => {
   })());
 });
 
-const CACHE = 'ctsp-cache-v51';
+const CACHE = 'ctsp-cache-v52';
 const SAME = [
   './', 'index.html', 'manifest.webmanifest',
   'desafio/',   // b316: link de desafio abre offline em quem ja tem o app
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/apple-touch-icon.png',
   'assets/cesar-coin.png', 'assets/qrcode.js',
-  'assets/loading-poster.jpg',   // PWA-07: loading.mp4 NAO entra (video pede Range, que o SW nao serve; 738 KB baixados a toa por CACHE). apresentacao.mp4 fora de proposito.
-  'assets/mascote/folha_v7.png', 'assets/mascote/escada.png',
+  'assets/loading-poster.jpg',   // PWA-07: loading-b331.mp4 NAO entra (video pede Range, que o SW nao serve; 370 KB baixados a toa por CACHE). apresentacao.mp4 fora de proposito.
+  'assets/mascote/folha_v7.png',
   'assets/fonts/barlow-condensed-500.woff2', 'assets/fonts/barlow-condensed-600.woff2', 'assets/fonts/barlow-condensed-700.woff2'
 ];
 const CROSS = [
@@ -135,7 +135,7 @@ self.addEventListener('fetch', (e) => {
   // servir uma versao antiga cacheada mesmo depois de um bump de cache-buster (?v=...) sem
   // bump de CACHE. Sem querystring, ignoreSearch:true (comportamento normal).
   // Video: iPhone pede com Range; respondWith de cache/rede sem 206 quebra a reproducao.
-  if (req.headers.has('range')) return; // b252: video do estribo (assets/landing) saiu; loading.mp4 (rede direto, fora do SHELL desde o b267) cai aqui
+  if (req.headers.has('range')) return; // b252: video do estribo (assets/landing) saiu; loading-b331.mp4 (rede direto, fora do SHELL desde o b267) cai aqui
 
   const temQuery = url.search !== '';
   e.respondWith(

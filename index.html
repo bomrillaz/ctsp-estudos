@@ -2800,17 +2800,6 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
   width:calc(var(--agua-l)*var(--mascote-px));height:calc(var(--agua-a)*var(--mascote-px));
   image-rendering:pixelated;pointer-events:none;
 }
-/* escada da escalada (subirEscada): fixa no rodapé, atrás do mascote (z 24 < 25). Tamanho (largura/altura) vem do JS
-   (ESC_LARG/ESC_ALTURA x escala) e o x é gravado a cada escalada. O fundo (assets/mascote/escada.png) entra por
-   Mascote.criar({escada}), sem cor aqui: é PNG.
-   Desenrola de cima para baixo em passos (.on); .seco = some na hora (escalada abortada). */
-.mascote-escada{
-  position:fixed;left:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:28px;height:96px;z-index:24;pointer-events:none;
-  background-repeat:no-repeat;background-size:100% 100%;image-rendering:pixelated;
-  clip-path:inset(0 0 100% 0);transition:clip-path .18s steps(6);
-}
-.mascote-escada.on{clip-path:inset(0 0 0 0)}
-.mascote-escada.seco{transition:none}
 .mascote-cena{position:absolute;left:-12px;top:0;width:64px;height:64px;z-index:2;pointer-events:none;
   background-repeat:no-repeat;background-size:512px 1280px;image-rendering:pixelated;will-change:transform;}
 .mascote-cena.off{visibility:hidden;}
@@ -2828,7 +2817,7 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
    contador de dias da Home) dá um pulso curto de brilho. Quem "fala" é a UI; sem confete. Reduced-motion: sem pulso (o JS nem põe a classe). */
 @keyframes streakPulso{0%{transform:scale(1);box-shadow:0 0 0 0 var(--em-60);}45%{transform:scale(1.14);box-shadow:0 0 0 8px var(--em-00);}100%{transform:scale(1);box-shadow:0 0 0 0 var(--em-00);}}
 .streak-badge.pulso{animation:streakPulso .85s ease-out 2;}
-@media(prefers-reduced-motion:reduce){.mascote,.mascote-escada{transition:none;}.streak-badge.pulso{animation:none;}}
+@media(prefers-reduced-motion:reduce){.mascote{transition:none;}.streak-badge.pulso{animation:none;}}
 
 /* ═══ PM1/M4 — A7 "transição landing → login" ═══ */
 .lp-a7-sai{animation:lp-a7-sai-kf .26s var(--ease-out) forwards;}
@@ -8209,7 +8198,7 @@ function scrollProgress(el,cb,opts){
    - MOTOR (DOM): Mascote.criar(opts) -> um div.mascote, UM laço rAF por timestamp que PARA com
      o mascote oculto, fora da tela, aba oculta ou reduced-motion.
    Não registra listener de scroll: quem anima por rolagem usa o motor único (scrollProgress)
-   e chama a API (andarAte/tocar/jatoEm/subirEscada). Resize e visibilitychange não são scroll. */
+   e chama a API (tocar/jatoEm). Resize e visibilitychange não são scroll. */
 var Mascote=(function(){
 'use strict';
 
@@ -8236,9 +8225,7 @@ var MASCOTE_ANIM={
   borda:          {linha:13,quadros:6,fps:5,loop:true, loopInicio:1,oy:13},
   cochilar_borda: {linha:14,quadros:3,fps:2,loop:true, oy:13},
   sentar_borda:   {linha:15,quadros:3,fps:6,loop:false,segurarMs:150},
-  // b253/MV2 (espiar atrás do card): o motor RECORTA o quadro na borda do card (clip-path), ver espiar().
-  // espiar_cima: recorte = tudo abaixo de y=34 do quadro (BORDA_Y). espiar_lado: tocada ESPELHADA (olhando p/ a
-  // esquerda), recorte = x<40 do quadro ANTES do espelho (BORDA_X). Último quadro = "aberto", fica seguro.
+  // b332: espiar_cima/espiar_lado (e escalar, andar, correr) seguem na folha, mas o motor não move mais o mascote; a tabela espelha as linhas do PNG.
   espiar_cima:    {linha:16,quadros:5,fps:6,loop:false},
   espiar_lado:    {linha:17,quadros:4,fps:5,loop:false,segurarMs:500},
   // b261 (frente 3): TONTO com rolagem muito rápida. tonto = cabeça balançando, olhos X, estrelinhas (loop; quem chama passa duracaoMs ~1,5 s);
@@ -8247,30 +8234,10 @@ var MASCOTE_ANIM={
   tonto_fim:      {linha:19,quadros:8,fps:8, loop:false,segurarMs:150}
 };
 var MASCOTE_QUADRO=64;        // px de um quadro na folha (padrão; criar({quadro:48}) troca). ÚNICA fonte do tamanho.
-var MASCOTE_VEL_PX_S=15;      // andar: px DA FOLHA por segundo para grade 32 (escala com quadro/32; no quadro 64 = 30 px/s)
-var MASCOTE_ANDAR_SOBRA_MS=400; // b253: seguindo a rolagem, ao alcançar o alvo móvel ele segue com o quadro de andar por este tempo antes de ficar parado (senão alterna parado<->andar a cada quadro = piscar)
-var MASCOTE_CORRER_X=2.4;     // correr anda MASCOTE_CORRER_X vezes mais rápido que andar
 // Ponta do esguicho por quadro do jato (px do quadro de 64, a partir do canto sup. esq.). Mesma fonte da arte (acoes.py).
 var MASCOTE_BICO=[[56,46],[56,44],[56,45],[56,44],[56,44]];
 var MASCOTE_PISCAR_MS=[3000,7000];
 var MASCOTE_JATO_MS=2200;
-// Escalada (subirEscada): tempos em ms; degrau = px que ele sobe por passo (a subida anda em degraus, pixel art).
-// ESC_LARG/ESC_ALTURA = tamanho de assets/mascote/escada.png em px (escala 1). A escada fica centrada no mascote:
-// (64-28)/2 = 18 = x das mãos do escalar (trilhos em 18-22 e 41-45 do quadro). Mudou a arte: conferir esse alinhamento.
-// Espiar (b253/MV2): tempos em ms. Medidas de arte (BORDA_X/Y) em px do quadro de 64; escalam com quadro/64 x escala.
-var ESP_BORDA_Y=34,ESP_BORDA_X=40,ESP_ESCONDE=14;   // ESP_ESCONDE = px do quadro que ficam de fora quando ele "some" andando (só margem vazia)
-var ESP_OCULTO_MS=1000,ESP_PULA_MS=160,ESP_ABAIXA_MS=380,ESP_OLHAR_MS=650,ESP_RAPIDO_MS=180,ESP_ESCONDIDO_MS=450,ESP_SOBE_MS=260,ESP_PULO_PX=8;
-// b255/MV3 (estadia atrás do card): mínimo/teto em ms (seguir:true), pausa ao reaparecer, afundar/emergir pelo rodapé, volta ao chão
-var ESP_MIN_MS=4000,ESP_MAX_MS=12000,ESP_ACENO_MS=1600,ESP_REOCULTO_MS=450,ESP_AFUNDA_MS=380,ESP_EMERGE_MS=380,ESP_VOLTA_MS=300;
-var ESP_POOL={cima:['olhar','acenar','continencia','comemorar','reespiar','trocar'],lado:['reespiar','outro']};   // sorteio sem repetir a anterior
-// b261 (frente 5): "acenar" no espiar fica raro: no máximo 1x por carga da página e nunca o 1º gesto da estadia (n = gestos já feitos nela;
-// acenou = já acenou nesta carga). Pura (testada em teste_mascote_motor.js). r em [0,1).
-function mascoteGestoEspiar(pool,ultI,n,acenou,podeTrocar,temOutro,r){
-  var p=pool.filter(function(g){return g!==ultI&&(g!=='trocar'||podeTrocar)&&(g!=='outro'||temOutro)&&(g!=='acenar'||(!acenou&&n>=1));});
-  return p[Math.min(p.length-1,Math.floor(r*p.length))];
-}
-var ESC_DESENROLAR=180,ESC_SUBIR=1000,ESC_DESCER=800,ESC_RECOLHER=180,ESC_DEGRAU=8,ESC_ALTURA=96,ESC_GESTO_MS=1400,ESC_LARG=28;
-
 // ---------- funções puras ----------
 
 // Quadro a mostrar na ação `acao`, `tMs` depois de ela começar.
@@ -8301,13 +8268,6 @@ function mascoteProximaAcao(acaoAtual,evento,tabela){
 function mascoteSortearPiscar(rand,faixa){
   faixa=faixa||MASCOTE_PISCAR_MS;
   return faixa[0]+rand*(faixa[1]-faixa[0]);
-}
-
-// Passo de caminhada em px CSS. Não passa do alvo.
-function mascoteAvancar(x,alvo,dtMs,velPxS){
-  var d=alvo-x,passo=velPxS*dtMs/1000;
-  if(Math.abs(d)<=passo)return {x:alvo,chegou:true,dir:d>=0?1:-1};
-  return {x:x+(d>0?passo:-passo),chegou:false,dir:d>0?1:-1};
 }
 
 // Vira para o alvo; dentro de 2 px mantém o lado atual (evita tremer no centro).
@@ -8379,7 +8339,7 @@ function _reduzidoPadrao(){
 }
 
 // P3 (b250): mascote PARADO num lugar fixo do app (borda do card da meta, fim de sessão). Sem andar,
-// sem água, sem escada: só troca de quadro. Posição/tamanho vêm do CSS do pai (.mascote-pose).
+// sem água: só troca de quadro. Posição/tamanho vêm do CSS do pai (.mascote-pose).
 // Laço rAF próprio, desligado fora da tela, com aba oculta e em reduced-motion (quadro 0 do parado).
 // tocar(acao, aoFim): ação não-loop chama aoFim ao terminar (sem aoFim, volta à ação `base`).
 function criarPose(pai,opts){
@@ -8420,12 +8380,12 @@ function criarPose(pai,opts){
   return {el:el,tocar:tocar,base:function(a){base=a;},acao:function(){return acao;}};
 }
 
-// opts: {sprite (url/data URI), pai (default body), reduzido (fn), tabela, vel, quadro, agua (override, ver mascoteGeometria),
-//   escada (url da arte da escada, assets/mascote/escada.png), aoPasso: function() a cada quadro do laço}
+// opts: {sprite (url/data URI), pai (default body), reduzido (fn), tabela, quadro, agua (override, ver mascoteGeometria),
+//   aoPasso: function() a cada quadro do laço}
 function criar(opts){
   opts=opts||{};
   var tabela=opts.tabela||MASCOTE_ANIM,reduzidoFn=opts.reduzido||_reduzidoPadrao;
-  var Q=opts.quadro||MASCOTE_QUADRO,G=mascoteGeometria(Q,2,tabela,opts.agua),vel=(opts.vel||MASCOTE_VEL_PX_S)*G.k;
+  var Q=opts.quadro||MASCOTE_QUADRO,G=mascoteGeometria(Q,2,tabela,opts.agua);
   var el=document.createElement('div');
   el.className='mascote mascote-oculto';
   el.setAttribute('aria-hidden','true');
@@ -8438,12 +8398,11 @@ function criar(opts){
   el.appendChild(cv);
   (opts.pai||document.body).appendChild(el);
 
-  var e={acao:'parado',t0:0,x:0,alvo:null,correr:false,aoChegar:null,aoTerminar:null,duracao:null,flip:false,
-         proxPiscar:0,agua:null,aguaAlvo:null,aguaSpawn:0,aguaAng:.3,aguaV:90,aguaMira:0,
-         y:0,esc:null,chegouT:-1e9,esp:null,clip:null}; // y = px acima do rodapé (muda em subirEscada/espiar); esc = escalada; esp = espiar; clip = recorte
+  var e={acao:'parado',t0:0,x:0,aoTerminar:null,duracao:null,flip:false,
+         proxPiscar:0,agua:null,aguaAlvo:null,aguaSpawn:0,aguaAng:.3,aguaV:90,aguaMira:0};
   var escala=2,vw=0,larg=Q*2;
-  var raf=null,ultimo=0,mostrando=false,naTela=true,rnd=opts.rand||Math.random;
-  var qCache='',tCache='',cCache='';
+  var raf=null,ultimo=0,mostrando=false,naTela=true;
+  var qCache='',tCache='';
 
   function agora(){return performance.now();}
   function reduzido(){return !!reduzidoFn();}
@@ -8453,31 +8412,10 @@ function criar(opts){
     vw=document.documentElement.clientWidth||innerWidth;
     var max=Math.max(0,vw-larg);
     if(e.x>max)e.x=max;
-    if(e.alvo!=null&&e.alvo>max)e.alvo=max;
-    qCache='';tCache='';cCache='';
+    qCache='';tCache='';
     aplicar();
   }
-  function aoResize(){if(e.esp)encerrarEsp(true);medir();}
   function snap(x){return Math.round(x/escala)*escala;}  // alinha ao pixel da folha
-  // Recorte (clip-path inset) em coordenadas LOCAIS do div, que é o que o CSS aplica ANTES do scaleX do flip:
-  // por isso as bordas de TELA (tipo 'x') trocam esquerda/direita quando ele está espelhado, e as de arte
-  // (tipo 'local': x0 = esconde x<x0, y0 = esconde y>=y0) valem como desenhadas, espelhadas junto com o quadro.
-  function pxClip(v){return Math.round(Math.min(Math.max(v,0),larg));}
-  function clipStr(){
-    var c=e.clip,t=0,r=0,b=0,l=0,L,sL,sR;
-    if(!c)return '';
-    if(c.tipo==='x'){                                  // esconde o que passa da borda de tela do card ('dir' = card à direita)
-      L=snap(e.x);sL=0;sR=0;
-      if(c.lado==='dir')sR=L+larg-c.borda;else sL=c.borda-L;
-      if(e.flip){l=sR;r=sL;}else{l=sL;r=sR;}
-    }else if(c.tipo==='y'){                            // esconde o que fica abaixo da borda de cima do card (topo medido com y=0)
-      b=c.topo-snap(e.y)+larg-c.borda;
-    }else{
-      if(c.x0!=null)l=c.x0;
-      if(c.y0!=null)b=larg-c.y0;
-    }
-    return 'inset('+pxClip(t)+'px '+pxClip(r)+'px '+pxClip(b)+'px '+pxClip(l)+'px)';
-  }
   function limitar(x){return Math.min(Math.max(0,x),Math.max(0,vw-larg));}
 
   function aplicar(){
@@ -8486,11 +8424,8 @@ function criar(opts){
     else q=mascoteQuadro(tabela,e.acao,agora()-e.t0,false);
     var k=q.linha+':'+q.quadro;
     if(k!==qCache){qCache=k;el.style.setProperty('--ml',q.linha);el.style.setProperty('--mq',q.quadro);}
-    var t='translate3d('+snap(e.x)+'px,'+(-snap(e.y))+'px,0) scaleX('+(e.flip&&e.acao!=='acenar'?-1:1)+')';
+    var t='translate3d('+snap(e.x)+'px,0px,0) scaleX('+(e.flip&&e.acao!=='acenar'?-1:1)+')';
     if(t!==tCache){tCache=t;el.style.transform=t;}
-    var c=clipStr();
-    if(c!==cCache){cCache=c;el.style.clipPath=c;}
-    if(e.esc&&escEl)escEl.style.left=escadaX()+'px';   // acompanha o mascote (resize/rotação no meio da escalada)
     return q;
   }
 
@@ -8540,257 +8475,9 @@ function criar(opts){
     }
   }
 
-  // ---------- escalada: escada pequena, sobe, gesto, desce ----------
-  var escEl=null;
-  function escadaX(){return Math.round(snap(e.x)+(larg-ESC_LARG*escala)/2);}
-  function escadaCriar(){
-    escEl=document.createElement('div');
-    escEl.className='mascote-escada';
-    escEl.setAttribute('aria-hidden','true');
-    if(opts.escada)escEl.style.backgroundImage='url("'+opts.escada+'")';
-    (opts.pai||document.body).appendChild(escEl);
-  }
-  function escadaLigar(){
-    if(!escEl)escadaCriar();
-    escEl.style.width=(ESC_LARG*escala)+'px';
-    escEl.style.height=(ESC_ALTURA*escala)+'px';
-    escEl.style.left=escadaX()+'px';
-    escEl.classList.remove('seco');
-    void escEl.offsetWidth;                 // fixa o estado fechado antes de abrir (senão a transição não roda)
-    escEl.classList.add('on');
-  }
-  function escadaDesligar(imediato){
-    if(!escEl)return;
-    if(imediato)escEl.classList.add('seco');
-    escEl.classList.remove('on');
-  }
-  function degrau(v,max){return v>=max?max:(v<=0?0:Math.round(v/(ESC_DEGRAU*escala))*ESC_DEGRAU*escala);}
-  function faseEscada(nome,ts){
-    var s=e.esc;
-    s.fase=nome;s.t0=ts;
-    if(nome==='desenrolar'){iniciar('parado',ts);escadaLigar();}
-    else if(nome==='subir'||nome==='descer')iniciar('escalar',ts);
-    else if(nome==='gesto'){
-      e.flip=(e.x+larg/2)>vw/2;           // vira de perfil para dentro da tela (o conteúdo)
-      iniciar(s.gesto,ts);
-    }
-    else if(nome==='recolher'){iniciar('parado',ts);escadaDesligar(false);}
-  }
-  function encerrarEscada(abortou,ts){
-    var cb=e.esc&&e.esc.aoTerminar;
-    escadaDesligar(!!abortou);
-    e.esc=null;e.y=0;
-    iniciar('parado',ts!=null?ts:agora());
-    aplicar();
-    if(cb)cb(!!abortou);
-  }
-  function passoEscada(ts){
-    var s=e.esc,t=ts-s.t0,f;
-    if(s.fase==='desenrolar'){if(t>=ESC_DESENROLAR)faseEscada('subir',ts);}
-    else if(s.fase==='subir'){
-      f=Math.min(1,t/ESC_SUBIR);e.y=degrau(s.subida*f,s.subida);
-      if(f>=1)faseEscada('gesto',ts);
-    }
-    else if(s.fase==='gesto'){if(t>=s.gestoMs)faseEscada('descer',ts);}
-    else if(s.fase==='descer'){
-      f=Math.min(1,t/ESC_DESCER);e.y=degrau(s.subida*(1-f),s.subida);
-      if(f>=1){e.y=0;faseEscada('recolher',ts);}
-    }
-    else if(s.fase==='recolher'){if(t>=ESC_RECOLHER){encerrarEscada(false,ts);return;}}
-    aplicar();
-  }
-
-  // ---------- espiar atrás do card (b253/MV2, b255/MV3): a variante 'lado' (≥768 px) entra andando pela lateral do card, some,
-  // vira e espia; a 'cima' pula, passa para trás da borda de cima, abaixa, espia, olha para os lados e volta; 'cima' remoto
-  // (card fora de alcance, qualquer largura) afunda pelo rodapé da tela, reaparece já recortado atrás da borda e volta por baixo.
-  // "Atrás" = recorte na borda (nada muda de z-index). Resize, esconder, aba oculta cancelam: sem recorte, inteiro na hora
-  // (aoTerminar(true)). Roteiro antigo (sem `seguir`): layout medido UMA vez, uma interação, rolagem cancela.
-  // b255 `seguir:true` + `card`: ESTADIA. Fica atrás pelo menos ESP_MIN_MS e, passado o mínimo, até a rolagem (ou ESP_MAX_MS).
-  // Rolar NÃO cancela (andarAte só marca `rolou`). GRUDADO NO CARD: 1 leitura de rect por quadro, só enquanto e.esp existe;
-  // a borda/posição do card recalcula y (cima) ou o desvio vertical (lado), então o recorte acompanha a rolagem.
-  // Entre as interações (sorteadas, sem repetir a anterior) ele espia, olha, acena, bate continência, comemora,
-  // some e reaparece no mesmo ponto/noutro ponto da borda (cima) ou do outro lado do card (lado). Só poses da folha v5.
-  function eas(f){return f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2;}
-  function animMs(n){var a=tabela[n];return a.quadros*1000/a.fps+(a.segurarMs||0);}
-  function espUn(){return Q/64*escala;}   // px CSS por px de arte (a arte é de 64)
-  function altTela(){return (typeof innerHeight==='number'&&innerHeight)||document.documentElement.clientHeight||0;}
-  function limitesTroca(s){                // faixa de x (canto esq. do quadro) onde ele pode ficar na borda de cima do card
-    var rc=s.rc;
-    return [Math.max(8,rc?rc.left:0),Math.min(vw-larg-8,rc?rc.right-larg:vw)];
-  }
-  function podeTrocar(s){var l=limitesTroca(s);return !!s.card&&l[1]-l[0]>=2*larg;}
-  var acenouEsp=false; // b261: já acenou (espiar) nesta carga? ver mascoteGestoEspiar
-  function sortearEsp(s){
-    var k=mascoteGestoEspiar(ESP_POOL[s.tipo],s.ultI,s.n,acenouEsp,podeTrocar(s),!!s.outro,rnd());
-    if(k==='acenar')acenouEsp=true;
-    return k;
-  }
-  function xOcultoLado(s,u){return s.lado==='dir'?s.borda-ESP_ESCONDE*u:s.borda-larg+ESP_ESCONDE*u;}
-  function trocarLado(s,u){                // escondido: passa para o outro lado do mesmo card
-    var rc=s.rc,paraEsq=s.lado==='dir';
-    s.lado=paraEsq?'esq':'dir';s.borda=paraEsq?rc.right:rc.left;
-    s.x0=Math.min(Math.max(8,paraEsq?s.borda+8*u:s.borda-larg-8*u),Math.max(8,vw-larg-8));
-    e.clip={tipo:'x',lado:s.lado,borda:s.borda};
-    e.x=xOcultoLado(s,u);e.flip=s.lado!=='dir';
-  }
-  function deveSairEsp(s,ts){
-    if(!s.seguir)return s.tipo==='lado'||s.n>=1;      // roteiro antigo: lado espia 1x; cima espia e olha 1x
-    var t=ts-s.tStay;
-    return t>=ESP_MAX_MS||(t>=ESP_MIN_MS&&s.rolou);
-  }
-  function proxEsp(s,ts){
-    if(deveSairEsp(s,ts)){faseEsp(s.tipo==='lado'?'sair':'baixa',ts);return;}
-    var k=s.seguir?sortearEsp(s):'olhar';
-    s.ultI=k;s.n++;
-    if(s.tipo==='lado'){s.trocaLado=(k==='outro');faseEsp('entrar',ts);return;}
-    if(k==='olhar')faseEsp('olhar1',ts);
-    else if(k==='reespiar'||k==='trocar'){s.reentra=true;s.troca=(k==='trocar');faseEsp('baixa',ts);}
-    else{s.gesto=k;faseEsp('gesto',ts);}
-  }
-  function faseEsp(nome,ts){
-    var s=e.esp,u=espUn(),dir=s.lado==='dir';
-    s.fase=nome;s.t0=ts;s.ult=ts;
-    if(s.tipo==='lado'){
-      if(nome==='entrar'){
-        iniciar('andar',ts);e.flip=!dir;e.clip={tipo:'x',lado:s.lado,borda:s.borda};
-        s.xAlvo=xOcultoLado(s,u);
-      }else if(nome==='oculto'){
-        iniciar('parado',ts);
-        if(s.trocaLado){s.trocaLado=false;trocarLado(s,u);dir=s.lado==='dir';}
-        e.flip=!dir;
-        s.ocultoMs=s.vez?ESP_REOCULTO_MS:ESP_OCULTO_MS;
-        if(s.tStay==null)s.tStay=ts;
-      }
-      else if(nome==='espiar'){
-        s.vez++;
-        iniciar('espiar_lado',ts);e.flip=dir;                     // card à direita: espelhado (olha p/ a esquerda); à esquerda: como desenhado
-        e.x=dir?s.borda-larg+ESP_BORDA_X*u:s.borda-ESP_BORDA_X*u;  // x40 do quadro (antes do espelho) alinhado com a borda do card
-        e.clip={tipo:'local',x0:Math.round(ESP_BORDA_X*u)};
-      }else if(nome==='sair'){
-        iniciar('andar',ts);e.flip=dir;e.clip={tipo:'x',lado:s.lado,borda:s.borda};s.xAlvo=s.x0;
-      }else if(nome==='volta'){e.clip=null;iniciar('parado',ts);s.yIni=e.y;}
-      else if(nome==='emerge'){iniciar('parado',ts);e.clip=null;e.x=s.x0;s.yOff=-((altTela()-s.topo)+2);e.y=s.yOff;}
-    }else{
-      var yO=s.topo-s.borda,yP=s.topo-(s.borda-ESP_BORDA_Y*u);    // yO: tudo abaixo da borda (sumiu); yP: y34 do quadro na borda (espiando)
-      s.yO=yO;s.yP=yP;
-      if(nome==='afunda'){iniciar('parado',ts);e.clip=null;s.yOff=-((altTela()-s.topo)+2);}
-      else if(nome==='pula'){iniciar('parado',ts);e.clip=null;}
-      else if(nome==='desce'){e.clip={tipo:'y',topo:s.topo,borda:s.borda};}
-      else if(nome==='oculto'){iniciar('parado',ts);s.ocultoMs=s.vez?ESP_REOCULTO_MS:ESP_OCULTO_MS;if(s.tStay==null)s.tStay=ts;}
-      else if(nome==='espiar'){s.vez++;iniciar('espiar_cima',ts);e.y=yP;e.clip={tipo:'local',y0:Math.round(ESP_BORDA_Y*u)};}
-      else if(nome==='gesto'){
-        iniciar(s.gesto,ts);e.y=yP;e.clip={tipo:'local',y0:Math.round(ESP_BORDA_Y*u)};
-        s.gMs=s.gesto==='acenar'?ESP_ACENO_MS:animMs(s.gesto);
-      }
-      else if(nome==='olhar1'){e.flip=true;}
-      else if(nome==='olhar2'){e.flip=false;}
-      else if(nome==='baixa'){e.clip={tipo:'y',topo:s.topo,borda:s.borda};}   // mesmo recorte, agora preso à borda de tela
-      else if(nome==='escondido'){iniciar('parado',ts);e.x=s.x0;}              // escondido: volta ao x de origem sem ninguém ver
-      else if(nome==='volta'){e.clip=null;s.yIni=e.y;}
-      else if(nome==='emerge'){iniciar('parado',ts);e.clip=null;e.x=s.x0;s.yOff=-((altTela()-s.topo)+2);e.y=s.yOff;}   // some atrás do recorte e sobe do rodapé
-      // 'sobe' não precisa de preparo: segue com o recorte de tela e a pose de pé
-    }
-  }
-  function encerrarEsp(abortou,ts){
-    var s=e.esp,cb=s&&s.aoTerminar;
-    if(!s)return;
-    e.esp=null;e.clip=null;e.y=0;
-    if(!abortou&&s.tipo==='lado')e.x=s.x0;
-    iniciar('parado',ts!=null?ts:agora());
-    aplicar();
-    if(cb)cb(!!abortou,!!s.rolou);   // 2º arg: rolou durante a estadia (seguir)
-  }
-  // grudado: relê o card (1 rect por quadro) e recalcula o que depende dele. false = card (ou ele) saiu da tela.
-  function ancorarEsp(s){
-    var rc=s.card.getBoundingClientRect(),vh=altTela(),u=espUn();
-    s.rc=rc;
-    if(s.tipo==='cima'){
-      s.borda=rc.top;s.yO=s.topo-s.borda;s.yP=s.topo-(s.borda-ESP_BORDA_Y*u);
-      if(e.clip&&e.clip.tipo==='y')e.clip.borda=s.borda;
-      return !(vh>0&&(rc.top<ESP_BORDA_Y*u*.5||rc.top>vh));
-    }
-    s.dy=s.cardTop0-rc.top;
-    return !(vh>0&&(rc.bottom<0||rc.top>vh||s.topo-s.dy+larg<0||s.topo-s.dy>vh));
-  }
-  function passoEspiar(ts){
-    var s=e.esp,t=ts-s.t0,f,P=ESP_PULO_PX*escala,r,dt=Math.min(100,ts-s.ult),l;
-    s.ult=ts;
-    if(s.card&&s.fase!=='emerge'&&!ancorarEsp(s)){faseEsp('emerge',ts);aplicar();return;}   // card saiu da tela: volta por baixo
-    if(s.tipo==='lado'){
-      if(s.fase!=='volta'&&s.fase!=='emerge')e.y=s.dy||0;                              // sobe e desce com o card
-      if(s.fase==='entrar'||s.fase==='sair'){
-        r=mascoteAvancar(e.x,s.xAlvo,dt,vel*escala);e.x=r.x;
-        if(r.chegou){
-          if(s.fase==='sair'){if(s.seguir&&Math.abs(e.y)>.5)faseEsp('volta',ts);else{encerrarEsp(false,ts);return;}}
-          else faseEsp('oculto',ts);
-        }
-      }
-      else if(s.fase==='oculto'){if(t>=s.ocultoMs)faseEsp('espiar',ts);}
-      else if(s.fase==='espiar'){if(t>=animMs('espiar_lado'))proxEsp(s,ts);}
-      else if(s.fase==='volta'){f=Math.min(1,t/ESP_VOLTA_MS);e.y=s.yIni*(1-eas(f));if(f>=1){encerrarEsp(false,ts);return;}}
-      else if(s.fase==='emerge'){f=Math.min(1,t/ESP_EMERGE_MS);e.y=s.yOff*(1-eas(f));if(f>=1){encerrarEsp(false,ts);return;}}
-    }else{
-      if(s.fase==='afunda'){
-        f=Math.min(1,t/ESP_AFUNDA_MS);e.y=s.yOff*eas(f);
-        if(f>=1){                                   // fora da tela: teleporta para trás da borda do card (100% recortado)
-          l=limitesTroca(s);e.x=Math.min(Math.max(s.x0,l[0]),Math.max(l[0],l[1]));
-          e.clip={tipo:'y',topo:s.topo,borda:s.borda};e.y=s.yO;
-          faseEsp('oculto',ts);
-        }
-      }
-      else if(s.fase==='pula'){f=Math.min(1,t/ESP_PULA_MS);e.y=P*f;if(f>=1)faseEsp('desce',ts);}
-      else if(s.fase==='desce'){f=Math.min(1,t/ESP_PULA_MS);e.y=P*(1-f);if(f>=1)faseEsp('abaixa',ts);}
-      else if(s.fase==='abaixa'){f=Math.min(1,t/ESP_ABAIXA_MS);e.y=s.yO*eas(f);if(f>=1)faseEsp('oculto',ts);}
-      else if(s.fase==='oculto'){e.y=s.yO;if(t>=s.ocultoMs)faseEsp('espiar',ts);}
-      else if(s.fase==='espiar'){e.y=s.yP;if(t>=animMs('espiar_cima'))proxEsp(s,ts);}
-      else if(s.fase==='gesto'){e.y=s.yP;if(t>=s.gMs)faseEsp('espiar',ts);}
-      else if(s.fase==='olhar1'){e.y=s.yP;if(t>=ESP_OLHAR_MS)faseEsp('olhar2',ts);}
-      else if(s.fase==='olhar2'){e.y=s.yP;if(t>=ESP_OLHAR_MS)proxEsp(s,ts);}
-      else if(s.fase==='baixa'){
-        f=Math.min(1,t/ESP_RAPIDO_MS);e.y=s.yP+(s.yO-s.yP)*f;
-        if(f>=1){
-          if(s.reentra){                            // some e reaparece: no mesmo ponto ou noutro da borda de cima
-            s.reentra=false;
-            if(s.troca){l=limitesTroca(s);for(f=0;f<8;f++){r=l[0]+rnd()*(l[1]-l[0]);if(Math.abs(r-e.x)>=larg)break;}e.x=Math.min(Math.max(r,l[0]),Math.max(l[0],l[1]));s.troca=false;}
-            faseEsp('oculto',ts);
-          }else faseEsp('escondido',ts);
-        }
-      }
-      else if(s.fase==='escondido'){e.y=s.yO;if(t>=ESP_ESCONDIDO_MS)faseEsp(s.remoto?'emerge':'sobe',ts);}
-      else if(s.fase==='sobe'){f=Math.min(1,t/ESP_SOBE_MS);e.y=s.yO+((s.seguir?s.yO+larg:P)-s.yO)*eas(f);if(f>=1)faseEsp('volta',ts);}
-      else if(s.fase==='volta'){f=Math.min(1,t/ESP_PULA_MS);e.y=s.yIni*(1-f);if(f>=1){encerrarEsp(false,ts);return;}}
-      else if(s.fase==='emerge'){f=Math.min(1,t/ESP_EMERGE_MS);e.y=s.yOff*(1-eas(f));if(f>=1){encerrarEsp(false,ts);return;}}
-    }
-    aplicar();
-  }
-
   function passo(ts,dt){
-    if(e.esp){passoEspiar(ts);if(opts.aoPasso)opts.aoPasso();return;}
-    if(e.esc){passoEscada(ts);if(opts.aoPasso)opts.aoPasso();return;}
     var q=mascoteQuadro(tabela,e.acao,ts-e.t0,false);
     if(q.fim||(e.duracao!=null&&ts-e.t0>=e.duracao))terminar(ts);
-    var cam=e.acao==='parado'||e.acao==='andar'||e.acao==='correr'||e.acao==='sentar'||e.acao==='cochilar';
-    if(cam){
-      var andando=e.acao==='andar'||e.acao==='correr';
-      if(e.alvo!=null&&Math.abs(e.alvo-e.x)>.5){
-        var nome=e.correr?'correr':'andar';
-        if(e.acao!==nome)iniciar(nome,ts);     // rolar levanta (sentar/cochilar) e troca andar<->correr
-        var r=mascoteAvancar(e.x,e.alvo,dt,vel*(e.correr?MASCOTE_CORRER_X:1)*escala);
-        e.x=r.x;e.flip=r.dir<0;
-        if(r.chegou){
-          var cb=e.aoChegar;
-          e.alvo=null;e.aoChegar=null;
-          if(cb)iniciar('parado',ts);else e.chegouT=ts;   // sem aviso de chegada = seguindo alvo móvel: segue andando um instante
-          if(cb)cb();
-        }
-      }else if(e.alvo!=null){          // já está lá
-        var cb2=e.aoChegar;e.x=e.alvo;e.alvo=null;e.aoChegar=null;
-        if(andando){if(cb2)iniciar('parado',ts);else e.chegouT=ts;}
-        if(cb2)cb2();
-      }else if(andando){
-        if(ts-e.chegouT>=MASCOTE_ANDAR_SOBRA_MS)iniciar('parado',ts);
-      }
-    }
     if(e.acao==='parado'&&ts>=e.proxPiscar){
       iniciar('piscar',ts);
     }
@@ -8807,16 +8494,14 @@ function criar(opts){
     passo(ts,dt);
     raf=requestAnimationFrame(laco);
   }
-  function deveRodar(){return mostrando&&(naTela||!!e.esp)&&!document.hidden&&!reduzido();}   // espiar remoto afunda para fora da tela de propósito: o laço segue
+  function deveRodar(){return mostrando&&naTela&&!document.hidden&&!reduzido();}
   function atualizarLaco(){
     if(deveRodar()){
       if(raf==null){ultimo=0;raf=requestAnimationFrame(laco);}
     }else{
       if(raf!=null){cancelAnimationFrame(raf);raf=null;}
       if(e.agua)limparAgua();
-      if(e.esc&&reduzido())encerrarEscada(true);
-      if(e.esp)encerrarEsp(true);   // fora de cena (oculto, aba oculta, reduced, fora da tela): sem recorte, inteiro
-      if(reduzido()){e.acao='parado';e.alvo=null;aplicar();}
+      if(reduzido()){e.acao='parado';aplicar();}
     }
   }
 
@@ -8825,25 +8510,14 @@ function criar(opts){
     el:el,
     tocar:function(acao,o){
       o=o||{};
-      if(!tabela[acao]||e.esc||e.esp)return;
+      if(!tabela[acao])return;
       if(reduzido()){if(o.aoTerminar)o.aoTerminar();return;}
       if(e.acao==='jato'&&acao!=='jato')limparAgua();
       e.aoTerminar=o.aoTerminar||null;e.duracao=o.duracaoMs!=null?o.duracaoMs:null;
       iniciar(mascoteProximaAcao(e.acao,{tipo:'tocar',acao:acao},tabela),agora());
       atualizarLaco();
     },
-    andarAte:function(xPx,o){
-      o=o||{};
-      if(e.esp){                    // rolar cancela o espiar (andarAte é o que a rolagem chama); na estadia (seguir) só marca
-        if(e.esp.seguir){e.esp.rolou=true;return;}
-        encerrarEsp(true);
-      }
-      var x=limitar(xPx);
-      if(reduzido()){e.x=x;e.alvo=null;aplicar();if(o.aoChegar)o.aoChegar();return;}
-      e.alvo=x;e.correr=!!o.correr;e.aoChegar=o.aoChegar||null;
-      atualizarLaco();
-    },
-    posicionar:function(xPx){e.x=limitar(xPx);e.alvo=null;if(vw>0&&(e.acao==='parado'||e.acao==='sentar'||e.acao==='cochilar'))viraParaDentro();aplicar();},   // põe no lugar sem andar
+    posicionar:function(xPx){e.x=limitar(xPx);if(vw>0&&(e.acao==='parado'||e.acao==='sentar'||e.acao==='cochilar'))viraParaDentro();aplicar();},
     olharPara:function(alvoEl){
       var a=alvoEl.getBoundingClientRect();
       e.flip=mascoteFlipPara(e.x+larg/2,a.left+a.width/2,e.flip);
@@ -8851,7 +8525,6 @@ function criar(opts){
     },
     jatoEm:function(alvoEl,o){
       o=o||{};
-      if(e.esc||e.esp)return;
       if(reduzido()){if(o.aoTerminar)o.aoTerminar();return;}
       api.olharPara(alvoEl);
       e.agua=[];e.aguaAlvo=alvoEl;e.aguaSpawn=0;e.aguaMira=0;
@@ -8862,49 +8535,9 @@ function criar(opts){
       medir();atualizarLaco();
     },
     esconder:function(){
-      if(e.esc)encerrarEscada(true);
-      if(e.esp)encerrarEsp(true);
       mostrando=false;el.classList.add('mascote-oculto');
       atualizarLaco();
     },
-    // subirEscada({gesto:'continencia'(padrão)|'apontar'|..., gestoMs, alturaPx, subidaPx, aoTerminar(abortou)}):
-    // escada desenrola -> sobe em degraus -> gesto -> desce -> escada some. Segura o x durante a sequência.
-    // Devolve false se não começou (já em escalada, oculto, reduced-motion).
-    subirEscada:function(o){
-      o=o||{};
-      if(e.esc||e.esp||!mostrando)return false;
-      if(reduzido()){if(o.aoTerminar)o.aoTerminar(true);return false;}
-      if(e.acao==='jato')return false;
-      var alt=o.alturaPx||ESC_ALTURA;
-      e.esc={fase:'',t0:0,gesto:tabela[o.gesto]?o.gesto:'continencia',gestoMs:o.gestoMs||ESC_GESTO_MS,
-             subida:o.subidaPx!=null?o.subidaPx:Math.round(alt*.42/ESC_DEGRAU)*ESC_DEGRAU*escala,aoTerminar:o.aoTerminar||null};
-      limparAgua();
-      faseEscada('desenrolar',agora());
-      atualizarLaco();
-      return true;
-    },
-    abortarEscada:function(){if(e.esc)encerrarEscada(true);},   // desce na hora, escada some sem animação
-    // espiar({tipo:'lado'|'cima', lado:'dir'|'esq' (onde está o card; só 'lado'), borda: px de TELA da borda do card
-    // (lado: x da quina voltada para ele; cima: y da borda de cima), aoTerminar(abortou)}). Chamar com ele estacionado
-    // (parado/piscando): mede o próprio retângulo uma vez. Devolve false se não começou (já ocupado, oculto, reduced-motion).
-    espiar:function(o){
-      o=o||{};
-      if(e.esp||e.esc||!mostrando||reduzido()||(o.tipo!=='lado'&&o.tipo!=='cima'))return false;
-      var r=el.getBoundingClientRect();
-      limparAgua();e.alvo=null;e.aoChegar=null;e.aoTerminar=null;e.duracao=null;
-      var rc=o.card?o.card.getBoundingClientRect():null;
-      e.esp={tipo:o.tipo,lado:o.lado==='esq'?'esq':'dir',borda:o.borda,x0:e.x,topo:r.top+snap(e.y),aoTerminar:o.aoTerminar||null,fase:'',t0:0,ult:0,
-             card:rc?o.card:null,rc:rc,cardTop0:rc?rc.top:0,seguir:!!(rc&&o.seguir),remoto:!!(rc&&o.remoto&&o.tipo==='cima'),outro:!!o.outro,
-             rolou:false,n:0,vez:0,tStay:null,ultI:'',dy:0,reentra:false,troca:false,trocaLado:false};
-      faseEsp(o.tipo==='lado'?'entrar':(e.esp.remoto?'afunda':'pula'),agora());
-      atualizarLaco();
-      return true;
-    },
-    cancelarEspiar:function(){if(e.esp)encerrarEsp(true);},    // tira o recorte e ele aparece inteiro na hora
-    emEspiar:function(){return !!e.esp;},
-    emEscada:function(){return !!e.esc;},
-    escadaRect:function(){return e.esc&&escEl?escEl.getBoundingClientRect():null;},
-    y:function(){return e.y;},
     medir:medir,
     x:function(){return e.x;},
     largura:function(){return larg;},
@@ -8913,9 +8546,8 @@ function criar(opts){
     acao:function(){return e.acao;},
     destruir:function(){
       mostrando=false;atualizarLaco();
-      removeEventListener('resize',aoResize);
+      removeEventListener('resize',medir);
       document.removeEventListener('visibilitychange',atualizarLaco);
-      if(escEl)escEl.remove();
       if(io)io.disconnect();
       if(mq&&mq.removeEventListener)mq.removeEventListener('change',atualizarLaco);
       el.remove();
@@ -8923,7 +8555,7 @@ function criar(opts){
   };
 
   // visibilidade da aba / resize / reduced-motion mudando em runtime / fora da tela
-  addEventListener('resize',aoResize,{passive:true});
+  addEventListener('resize',medir,{passive:true});
   document.addEventListener('visibilitychange',atualizarLaco);
   var mq=null,io=null;
   if(window.matchMedia){
@@ -8947,15 +8579,11 @@ return {
   criarPose:criarPose,
   MASCOTE_ANIM:MASCOTE_ANIM,
   MASCOTE_QUADRO:MASCOTE_QUADRO,
-  MASCOTE_VEL_PX_S:MASCOTE_VEL_PX_S,
-  MASCOTE_CORRER_X:MASCOTE_CORRER_X,
   MASCOTE_BICO:MASCOTE_BICO,
   mascoteGeometria:mascoteGeometria,
   mascoteQuadro:mascoteQuadro,
   mascoteProximaAcao:mascoteProximaAcao,
   mascoteSortearPiscar:mascoteSortearPiscar,
-  mascoteGestoEspiar:mascoteGestoEspiar,
-  mascoteAvancar:mascoteAvancar,
   mascoteFlipPara:mascoteFlipPara,
   mascoteFlipParado:mascoteFlipParado,
   mascoteAguaNova:mascoteAguaNova,
@@ -10693,7 +10321,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.499';
+const APP_VERSAO='v1.500';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
