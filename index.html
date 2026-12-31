@@ -171,7 +171,7 @@ input,select,textarea{font-family:inherit;outline:none;}
 /* A11y: foco visível apenas para navegação por teclado (não afeta clique/toque) */
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,
 .quiz-opt:focus-visible,.nav-item:focus-visible,.auth-tab:focus-visible,.quick-btn:focus-visible,
-.adapt-btn:focus-visible,.diag-card:focus-visible,.btn-weak:focus-visible{
+.diag-card:focus-visible,.btn-weak:focus-visible{
   outline:2px solid var(--ember-text);outline-offset:2px;border-radius:var(--radius-xs);
 }
 /* b271 UI-08: cards promovidos pelo shim de teclado; sem border-radius, cada card mantém o próprio */
@@ -323,7 +323,7 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 .btn-primary:disabled{opacity:.6;}
 /* ── BOTÃO PRINCIPAL (ação): fonte única de cor, texto, raio e sombra, antes e depois do login.
    Botão novo de ação entra nesta lista; não pinte no componente. Exclusão usa .btn-destrutivo / #conf-ok. ── */
-.btn-primary,.lp-btn-cta,.quiz-next-btn,.btn-revelar,.sim-next-btn,.apl-parte-btn,.apl-btn.apl-play,.lp-aula-play,.resumo-audio-btn.playing,.vis-btn.vis-btn--pri,.adapt-btn.rec,html[data-theme="dark"] .adapt-btn.rec,.onboard-btn,.splash-btn:not(.splash-btn-fraco),.foco-cta,.te-btn,.pat-risco-b,.install-btn,.info-tooltip-close,.rep-send,.pix-copiar{background:var(--acao);color:var(--acao-txt);border-radius:var(--acao-raio);box-shadow:0 0 0 1px var(--acao-aro),var(--acao-sombra);}
+.btn-primary,.lp-btn-cta,.quiz-next-btn,.btn-revelar,.sim-next-btn,.apl-parte-btn,.apl-btn.apl-play,.lp-aula-play,.resumo-audio-btn.playing,.vis-btn.vis-btn--pri,.adapt-btn-cta,.onboard-btn,.splash-btn:not(.splash-btn-fraco),.foco-cta,.te-btn,.pat-risco-b,.install-btn,.info-tooltip-close,.rep-send,.pix-copiar{background:var(--acao);color:var(--acao-txt);border-radius:var(--acao-raio);box-shadow:0 0 0 1px var(--acao-aro),var(--acao-sombra);}
 .apl-btn.apl-play,.lp-aula-play{border-radius:50%;}
 .apl-btn.apl-play:active{background:var(--acao);filter:brightness(.92);}
 .quiz-next-btn:active,.sim-next-btn:active,.apl-parte-btn:active,.onboard-btn:active,.foco-cta:active,.te-btn:active{filter:brightness(.92);}
@@ -1076,36 +1076,24 @@ body:has(#loading-renovacao.show) .toast{z-index:var(--z-toast-renov);}
 
 /* Quick actions */
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
-.adapt-btn{display:flex;align-items:center;gap:12px;background:linear-gradient(140deg,var(--navy-2),var(--navy-deep));color:var(--on-solid);border-radius:16px;padding:14px 16px;margin-bottom:12px;cursor:pointer;box-shadow:var(--shadow-md);transition:transform .2s var(--ease-out);position:relative;overflow:hidden;}
-.adapt-btn::before{content:'';position:absolute;top:-40px;right:-30px;width:140px;height:140px;background:radial-gradient(circle,var(--em-06),transparent 75%);pointer-events:none;opacity:1;transform:scale(1);}
+/* b332: Sessao do dia = card navy com arte; o laranja fica so no botao (.adapt-btn-cta, na regra do BOTÃO PRINCIPAL), unico primario do Inicio. Estado concluido: .feito. */
+.adapt-btn{position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--navy);color:var(--on-solid);border-radius:18px;min-height:204px;padding:18px;margin-bottom:12px;cursor:pointer;box-shadow:var(--shadow-md);transition:transform .2s var(--ease-out);}
 .adapt-btn:active{transform:scale(.98);}
-.adapt-btn-icon{font-size:26px;width:44px;height:44px;border-radius:12px;background:var(--em-14);border:1px solid var(--em-30);color:var(--ember);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.adapt-btn-icon svg{width:22px;height:22px;}
-.adapt-btn-info{flex:1;}
-.adapt-btn-title{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:.03em;}
-.adapt-btn-sub{font-size:var(--fs-mini);opacity:.78;margin-top:2px;}
+html[data-theme="dark"] .adapt-btn{box-shadow:0 0 0 1px var(--w-10),0 6px 22px var(--bk-55);}
+.adapt-btn-arte img{position:absolute;top:-16px;right:0;height:260px;min-height:calc(100% + 16px);width:auto;max-width:none;aspect-ratio:16/9;object-fit:cover;transform:translateX(14%);-webkit-mask-image:linear-gradient(90deg,transparent 20%,#000 52%);mask-image:linear-gradient(90deg,transparent 20%,#000 52%);}
+.adapt-btn.feito .adapt-btn-arte img{top:0;height:100%;min-height:0;transform:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 55%);mask-image:linear-gradient(90deg,transparent 0,#000 55%);}
+.adapt-btn-veu{position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 30%,transparent 72%);background:linear-gradient(90deg,color-mix(in srgb,var(--navy) 94%,transparent) 0,color-mix(in srgb,var(--navy) 80%,transparent) 45%,transparent 72%);}
+.adapt-btn-info{position:relative;flex:1;display:flex;flex-direction:column;align-items:flex-start;}
+.adapt-btn-st{display:flex;align-items:center;gap:7px;font-size:var(--fs-mini);font-weight:800;}
+.adapt-ring{width:20px;height:20px;transform:rotate(-90deg);flex-shrink:0;}
+.adapt-btn-title{font-family:var(--font-display);font-size:27px;line-height:1.05;font-weight:700;letter-spacing:.03em;margin-top:10px;}
+.adapt-btn-sub{font-size:13px;line-height:1.4;text-wrap:balance;margin:6px 0 12px;max-width:min(60%,260px);}
+.adapt-btn-cta{margin-top:auto;min-height:44px;padding:0 24px;border:0;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;}
+.adapt-btn-cta:active{filter:brightness(.92);}
+.adapt-btn.feito .adapt-ring{display:none;}
+.adapt-btn.feito .adapt-btn-cta{background:transparent;color:var(--on-solid);box-shadow:inset 0 0 0 1.5px var(--w-60);}
+.adapt-btn button:focus-visible{outline:2px solid var(--on-solid);outline-offset:3px;}
 .adapt-btn-arrow{font-size:20px;font-weight:700;opacity:.9;}
-/* Acento "recomendado" do Treino do dia — âmbar (não some no escuro) */
-.adapt-btn.rec{border:2px solid transparent;}
-/* b302 V4 + b328: a Sessao do dia e o UNICO primario do Inicio; cor vem do BOTÃO PRINCIPAL. */
-.adapt-btn.rec::before{display:none;}
-.adapt-btn.rec .adapt-btn-icon{background:var(--nv-10);border-color:var(--nv-25);color:var(--acao-txt);}
-.adapt-btn.rec .adapt-btn-sub{opacity:1;}
-.adapt-btn.rec #treino-badge,html[data-theme="dark"] .adapt-btn.rec #treino-badge,.adapt-btn.rec #treino-badge.badge-feito,html[data-theme="dark"] .adapt-btn.rec #treino-badge.badge-feito{color:var(--acao-txt);}
-#treino-badge{color:var(--ember);font-size:var(--fs-mini);font-weight:800;margin-bottom:2px;}
-#treino-badge.badge-feito{color:var(--green-fixo);}
-/* No escuro, o card navy some no fundo navy: sobe o tom e reforça a sombra */
-html[data-theme="dark"] .adapt-btn{background:linear-gradient(140deg,var(--diag-a),var(--diag-b));box-shadow:0 6px 22px var(--bk-55);}
-/* A3 (b155): The Recalibrated Dark Rule subiu o tom do card (regra acima) e não
-   recalibrou o PAR — ember #F0883C sobre o topo do gradiente (var(--diag-a)) mede 4,38:1,
-   abaixo do mínimo AA de 4,5:1 (medido com a fórmula WCAG, não estimado; no tema
-   claro o mesmo par passa em 5,50:1/7,17:1). Variante de tema pro badge, não pro
-   card: escurecer o card de novo reabriria o "some no fundo navy" que a regra
-   acima existe pra evitar. +4% de luminosidade (HSL) em cima do ember original —
-   dá 4,80:1 no topo e 6,98:1 no fundo, com folga sobre o piso. .badge-feito (verde,
-   já em 4,80:1 nesse mesmo par) segue como está, não precisava de ajuste. */
-html[data-theme="dark"] #treino-badge{color:#F1944F;}
-html[data-theme="dark"] #treino-badge.badge-feito{color:var(--green-fixo);}
 .diag-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;background:linear-gradient(140deg,var(--navy-2),var(--navy-deep));color:var(--on-solid);border-radius:18px;padding:16px 18px;margin-bottom:14px;cursor:pointer;box-shadow:var(--shadow-md);border:2px solid var(--ember);transition:transform .2s var(--ease-out);}
 .diag-card.hidden{display:none;}
 .diag-card:active{transform:scale(.98);}
@@ -1754,9 +1742,7 @@ html[data-theme="dark"] .quiz-area-cta{color:#090E1F;}
 .aula-vis-cartoes--grade .aula-vis-ic{width:52px;height:52px;border-radius:50%;}
 .aula-vis-cartoes--grade .aula-vis-ic svg{width:28px;height:28px;}
 .aula-vis-cartoes--grade .aula-vis-ir{display:none;}
-.adapt-btn-icon{position:relative;}
-.adapt-btn-icon .adapt-ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none;}
-.adapt-ring circle{fill:none;stroke-width:3;}
+.adapt-ring circle{fill:none;stroke-width:6;}
 .adapt-ring-fg{stroke-linecap:round;stroke-dasharray:131.95;stroke-dashoffset:131.95;transition:stroke-dashoffset .5s var(--ease-out);}
 @media (prefers-reduced-motion:reduce){.adapt-ring-fg{transition:none;}}
 /* b285: visualizador. Fundo segue o tema (claro = branco, escuro = preto); celular em tela toda, PC em janela. */
@@ -2616,8 +2602,8 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
 #screen-inicio .dash-body .dash-col-r>.ver-progresso{order:7;}
 #screen-inicio .dash-body .dash-col-r>#inicio-compartilhar{margin-top:8px;}
 /* b325: o Inicio nao tem cartao branco; o peso desce na ordem Sessao > Seu foco > revisao/erros > Meu progresso > Compartilhar. Ritmo: 8px dentro do grupo, 16px entre grupos. */
-#screen-inicio .adapt-btn.rec{min-height:100px;}
-#screen-inicio .adapt-btn.rec .adapt-btn-title{font-size:21px;}
+@media (max-width:360px){.adapt-btn-title{font-size:24px;}.adapt-btn-arte img{transform:translateX(24%);}.adapt-btn.feito .adapt-btn-arte img{transform:translateX(14%);}}
+@media (min-width:768px){.adapt-btn{min-height:220px;padding:22px 26px;}.adapt-btn-title{font-size:34px;}.adapt-btn-sub{font-size:14px;}.adapt-btn-arte img{height:280px;}}
 #screen-inicio .foco-nota.painel-c{padding:10px 14px 10px 18px;}
 #screen-inicio .foco-nota.painel-c .foco-nota-t{font-size:15px;}
 #screen-inicio .foco-linha.painel-c:last-child{margin-bottom:0;}
@@ -3823,14 +3809,15 @@ html[data-theme="dark"] .fb-caderno{color:var(--ember);}
              Focado e o nivelamento migraram para a aba Quiz, junto do Intercalado e do
              índice por área. Painel = ficha da sessão; Quiz = onde se escolhe outra coisa. -->
         <div class="sec-title">Estudar agora</div>
-        <div class="adapt-btn rec" onclick="abrirIntro('sessao')">
-          <div class="adapt-btn-icon"><svg class="adapt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" style="stroke:var(--nv-25)"/><circle class="adapt-ring-fg" id="treino-ring" cx="24" cy="24" r="21" style="stroke:var(--acao-txt)"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
+        <div class="adapt-btn rec" role="group" tabindex="-1" aria-label="Sessão do dia" onclick="abrirIntro('sessao')">
+          <span class="adapt-btn-arte" id="treino-arte" aria-hidden="true"></span>
+          <div class="adapt-btn-veu" aria-hidden="true"></div>
           <div class="adapt-btn-info">
-            <div id="treino-badge">Recomendado agora</div>
+            <div class="adapt-btn-st"><svg class="adapt-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" style="stroke:var(--w-18)"/><circle class="adapt-ring-fg" id="treino-ring" cx="24" cy="24" r="21" style="stroke:var(--ember)"/></svg><span id="treino-badge">Recomendado agora</span></div>
             <div class="adapt-btn-title">Sessão do dia<button type="button" class="ajuda-btn" aria-label="O que é a Sessão do dia" onclick="abrirAjuda('sessao',event)">?</button></div>
-            <div id="treino-sub" class="adapt-btn-sub">O principal do dia: revisão primeiro, depois pontos fracos e assunto novo</div>
+            <div id="treino-sub" class="adapt-btn-sub">Revisão, pontos fracos e assunto novo</div>
+            <button type="button" class="adapt-btn-cta" id="treino-cta" aria-label="Começar a Sessão do dia">Começar</button>
           </div>
-          <div class="adapt-btn-arrow">→</div>
         </div>
         <!-- b298: patente de Prontidão (derivada do domínio, sem percentual) + retrospectiva do mês. Nasce .hidden: sem 20 respostas não aparece. -->
         <div class="pat-retro painel-c hidden" id="pat-retro" style="--acd:var(--brass)">
@@ -10706,7 +10693,7 @@ async function loadFlashcards(){
 // S60: fonte ÚNICA da versão. Aparece nas Configurações e vai no backup exportado.
 // Bumpar SÓ aqui — antes o número vivia solto dentro do payload de exportação e não
 // tinha como o João conferir no aparelho se o deploy havia entrado.
-const APP_VERSAO='v1.498';
+const APP_VERSAO='v1.499';
 
 // ═══════════════════════════════
 // B149 DIAGNÓSTICO NO REPORTE — o app quebrava em silêncio
@@ -11164,6 +11151,7 @@ function renderDashboard(){
   renderAvisoCobranca();
   renderHoje();
   _aplicarDiaFechado();
+  atualizarCardTreino();
   const total=(userStats.correct||0)+(userStats.wrong||0);
   const pct=total>0?Math.round((userStats.correct||0)/total*100):0;
   const meta=userStats.metaDiaria||10;
@@ -12707,11 +12695,23 @@ function diaKeyHoje(){return diaLocal();}   // ROB-04: uma fonte só da regra do
 function treinoFeitoHoje(){return userStats.treinoDia===diaKeyHoje();}
 // Reflete no card da home se o treino do dia já foi concluído (fechamento do objetivo).
 function atualizarCardTreino(){
-  const tb=document.getElementById('treino-badge'),tsub=document.getElementById('treino-sub');
-  if(!tb||!tsub)return;
-  if(treinoFeitoHoje()){tb.textContent='✓ Concluído hoje';tb.classList.add('badge-feito');tsub.textContent='Sessão do dia cumprida. Refaça se quiser.';}
-  else{tb.textContent='Recomendado agora';tb.classList.remove('badge-feito');tsub.textContent='O principal do dia: revisão primeiro, depois pontos fracos e assunto novo';}
+  const tb=document.getElementById('treino-badge'),tsub=document.getElementById('treino-sub'),cta=document.getElementById('treino-cta');
+  if(!tb||!tsub||!cta)return;
+  const feito=treinoFeitoHoje();
+  tb.closest('.adapt-btn').classList.toggle('feito',feito);
+  tb.textContent=feito?'✓ Concluído hoje':'Recomendado agora';
+  tsub.textContent=feito?'Sessão cumprida. Refaça se quiser.':'Revisão, pontos fracos e assunto novo';
+  cta.textContent=feito?'Refazer':'Começar';
+  cta.setAttribute('aria-label',cta.textContent+' a Sessão do dia');
+  // b332: a arte so entra depois do 1º load (senao um dia ja concluido baixaria a arte errada) e so troca quando o estado troca.
+  const arte=document.getElementById('treino-arte'),nome=feito?'sessao_dia_feita':'sessao_dia';
+  if(!arte||!cargaInicialTentada||arte.dataset.arte===nome)return;
+  arte.dataset.arte=nome;
+  const u='assets/arte/'+nome,sz='(min-width:768px) 500px, 462px';
+  arte.innerHTML=`<picture><source type="image/avif" srcset="${u}-672.avif 672w, ${u}-1344.avif 1344w" sizes="${sz}"><source type="image/webp" srcset="${u}-672.webp 672w, ${u}-1344.webp 1344w" sizes="${sz}"><img src="${u}-672.webp" width="672" height="378" alt="" decoding="async" onerror="this.parentNode.style.display='none'"></picture>`;
 }
+// b332: app que ficou em segundo plano e voltou em outro dia sai do estado "Concluído".
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)atualizarCardTreino();});
 function fecharFim(e){if(e&&e.target!==e.currentTarget)return;document.getElementById('modal-fim').classList.add('hidden');}
 function fimIr(fn){document.getElementById('modal-fim').classList.add('hidden');if(typeof fn==='function')fn();}
 // b105: cada quizArea tem seu próximo passo natural — o card generaliza mostrarFimTreino
